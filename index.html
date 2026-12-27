@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>健森房課表｜網頁版重訓紀錄</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-2: #263449;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+    --accent: #38bdf8;
+    --accent-2: #0284c7;
+    --ok: #22c55e;
+    --ok-bg: rgba(34, 197, 94, 0.14);
+    --warn: #f59e0b;
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --danger: #ef4444;
+    --danger-bg: rgba(239, 68, 68, 0.16);
+    --radius: 14px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
+    line-height: 1.45; overflow-x: hidden;
+  }
+  body { padding-bottom: calc(132px + var(--safe-bottom)); }
+  button, input, select { font-family: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; touch-action: manipulation; }
+
+  .top-header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); padding: 10px 14px 8px;
+  }
+  .header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand { font-size: 1.08rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .brand span { color: var(--accent); }
+  .progress-pill {
+    font-size: 0.8rem; font-weight: 700; color: var(--ok); background: var(--ok-bg);
+    padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(34,197,94,0.35); white-space: nowrap;
+  }
+  .profile-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .profile-btn {
+    padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border);
+    font-size: 0.88rem; font-weight: 700; color: var(--muted);
+  }
+  .profile-btn.active { background: var(--accent-2); border-color: var(--accent); color: #fff; }
+  .day-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .day-tab {
+    padding: 7px 4px; border-radius: 9px; background: var(--card); border: 1px solid var(--border);
+    font-size: 0.78rem; font-weight: 700; color: var(--muted); text-align: center;
+  }
+  .day-tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .container { max-width: 680px; margin: 0 auto; padding: 12px 12px 20px; }
+  .util-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  .toggle-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border); font-size: 0.8rem; font-weight: 600; color: var(--muted);
+  }
+  .toggle-chip.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent); }
+  .toggle-chip.warn-active { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+
+  .info-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 12px; overflow: hidden;
+  }
+  .info-card-head {
+    width: 100%; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.88rem; font-weight: 700; text-align: left;
+  }
+  .info-card-body { padding: 0 14px 12px; font-size: 0.82rem; color: #cbd5e1; border-top: 1px solid var(--border); display: none; }
+  .info-card.open .info-card-body { display: block; padding-top: 10px; }
+  .info-card-body ul { margin: 4px 0 0; padding-left: 18px; }
+  .info-card-body li { margin-bottom: 4px; }
+
+  .ex-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 13px; margin-bottom: 12px;
+  }
+  .ex-card.completed {
+    border-color: rgba(34, 197, 94, 0.5);
+    background: linear-gradient(180deg, rgba(34,197,94,0.08), var(--card));
+  }
+  .ex-card.hidden-card { display: none; }
+  .ex-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .ex-title-wrap { flex: 1; min-width: 0; }
+  .ex-badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  .badge { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--card-2); color: var(--muted); }
+  .badge.accent { background: rgba(56,189,248,0.16); color: var(--accent); }
+  .ex-name { font-size: 1rem; font-weight: 800; word-break: break-word; }
+  .ex-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .done-btn {
+    flex-shrink: 0; width: 38px; height: 38px; border-radius: 10px; border: 2px solid var(--border);
+    background: var(--bg); color: transparent; font-size: 1.15rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ex-card.completed .done-btn { background: var(--ok); border-color: var(--ok); color: #052e16; }
+
+  .meta-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 10px; padding: 8px 10px; background: var(--bg); border-radius: 10px; border: 1px solid var(--border);
+  }
+  .target-text { font-size: 0.84rem; font-weight: 700; color: #e2e8f0; }
+  .target-text .latest-inline { color: var(--ok); margin-left: 6px; font-weight: 800; }
+  .action-row-inline { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-sm { padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; background: var(--card-2); border: 1px solid var(--border); }
+  .btn-sm.rest-btn { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.5); color: var(--accent); }
+  .btn-sm.alt-btn { background: var(--warn-bg); border-color: rgba(245, 158, 11, 0.5); color: var(--warn); }
+
+  .sets-row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .set-btn {
+    flex: 1; min-width: 60px; padding: 8px 6px; border-radius: 9px; background: var(--card-2);
+    border: 1px solid var(--border); font-size: 0.8rem; font-weight: 700; color: var(--muted); text-align: center;
+  }
+  .set-btn.checked { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+
+  .po-section { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 8px; }
+  .po-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 5px 2px; font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+  .po-body { display: none; margin-top: 8px; }
+  .po-section.open .po-body { display: block; }
+  .weight-input-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .weight-input { width: 92px; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 0.95rem; font-weight: 700; text-align: center; }
+  .nudge-btn { padding: 8px 9px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--border); font-size: 0.8rem; font-weight: 700; }
+  .save-po-btn { flex: 1; padding: 8px 10px; border-radius: 8px; background: var(--accent-2); color: #fff; font-size: 0.84rem; font-weight: 700; }
+  .tags-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tag-chip { padding: 4px 9px; border-radius: 999px; font-size: 0.74rem; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+  .tag-chip.selected { background: rgba(56,189,248,0.18); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .note-input { width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 0.82rem; margin-bottom: 8px; }
+  .history-list { display: flex; flex-direction: column; gap: 6px; }
+  .history-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); font-size: 0.78rem; }
+  .history-item-text { flex: 1; min-width: 0; }
+  .history-weight { font-weight: 800; color: var(--ok); }
+  .history-date { color: var(--muted); margin-left: 6px; font-size: 0.72rem; }
+  .history-note { color: #cbd5e1; display: block; margin-top: 1px; }
+  .del-btn { padding: 4px 8px; border-radius: 6px; background: var(--danger-bg); color: var(--danger); font-size: 0.74rem; font-weight: 700; flex-shrink: 0; }
+
+  .cardio-card { background: var(--card); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: var(--radius); padding: 13px; margin-top: 14px; }
+  .cardio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .cardio-field label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; }
+  .cardio-field input, .cardio-field select { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 0.85rem; }
+
+  .timer-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: rgba(15, 23, 42, 0.96); border-top: 1px solid var(--border);
+    padding: 10px 14px calc(10px + var(--safe-bottom)); backdrop-filter: blur(12px);
+  }
+  .timer-bar-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .timer-display { font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); min-width: 78px; }
+  .timer-label { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .timer-controls { display: flex; gap: 6px; align-items: center; }
+  .t-btn { padding: 8px 11px; border-radius: 9px; background: var(--card-2); border: 1px solid var(--border); font-size: 0.8rem; font-weight: 700; }
+  .t-btn.primary { background: var(--accent-2); border-color: var(--accent); color: #fff; }
+
+  .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .tool-btn { padding: 11px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 700; text-align: center; }
+  .tool-btn.danger { color: var(--danger); border-color: rgba(239, 68, 68, 0.4); }
+
+  .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.78); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; max-height: 85vh; overflow-y: auto; }
+  .modal-title { font-size: 1.05rem; font-weight: 800; margin: 0 0 10px; }
+  .alarm-box { text-align: center; border: 2px solid var(--danger); }
+  .alarm-time { font-size: 2.2rem; font-weight: 900; color: var(--danger); margin: 8px 0; }
+  .alarm-close-btn { width: 100%; padding: 14px; border-radius: 12px; background: var(--danger); color: #fff; font-size: 1.05rem; font-weight: 900; margin-top: 10px; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .modal-actions button { flex: 1; min-width: 110px; padding: 10px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; }
+  .btn-cancel { background: var(--card-2); border: 1px solid var(--border); }
+  .btn-confirm { background: var(--accent-2); color: #fff; }
+  .btn-danger-fill { background: var(--danger); color: #fff; }
+
+  .toast {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 120;
+    background: #0f172a; color: #fff; border: 1px solid var(--accent); padding: 8px 16px;
+    border-radius: 999px; font-size: 0.84rem; font-weight: 700; display: none;
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="header-row">
+    <div class="brand">健森房<span>課表</span></div>
+    <div class="progress-pill" id="progressPill">0 / 0</div>
+  </div>
+  <div class="profile-switch">
+    <button type="button" class="profile-btn active" id="profHusband" onclick="switchProfile('husband')">老公課表 (26項)</button>
+    <button type="button" class="profile-btn" id="profWife" onclick="switchProfile('wife')">老婆課表 (24項)</button>
+  </div>
+  <div class="day-tabs" id="dayTabs"></div>
+</header>
+
+<main class="container">
+  <div class="util-bar">
+    <button type="button" class="toggle-chip" id="hideDoneBtn" onclick="toggleHideDone()">隱藏已完成動作</button>
+    <button type="button" class="toggle-chip" id="wakeLockBtn" onclick="toggleWakeLock()">螢幕常亮：關</button>
+    <button type="button" class="toggle-chip" onclick="undoLastAction()">撤銷上一動</button>
+  </div>
+
+  <div class="info-card" id="principleCard">
+    <button type="button" class="info-card-head" onclick="toggleInfoCard('principleCard')">
+      <span>訓練原則與營養目標</span>
+      <span id="principleArrow">▼</span>
+    </button>
+    <div class="info-card-body">
+      <ul>
+        <li><strong>漸進式超負荷</strong>：在目標次數內維持控制，保留 1～2 下（RIR 1～2）可微調加重 +2.5 kg。</li>
+        <li><strong>組間休息</strong>：複合動作 90～120 秒；孤立動作 60～90 秒。</li>
+        <li><strong>營養目標</strong>：每日蛋白質充足，搭配訓練日碳水與睡眠。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="exerciseList"></div>
+  <div class="cardio-card" id="cardioCard"></div>
+
+  <div class="tools-grid">
+    <button type="button" class="tool-btn" onclick="copyKeepSummary()">複製 Google Keep 摘要</button>
+    <button type="button" class="tool-btn" onclick="openExportJSON()">匯出 JSON 備份</button>
+    <button type="button" class="tool-btn" onclick="triggerImportJSON()">匯入 JSON 備份</button>
+    <button type="button" class="tool-btn danger" onclick="openResetModal()">重置本週打勾</button>
+  </div>
+  <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" onchange="handleImportFile(event)">
+</main>
+
+<div class="timer-bar">
+  <div class="timer-bar-inner">
+    <div style="min-width:0; flex:1;">
+      <div class="timer-label" id="timerLabel">組間休息計時器（點擊動作帶入）</div>
+      <div class="timer-display" id="timerDisplay">01:30</div>
+    </div>
+    <div class="timer-controls">
+      <button type="button" class="t-btn" onclick="adjustTimer(-15)">-15s</button>
+      <button type="button" class="t-btn" onclick="adjustTimer(15)">+15s</button>
+      <button type="button" class="t-btn primary" id="timerStartBtn" onclick="toggleTimerStart()">開始</button>
+      <button type="button" class="t-btn" onclick="resetTimer()">歸零</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="alarmModal">
+  <div class="modal-box alarm-box">
+    <h3 class="modal-title">組間休息時間到！</h3>
+    <div class="alarm-time">00:00</div>
+    <p id="alarmDesc" style="margin:0; font-size:0.9rem; color:#cbd5e1;">準備好進行下一組訓練</p>
+    <button type="button" class="alarm-close-btn" onclick="stopAlarm()">關閉鬧鐘</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="resetModal">
+  <div class="modal-box">
+    <h3 class="modal-title">重置本週打勾紀錄？</h3>
+    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">這將清除目前切換對象（<strong id="resetTargetName">老公</strong>）所有天數的動作完成打勾與組數打勾，但會<strong>完整保留</strong>所有的漸進式超負荷重量歷史紀錄。</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="closeModal('resetModal')">取消</button>
+      <button type="button" class="btn-danger-fill" onclick="confirmResetWeek()">確認重置</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="importModal">
+  <div class="modal-box">
+    <h3 class="modal-title">匯入 JSON 備份預覽</h3>
+    <div id="importSummary" style="font-size:0.85rem; color:#cbd5e1; line-height:1.5;"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-confirm" onclick="applyImport('husband')">只還原老公</button>
+      <button type="button" class="btn-confirm" onclick="applyImport('wife')">只還原老婆</button>
+      <button type="button" class="btn-danger-fill" onclick="applyImport('all')">全部覆蓋</button>
+      <button type="button" class="btn-cancel" onclick="closeModal('importModal')">取消</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  var STORAGE_KEY = 'jiansen_workout_web_v1';
+  var QUICK_TAGS = ['RIR 2 輕鬆', 'RIR 1 剛好', '下次可加重', '力竭組'];
+
+  // Inline PWA manifest + Service Worker registration on HTTPS/localhost
+  try {
+    var iconSvg = encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f172a"/><text x="96" y="118" text-anchor="middle" font-size="84" font-family="sans-serif" fill="#38bdf8">健</text></svg>');
+    var manifest = {
+      name: '健森房課表',
+      short_name: '健森房',
+      start_url: './',
+      display: 'standalone',
+      background_color: '#0f172a',
+      theme_color: '#0f172a',
+      icons: [{ src: 'data:image/svg+xml,' + iconSvg, sizes: '192x192', type: 'image/svg+xml' }]
+    };
+    var mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    var mLink = document.createElement('link');
+    mLink.rel = 'manifest';
+    mLink.href = URL.createObjectURL(mBlob);
+    document.head.appendChild(mLink);
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      var swCode = "const C='jiansen-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./'])));self.skipWaiting();});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});";
+      var swUrl = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }));
+      navigator.serviceWorker.register(swUrl).catch(function() {});
+    }
+  } catch (e) {}
+
+  var WORKOUT_DATA = {
+    husband: {
+      name: '老公',
+      days: [
+        { id: 'd1', short: 'D1 上肢A', title: 'Day 1｜上半身（推拉強化）', exercises: [
+          { id: 'h1_1', name: 'PANATTA Power Smith 上斜胸推', target: '4組 × 8-10下', sets: 4, rest: 120, alt: 'Precor 坐姿胸推機（寬握）', part: '上胸' },
+          { id: 'h1_2', name: 'Precor Diverging Lat Pulldown 高位下拉', target: '4組 × 10-12下', sets: 4, rest: 90, alt: '寬握滑輪下拉（中立握把）', part: '背闊肌' },
+          { id: 'h1_3', name: 'Precor 坐姿推肩機', target: '3組 × 10-12下', sets: 3, rest: 90, alt: 'Freemotion 滑輪推肩', part: '前中三角' },
+          { id: 'h1_4', name: 'Precor 坐姿划船機', target: '4組 × 10-12下', sets: 4, rest: 90, alt: '胸靠划船機（窄握）', part: '中背' },
+          { id: 'h1_5', name: 'Precor 蝴蝶機夾胸', target: '3組 × 12-15下', sets: 3, rest: 60, alt: 'Precor FTS Glide 繩索夾胸', part: '胸肌孤立' },
+          { id: 'h1_6', name: 'Freemotion Triceps Extension 三頭下壓', target: '3組 × 12-15下', sets: 3, rest: 60, alt: '滑輪繩索三頭下壓', part: '三頭肌' },
+          { id: 'h1_7', name: '滑輪側平舉', target: '3組 × 15下', sets: 3, rest: 60, alt: '器械側平舉機', part: '中三角' }
+        ]},
+        { id: 'd2', short: 'D2 下肢A', title: 'Day 2｜下半身（股四主導）', exercises: [
+          { id: 'h2_1', name: 'Precor Leg Press 腿推機', target: '4組 × 10-12下', sets: 4, rest: 120, alt: 'PANATTA Hack Squat 哈克深蹲', part: '股四頭' },
+          { id: 'h2_2', name: 'Freemotion Smith Machine 羅馬尼亞硬舉', target: '3組 × 10-12下', sets: 3, rest: 120, alt: '啞鈴羅馬尼亞硬舉', part: '腿後／臀' },
+          { id: 'h2_3', name: 'Precor 腿屈伸機（Leg Extension）', target: '3組 × 12-15下', sets: 3, rest: 75, alt: '史密斯箭步蹲', part: '股四孤立' },
+          { id: 'h2_4', name: 'Precor 俯臥腿後勾機', target: '3組 × 12-15下', sets: 3, rest: 75, alt: '坐姿腿後勾機', part: '腿後肌' },
+          { id: 'h2_5', name: '站姿提踵機', target: '4組 × 15下', sets: 4, rest: 60, alt: '腿推機提踵', part: '小腿' },
+          { id: 'h2_6', name: '羅馬椅背部伸展', target: '3組 × 12-15下', sets: 3, rest: 60, alt: '核心捲腹機', part: '下背核心' }
+        ]},
+        { id: 'd3', short: 'D3 上肢B', title: 'Day 3｜上半身（背肩手臂）', exercises: [
+          { id: 'h3_1', name: 'Precor Seated Dip 坐姿臂屈伸', target: '4組 × 10-12下', sets: 4, rest: 90, alt: 'PANATTA 平板史密斯胸推', part: '下胸／三頭' },
+          { id: 'h3_2', name: '滑輪窄握高位下拉', target: '4組 × 10-12下', sets: 4, rest: 90, alt: '助力引體向上機', part: '背闊肌' },
+          { id: 'h3_3', name: 'PANATTA Power Smith 平推', target: '3組 × 8-10下', sets: 3, rest: 120, alt: '坐姿胸推機（中握）', part: '胸肌' },
+          { id: 'h3_4', name: 'Precor FTS Glide 臉拉（Face Pull）', target: '3組 × 15下', sets: 3, rest: 60, alt: '蝴蝶機反向飛鳥', part: '後三角' },
+          { id: 'h3_5', name: '器械二頭彎舉', target: '3組 × 12下', sets: 3, rest: 60, alt: '滑輪二頭彎舉', part: '二頭肌' },
+          { id: 'h3_6', name: '滑輪繩索過頭三頭伸展', target: '3組 × 12-15下', sets: 3, rest: 60, alt: 'Freemotion 三頭下壓', part: '三頭長頭' },
+          { id: 'h3_7', name: '器械捲腹機', target: '3組 × 15下', sets: 3, rest: 60, alt: '滑輪跪姿捲腹', part: '核心' }
+        ]},
+        { id: 'd4', short: 'D4 下肢B', title: 'Day 4｜下半身（臀腿後側）', exercises: [
+          { id: 'h4_1', name: 'Freemotion Smith Machine 臀推', target: '4組 × 10-12下', sets: 4, rest: 120, alt: '臀推機（Hip Thrust）', part: '臀大肌' },
+          { id: 'h4_2', name: 'Precor Leg Press 寬距高位腿推', target: '3組 × 10-12下', sets: 3, rest: 120, alt: '分腿蹲（史密斯）', part: '臀腿' },
+          { id: 'h4_3', name: '坐姿腿後勾機', target: '3組 × 12-15下', sets: 3, rest: 75, alt: '俯臥腿後勾機', part: '腿後肌' },
+          { id: 'h4_4', name: '髖外展機（Abductor）', target: '3組 × 15下', sets: 3, rest: 60, alt: '滑輪側抬腿', part: '臀中肌' },
+          { id: 'h4_5', name: '髖內收機（Adductor）', target: '3組 × 15下', sets: 3, rest: 60, alt: '寬距深蹲（輕重量）', part: '大腿內側' },
+          { id: 'h4_6', name: '坐姿提踵機', target: '3組 × 15下', sets: 3, rest: 60, alt: '站姿提踵', part: '小腿' }
+        ]}
+      ]
+    },
+    wife: {
+      name: '老婆',
+      days: [
+        { id: 'd1', short: 'D1 上肢A', title: 'Day 1｜上半身（美背肩線）', exercises: [
+          { id: 'w1_1', name: 'Precor 坐姿胸推機', target: '3組 × 10-12下', sets: 3, rest: 90, alt: 'PANATTA Power Smith 胸推', part: '胸肌' },
+          { id: 'w1_2', name: 'Precor Diverging Lat Pulldown 高位下拉', target: '4組 × 10-12下', sets: 4, rest: 90, alt: '窄握高位下拉', part: '背闊肌' },
+          { id: 'w1_3', name: 'Precor 坐姿划船機', target: '3組 × 12下', sets: 3, rest: 90, alt: '胸靠划船機', part: '中背' },
+          { id: 'w1_4', name: 'Precor 坐姿推肩機', target: '3組 × 12下', sets: 3, rest: 90, alt: '啞鈴推肩', part: '肩膀' },
+          { id: 'w1_5', name: '滑輪側平舉', target: '3組 × 15下', sets: 3, rest: 60, alt: '器械側平舉', part: '中三角' },
+          { id: 'w1_6', name: 'Freemotion Triceps Extension 三頭下壓', target: '3組 × 12-15下', sets: 3, rest: 60, alt: '繩索三頭下壓', part: '手臂後側' }
+        ]},
+        { id: 'd2', short: 'D2 下肢A', title: 'Day 2｜下半身（臀腿線條）', exercises: [
+          { id: 'w2_1', name: 'Precor Leg Press 腿推機', target: '4組 × 12下', sets: 4, rest: 120, alt: '哈克深蹲機', part: '股四／臀' },
+          { id: 'w2_2', name: 'Freemotion Smith Machine 羅馬尼亞硬舉', target: '3組 × 12下', sets: 3, rest: 90, alt: '啞鈴羅馬尼亞硬舉', part: '腿後／臀' },
+          { id: 'w2_3', name: '髖外展機（Abductor）', target: '4組 × 15下', sets: 4, rest: 60, alt: '滑輪後踢腿', part: '臀中肌' },
+          { id: 'w2_4', name: 'Precor 俯臥腿後勾機', target: '3組 × 12-15下', sets: 3, rest: 75, alt: '坐姿腿後勾機', part: '腿後肌' },
+          { id: 'w2_5', name: 'Precor 腿屈伸機', target: '3組 × 12-15下', sets: 3, rest: 60, alt: '徒手靠牆深蹲', part: '股四頭' },
+          { id: 'w2_6', name: '羅馬椅背部伸展', target: '3組 × 12下', sets: 3, rest: 60, alt: '鳥狗式', part: '下背核心' }
+        ]},
+        { id: 'd3', short: 'D3 上肢B', title: 'Day 3｜上半身（體態雕塑）', exercises: [
+          { id: 'w3_1', name: '窄握滑輪高位下拉', target: '3組 × 12下', sets: 3, rest: 90, alt: '助力引體向上機', part: '背部' },
+          { id: 'w3_2', name: 'Precor 蝴蝶機夾胸', target: '3組 × 12-15下', sets: 3, rest: 60, alt: '繩索夾胸', part: '胸肌' },
+          { id: 'w3_3', name: 'Precor FTS Glide 臉拉（Face Pull）', target: '3組 × 15下', sets: 3, rest: 60, alt: '反向飛鳥機', part: '後三角／背' },
+          { id: 'w3_4', name: 'Precor Seated Dip 坐姿臂屈伸', target: '3組 × 12下', sets: 3, rest: 75, alt: '滑輪三頭下壓', part: '三頭肌' },
+          { id: 'w3_5', name: '器械二頭彎舉', target: '3組 × 12-15下', sets: 3, rest: 60, alt: '滑輪二頭彎舉', part: '二頭肌' },
+          { id: 'w3_6', name: '胸靠划船機（寬握）', target: '3組 × 12下', sets: 3, rest: 75, alt: '坐姿划船機', part: '上背' }
+        ]},
+        { id: 'd4', short: 'D4 下肢B', title: 'Day 4｜下半身（翹臀強化）', exercises: [
+          { id: 'w4_1', name: 'Freemotion Smith Machine 臀推', target: '4組 × 12下', sets: 4, rest: 120, alt: '臀推機', part: '臀大肌' },
+          { id: 'w4_2', name: 'Precor Leg Press 寬距高位腿推', target: '3組 × 12下', sets: 3, rest: 90, alt: '史密斯箭步蹲', part: '臀腿' },
+          { id: 'w4_3', name: '坐姿腿後勾機', target: '3組 × 12-15下', sets: 3, rest: 75, alt: '俯臥腿後勾機', part: '腿後肌' },
+          { id: 'w4_4', name: '髖外展機（Abductor）', target: '3組 × 15-20下', sets: 3, rest: 60, alt: '彈力帶側走', part: '臀中肌' },
+          { id: 'w4_5', name: '髖內收機（Adductor）', target: '3組 × 15下', sets: 3, rest: 60, alt: '寬距深蹲', part: '大腿內側' },
+          { id: 'w4_6', name: '滑輪後踢腿', target: '3組 × 12下/側', sets: 3, rest: 60, alt: '臀橋', part: '臀肌孤立' }
+        ]}
+      ]
+    }
+  };
+
+  function defaultProfileState() { return { done: {}, sets: {}, altMode: {}, history: {}, cardio: {} }; }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { var p = JSON.parse(raw); if (p && p.husband && p.wife) return p; }
+    } catch (e) {}
+    return { activeProfile: 'husband', activeDay: 'd1', hideDone: false, husband: defaultProfileState(), wife: defaultProfileState() };
+  }
+
+  var state = loadState();
+  var undoStack = [], openPO = {}, pendingTag = {}, pendingImportData = null;
+  var timerDuration = 90, timerRemaining = 90, timerRunning = false, timerEndTime = 0, timerInterval = null;
+  var alarmActive = false, alarmVibeInterval = null, alarmAudioInterval = null, audioCtx = null, wakeLock = null;
+
+  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { showToast('儲存空間已滿'); } }
+  function pushUndo() { try { undoStack.push(JSON.stringify(state)); if (undoStack.length > 20) undoStack.shift(); } catch (e) {} }
+  window.undoLastAction = function() {
+    if (!undoStack.length) return showToast('沒有可撤銷的動作');
+    state = JSON.parse(undoStack.pop()); saveState(); render(); showToast('已撤銷上一動');
+  };
+  function showToast(msg) {
+    var t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block';
+    clearTimeout(t._t); t._t = setTimeout(function() { t.style.display = 'none'; }, 2200);
+  }
+  function formatDateShort() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); }
+  function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  window.switchProfile = function(p) { state.activeProfile = p; saveState(); render(); };
+  window.switchDay = function(d) { state.activeDay = d; saveState(); render(); };
+  window.toggleHideDone = function() { state.hideDone = !state.hideDone; saveState(); render(); };
+  window.toggleInfoCard = function(id) {
+    var el = document.getElementById(id); if (!el) return; el.classList.toggle('open');
+    document.getElementById('principleArrow').textContent = el.classList.contains('open') ? '▲' : '▼';
+  };
+  window.toggleExDone = function(id) { pushUndo(); var ps = state[state.activeProfile]; ps.done[id] = !ps.done[id]; saveState(); render(); };
+  window.toggleSet = function(id, idx, total, rest, name) {
+    pushUndo(); var ps = state[state.activeProfile];
+    if (!Array.isArray(ps.sets[id])) ps.sets[id] = [];
+    var now = !ps.sets[id][idx]; ps.sets[id][idx] = now;
+    var c = 0; for (var i = 0; i < total; i++) if (ps.sets[id][i]) c++;
+    if (c === total) ps.done[id] = true;
+    saveState(); render();
+    if (now) startRestWith(rest, name + ' 組' + (idx + 1) + ' 休息');
+  };
+  window.toggleAltMode = function(id) { pushUndo(); var ps = state[state.activeProfile]; ps.altMode[id] = !ps.altMode[id]; saveState(); render(); };
+  window.togglePO = function(id) { openPO[id] = !openPO[id]; var s = document.getElementById('po_' + id); if (s) s.classList.toggle('open', !!openPO[id]); };
+  window.nudgeWeight = function(id, d) { var inp = document.getElementById('w_' + id); if (!inp) return; inp.value = Math.max(0, Math.round(((parseFloat(inp.value) || 0) + d) * 10) / 10); };
+  window.selectTag = function(id, tag) {
+    pendingTag[id] = pendingTag[id] === tag ? '' : tag;
+    var chips = document.querySelectorAll('#tags_' + id + ' .tag-chip');
+    for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('selected', chips[i].getAttribute('data-tag') === pendingTag[id]);
+  };
+  window.savePOEntry = function(id) {
+    var inp = document.getElementById('w_' + id), nInp = document.getElementById('n_' + id);
+    if (!inp || inp.value.trim() === '' || isNaN(Number(inp.value))) return showToast('請輸入有效重量');
+    pushUndo(); var ps = state[state.activeProfile];
+    if (!Array.isArray(ps.history[id])) ps.history[id] = [];
+    var note = [pendingTag[id] || '', nInp ? nInp.value.trim() : ''].filter(Boolean).join('｜');
+    ps.history[id].unshift({ w: parseFloat(inp.value), date: formatDateShort(), note: note });
+    pendingTag[id] = ''; openPO[id] = true; saveState(); render(); showToast('已新增重量');
+  };
+  window.deletePOEntry = function(id, idx) {
+    pushUndo(); var ps = state[state.activeProfile];
+    if (!Array.isArray(ps.history[id])) return;
+    ps.history[id].splice(idx, 1); openPO[id] = true; saveState(); render(); showToast('已刪除紀錄');
+  };
+  window.saveCardio = function(field, val) {
+    var ps = state[state.activeProfile], k = state.activeDay;
+    if (!ps.cardio[k]) ps.cardio[k] = { type: '坡度快走', min: '', incline: '', cal: '' };
+    ps.cardio[k][field] = val; saveState();
+  };
+
+  function formatTime(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
+  function updateTimerUI() { document.getElementById('timerDisplay').textContent = formatTime(timerRemaining); document.getElementById('timerStartBtn').textContent = timerRunning ? '暫停' : '開始'; }
+  window.startRestWith = function(sec, label) {
+    stopAlarm(true); timerDuration = timerRemaining = sec;
+    document.getElementById('timerLabel').textContent = label || ('組間休息 ' + sec + ' 秒');
+    timerEndTime = Date.now() + sec * 1000; timerRunning = true;
+    clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250); updateTimerUI();
+  };
+  function tickTimer() {
+    if (!timerRunning) return;
+    var left = (timerEndTime - Date.now()) / 1000;
+    if (left <= 0) { timerRemaining = 0; timerRunning = false; clearInterval(timerInterval); updateTimerUI(); triggerAlarm(); }
+    else { timerRemaining = left; updateTimerUI(); }
+  }
+  window.toggleTimerStart = function() {
+    if (alarmActive) return stopAlarm();
+    if (timerRunning) { timerRunning = false; clearInterval(timerInterval); }
+    else { if (timerRemaining <= 0) timerRemaining = timerDuration; timerEndTime = Date.now() + timerRemaining * 1000; timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250); }
+    updateTimerUI();
+  };
+  window.adjustTimer = function(d) {
+    if (timerRunning) { timerEndTime += d * 1000; timerRemaining = Math.max(0, (timerEndTime - Date.now()) / 1000); }
+    else { timerDuration = Math.max(15, timerDuration + d); timerRemaining = Math.max(0, timerRemaining + d); }
+    updateTimerUI();
+  };
+  window.resetTimer = function() { stopAlarm(true); timerRunning = false; clearInterval(timerInterval); timerRemaining = timerDuration; document.getElementById('timerLabel').textContent = '組間休息計時器'; updateTimerUI(); };
+  document.addEventListener('visibilitychange', function() { if (!document.hidden && timerRunning) tickTimer(); });
+
+  function playBeep() {
+    try {
+      if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+      if (!audioCtx) return; if (audioCtx.state === 'suspended') audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.setValueAtTime(880, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.25, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.36);
+    } catch (e) {}
+  }
+  function triggerAlarm() {
+    alarmActive = true; document.getElementById('alarmDesc').textContent = document.getElementById('timerLabel').textContent;
+    document.getElementById('alarmModal').classList.add('open'); playBeep();
+    if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+    clearInterval(alarmAudioInterval); clearInterval(alarmVibeInterval);
+    alarmAudioInterval = setInterval(playBeep, 900);
+    alarmVibeInterval = setInterval(function() { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); }, 1200);
+  }
+  window.stopAlarm = function(silent) {
+    alarmActive = false; clearInterval(alarmAudioInterval); clearInterval(alarmVibeInterval);
+    if (navigator.vibrate) navigator.vibrate(0); document.getElementById('alarmModal').classList.remove('open');
+    if (!silent) { timerRemaining = timerDuration; updateTimerUI(); }
+  };
+
+  window.toggleWakeLock = async function() {
+    var btn = document.getElementById('wakeLockBtn');
+    if (wakeLock) { try { await wakeLock.release(); } catch (e) {} wakeLock = null; btn.classList.remove('warn-active'); btn.textContent = '螢幕常亮：關'; return; }
+    if (!('wakeLock' in navigator)) return showToast('瀏覽器不支援螢幕常亮');
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      btn.classList.add('warn-active'); btn.textContent = '螢幕常亮：開'; showToast('已開啟螢幕常亮');
+      wakeLock.addEventListener('release', function() { wakeLock = null; btn.classList.remove('warn-active'); btn.textContent = '螢幕常亮：關'; });
+    } catch (e) { showToast('無法啟用螢幕常亮'); }
+  };
+
+  window.openResetModal = function() { document.getElementById('resetTargetName').textContent = WORKOUT_DATA[state.activeProfile].name; document.getElementById('resetModal').classList.add('open'); };
+  window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
+  window.confirmResetWeek = function() { pushUndo(); var ps = state[state.activeProfile]; ps.done = {}; ps.sets = {}; saveState(); closeModal('resetModal'); render(); showToast('已重置本週打勾'); };
+
+  window.openExportJSON = function() {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'jiansen_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    showToast('已匯出 JSON 備份');
+  };
+  window.triggerImportJSON = function() { var i = document.getElementById('jsonFileInput'); i.value = ''; i.click(); };
+  window.handleImportFile = function(ev) {
+    var f = ev.target.files && ev.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(e) {
+      try {
+        var data = JSON.parse(e.target.result);
+        if (!data || (!data.husband && !data.wife)) return showToast('JSON 格式不符');
+        pendingImportData = data;
+        var h = data.husband && data.husband.history ? Object.keys(data.husband.history).length : 0;
+        var w = data.wife && data.wife.history ? Object.keys(data.wife.history).length : 0;
+        document.getElementById('importSummary').innerHTML = '檔案：<strong>' + esc(f.name) + '</strong><br>老公紀錄動作數：<strong>' + h + '</strong><br>老婆紀錄動作數：<strong>' + w + '</strong>';
+        document.getElementById('importModal').classList.add('open');
+      } catch (err) { showToast('無法解析 JSON'); }
+    };
+    r.readAsText(f);
+  };
+  window.applyImport = function(mode) {
+    if (!pendingImportData) return; pushUndo();
+    if ((mode === 'husband' || mode === 'all') && pendingImportData.husband) state.husband = pendingImportData.husband;
+    if ((mode === 'wife' || mode === 'all') && pendingImportData.wife) state.wife = pendingImportData.wife;
+    pendingImportData = null; saveState(); closeModal('importModal'); render(); showToast('還原完成');
+  };
+  window.copyKeepSummary = function() {
+    var prof = state.activeProfile, pData = WORKOUT_DATA[prof], ps = state[prof];
+    var dayObj = pData.days.filter(function(d) { return d.id === state.activeDay; })[0] || pData.days[0];
+    var lines = ['【健森房課表｜' + pData.name + '】' + dayObj.title + ' (' + formatDateShort() + ')'];
+    for (var i = 0; i < dayObj.exercises.length; i++) {
+      var ex = dayObj.exercises[i], hist = ps.history[ex.id] || [];
+      lines.push((ps.done[ex.id] ? '✅' : '⬜') + ' ' + (ps.altMode[ex.id] ? '[備案]' + ex.alt : ex.name) + ' ' + ex.target + (hist.length ? '｜最新:' + hist[0].w + 'kg' : ''));
+    }
+    var c = ps.cardio[state.activeDay];
+    if (c && (c.min || c.cal)) lines.push('🔥 練後有氧：' + (c.type || '有氧') + ' ' + (c.min || 0) + '分 / 坡度' + (c.incline || '-') + ' / ' + (c.cal || 0) + 'kcal');
+    var text = lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function() { showToast('已複製 Keep 摘要'); }).catch(function() { fallbackCopy(text); });
+    else fallbackCopy(text);
+  };
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast('已複製 Keep 摘要'); } catch (e) { showToast('複製失敗'); }
+    document.body.removeChild(ta);
+  }
+
+  function render() {
+    var prof = state.activeProfile, pData = WORKOUT_DATA[prof], ps = state[prof];
+    document.getElementById('profHusband').classList.toggle('active', prof === 'husband');
+    document.getElementById('profWife').classList.toggle('active', prof === 'wife');
+    document.getElementById('hideDoneBtn').classList.toggle('active', !!state.hideDone);
+
+    var tabsHtml = '';
+    for (var i = 0; i < pData.days.length; i++) {
+      var d = pData.days[i];
+      tabsHtml += '<button type="button" class="day-tab ' + (d.id === state.activeDay ? 'active' : '') + '" onclick="switchDay(\'' + d.id + '\')">' + esc(d.short) + '</button>';
+    }
+    document.getElementById('dayTabs').innerHTML = tabsHtml;
+
+    var dayObj = pData.days.filter(function(d) { return d.id === state.activeDay; })[0] || pData.days[0];
+    var doneCount = 0;
+    for (var j = 0; j < dayObj.exercises.length; j++) if (ps.done[dayObj.exercises[j].id]) doneCount++;
+    document.getElementById('progressPill').textContent = doneCount + ' / ' + dayObj.exercises.length;
+
+    var listHtml = '';
+    for (var k = 0; k < dayObj.exercises.length; k++) {
+      var ex = dayObj.exercises[k], isDone = !!ps.done[ex.id], isAlt = !!ps.altMode[ex.id];
+      var hist = ps.history[ex.id] || [], latestW = hist.length ? hist[0].w : '';
+      var displayName = isAlt ? ex.alt : ex.name;
+      var setsArr = Array.isArray(ps.sets[ex.id]) ? ps.sets[ex.id] : [];
+      var setsHtml = '';
+      for (var s = 0; s < ex.sets; s++) {
+        var sc = !!setsArr[s];
+        setsHtml += '<button type="button" class="set-btn ' + (sc ? 'checked' : '') + '" onclick="toggleSet(\'' + ex.id + '\',' + s + ',' + ex.sets + ',' + ex.rest + ',\'' + esc(displayName) + '\')">組' + (s + 1) + (sc ? ' ✓' : '') + '</button>';
+      }
+      var tagsHtml = '';
+      for (var t = 0; t < QUICK_TAGS.length; t++) {
+        var tg = QUICK_TAGS[t];
+        tagsHtml += '<button type="button" class="tag-chip' + (pendingTag[ex.id] === tg ? ' selected' : '') + '" data-tag="' + esc(tg) + '" onclick="selectTag(\'' + ex.id + '\',\'' + esc(tg) + '\')">' + esc(tg) + '</button>';
+      }
+      var histHtml = '';
+      if (!hist.length) histHtml = '<div style="font-size:0.78rem; color:#94a3b8;">尚無漸進式重量紀錄</div>';
+      else for (var h = 0; h < hist.length; h++) {
+        var item = hist[h];
+        histHtml += '<div class="history-item"><div class="history-item-text"><span class="history-weight">' + esc(item.w) + ' kg</span><span class="history-date">' + esc(item.date) + '</span>' + (item.note ? '<span class="history-note">' + esc(item.note) + '</span>' : '') + '</div><button type="button" class="del-btn" onclick="deletePOEntry(\'' + ex.id + '\',' + h + ')">刪除</button></div>';
+      }
+      listHtml += '<section class="ex-card' + (isDone ? ' completed' : '') + (isDone && state.hideDone ? ' hidden-card' : '') + '">' +
+        '<div class="ex-top"><div class="ex-title-wrap"><div class="ex-badge-row"><span class="badge accent">' + esc(ex.part) + '</span>' + (isAlt ? '<span class="badge" style="color:#f59e0b;">備案模式</span>' : '') + '</div><div class="ex-name">' + esc(displayName) + '</div><div class="ex-sub">' + (isAlt ? '原動作：' + esc(ex.name) : '備案：' + esc(ex.alt)) + '</div></div><button type="button" class="done-btn" onclick="toggleExDone(\'' + ex.id + '\')">✓</button></div>' +
+        '<div class="meta-row"><div class="target-text">目標：' + esc(ex.target) + (hist.length ? '<span class="latest-inline">最新 ' + esc(latestW) + 'kg (' + esc(hist[0].date) + ')</span>' : '') + '</div><div class="action-row-inline"><button type="button" class="btn-sm rest-btn" onclick="startRestWith(' + ex.rest + ',\'' + esc(displayName) + ' 休息\')">休息 ' + ex.rest + 's</button><button type="button" class="btn-sm alt-btn" onclick="toggleAltMode(\'' + ex.id + '\')">' + (isAlt ? '切回原動作' : '換備案') + '</button></div></div>' +
+        '<div class="sets-row">' + setsHtml + '</div>' +
+        '<div class="po-section' + (openPO[ex.id] ? ' open' : '') + '" id="po_' + ex.id + '"><button type="button" class="po-toggle" onclick="togglePO(\'' + ex.id + '\')"><span>漸進式超負荷紀錄（' + hist.length + ' 筆）</span><span>展開 / 收合</span></button><div class="po-body"><div class="weight-input-row"><input type="number" step="0.5" class="weight-input" id="w_' + ex.id + '" value="' + esc(latestW) + '" placeholder="kg"><button type="button" class="nudge-btn" onclick="nudgeWeight(\'' + ex.id + '\',-2.5)">-2.5</button><button type="button" class="nudge-btn" onclick="nudgeWeight(\'' + ex.id + '\',2.5)">+2.5</button><button type="button" class="nudge-btn" onclick="nudgeWeight(\'' + ex.id + '\',5)">+5</button><button type="button" class="save-po-btn" onclick="savePOEntry(\'' + ex.id + '\')">新增</button></div><div class="tags-row" id="tags_' + ex.id + '">' + tagsHtml + '</div><input type="text" class="note-input" id="n_' + ex.id + '" placeholder="選填備註"><div class="history-list">' + histHtml + '</div></div></div>' +
+        '</section>';
+    }
+    document.getElementById('exerciseList').innerHTML = listHtml;
+
+    var c = ps.cardio[state.activeDay] || { type: '坡度快走', min: '', incline: '', cal: '' };
+    document.getElementById('cardioCard').innerHTML =
+      '<div style="font-size:0.92rem; font-weight:800; color:#f59e0b;">練後有氧紀錄（' + esc(dayObj.short) + '）</div>' +
+      '<div class="cardio-grid">' +
+        '<div class="cardio-field"><label>項目</label><select onchange="saveCardio(\'type\', this.value)"><option value="坡度快走"' + (c.type === '坡度快走' ? ' selected' : '') + '>坡度快走</option><option value="橢圓機"' + (c.type === '橢圓機' ? ' selected' : '') + '>橢圓機</option><option value="飛輪"' + (c.type === '飛輪' ? ' selected' : '') + '>飛輪</option><option value="慢跑"' + (c.type === '慢跑' ? ' selected' : '') + '>慢跑</option></select></div>' +
+        '<div class="cardio-field"><label>時間（分鐘）</label><input type="number" value="' + esc(c.min) + '" placeholder="例如 20" onchange="saveCardio(\'min\', this.value)"></div>' +
+        '<div class="cardio-field"><label>坡度／阻力</label><input type="text" value="' + esc(c.incline) + '" placeholder="例如 坡度10 / 速度4.5" onchange="saveCardio(\'incline\', this.value)"></div>' +
+        '<div class="cardio-field"><label>消耗（kcal）</label><input type="number" value="' + esc(c.cal) + '" placeholder="例如 180" onchange="saveCardio(\'cal\', this.value)"></div>' +
+      '</div>';
+  }
+
+  render();
+  updateTimerUI();
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>健森房課表｜穩定版（固定兩格器材照）</title>
+<title>健森房課表｜穩定版（精簡總覽）</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card-2: #263449; --text: #f8fafc;
@@ -25,16 +25,12 @@
   .brand span { color: var(--accent); }
   .progress-pill { font-size: 0.8rem; font-weight: 700; color: var(--ok); background: var(--ok-bg); padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(34,197,94,0.35); }
 
-  .profile-bar { display: flex; gap: 6px; margin-top: 8px; align-items: stretch; }
-  .profile-tabs { display: flex; flex: 1; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-  .profile-btn { flex: 1; min-width: 96px; padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); font-size: 0.86rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .profile-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 8px; }
+  .profile-btn { padding: 8px 6px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); font-size: 0.86rem; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
   .profile-btn.active { background: var(--accent-2); border-color: var(--accent); color: #fff; }
-  .mini-ctrl-btn { padding: 0 9px; border-radius: 9px; background: var(--card); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 800; color: var(--accent); flex-shrink: 0; }
-  .mini-ctrl-btn.danger { color: var(--danger); }
 
-  .day-bar { display: flex; gap: 6px; margin-top: 8px; align-items: stretch; }
-  .day-tabs { display: flex; flex: 1; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
-  .day-tab { flex: 1; min-width: 72px; padding: 7px 6px; border-radius: 9px; background: var(--card); border: 1px solid var(--border); font-size: 0.76rem; font-weight: 700; color: var(--muted); text-align: center; white-space: nowrap; }
+  .day-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; margin-top: 7px; overflow-x: auto; }
+  .day-tab { padding: 7px 4px; border-radius: 9px; background: var(--card); border: 1px solid var(--border); font-size: 0.76rem; font-weight: 700; color: var(--muted); text-align: center; white-space: nowrap; min-width: 68px; }
   .day-tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
 
   .container { max-width: 680px; margin: 0 auto; padding: 12px 12px 20px; }
@@ -43,27 +39,19 @@
   .toggle-chip.active { background: rgba(56,189,248,0.16); border-color: var(--accent); color: var(--accent); }
   .toggle-chip.warn-active { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
 
-  .stats-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
-  .stats-head { width: 100%; padding: 10px 13px; display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 800; color: var(--muted); text-align: left; }
-  .stats-head-right { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 0.8rem; }
+  .stats-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+  .stats-head { width: 100%; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 800; color: var(--text); text-align: left; }
+  .stats-head-right { display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: 0.78rem; font-weight: 800; white-space: nowrap; }
   .stats-body { display: none; padding: 0 13px 12px; border-top: 1px solid var(--border); }
-  .stats-card.open .stats-body { display: block; padding-top: 9px; }
-  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-  .stat-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 7px 4px; }
-  .stat-num { font-size: 1.24rem; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
-  .stat-num.total { color: var(--accent); }
-  .stat-num.done { color: var(--ok); }
-  .stat-num.left { color: var(--warn); }
-  .stat-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
-  .stats-track { margin-top: 9px; height: 7px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+  .stats-card.open .stats-body { display: block; padding-top: 10px; }
+  .summary-row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 800; margin-bottom: 5px; }
+  .summary-row-counts { font-variant-numeric: tabular-nums; font-size: 0.78rem; }
+  .summary-row-counts.day { color: var(--ok); }
+  .summary-row-counts.week { color: var(--accent); }
+  .stats-track { height: 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+  .stats-track.spaced { margin-bottom: 11px; }
   .stats-fill { height: 100%; width: 0%; background: var(--ok); border-radius: 999px; transition: width 0.2s ease; }
   .stats-fill.week { background: var(--accent); }
-
-  .info-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
-  .info-card-head { width: 100%; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 700; text-align: left; }
-  .info-card-body { padding: 0 14px 12px; font-size: 0.82rem; color: #cbd5e1; border-top: 1px solid var(--border); display: none; }
-  .info-card.open .info-card-body { display: block; padding-top: 10px; }
-  .info-card-body ul { margin: 4px 0 0; padding-left: 18px; }
 
   .ex-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; margin-bottom: 13px; }
   .ex-card.completed { border-color: rgba(34,197,94,0.5); background: linear-gradient(180deg, rgba(34,197,94,0.08), var(--card)); }
@@ -144,6 +132,16 @@
   .cardio-field label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; }
   .cardio-field input, .cardio-field select { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 0.85rem; }
 
+  .manage-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-top: 14px; overflow: hidden; }
+  .manage-head { width: 100%; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 0.86rem; font-weight: 800; color: var(--accent); text-align: left; }
+  .manage-body { display: none; padding: 0 13px 13px; border-top: 1px solid var(--border); }
+  .manage-card.open .manage-body { display: block; padding-top: 11px; }
+  .manage-group-title { font-size: 0.76rem; color: var(--muted); font-weight: 700; margin: 4px 0 6px; }
+  .manage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+  .manage-btn { padding: 9px 6px; border-radius: 9px; background: var(--card-2); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 700; text-align: center; }
+  .manage-btn.accent { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.45); color: var(--accent); }
+  .manage-btn.danger { background: var(--danger-bg); border-color: rgba(239,68,68,0.4); color: var(--danger); }
+
   .timer-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(15,23,42,0.96); border-top: 1px solid var(--border); padding: 10px 14px calc(10px + var(--safe-bottom)); }
   .timer-bar-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .timer-display { font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); min-width: 78px; }
@@ -152,7 +150,7 @@
   .t-btn { padding: 8px 11px; border-radius: 9px; background: var(--card-2); border: 1px solid var(--border); font-size: 0.8rem; font-weight: 700; }
   .t-btn.primary { background: var(--accent-2); border-color: var(--accent); color: #fff; }
 
-  .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
   .tool-btn { padding: 11px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 700; text-align: center; }
   .tool-btn.danger { color: var(--danger); border-color: rgba(239,68,68,0.4); }
 
@@ -185,18 +183,8 @@
     <div class="brand">健森房<span>課表</span></div>
     <div class="progress-pill" id="progressPill">0 / 0</div>
   </div>
-  <div class="profile-bar">
-    <div class="profile-tabs" id="profileTabs"></div>
-    <button type="button" class="mini-ctrl-btn" onclick="openProfileModal('edit')" title="編輯對象名稱">✎</button>
-    <button type="button" class="mini-ctrl-btn" onclick="openProfileModal('add')" title="新增對象">＋</button>
-    <button type="button" class="mini-ctrl-btn danger" onclick="deleteCurrentProfile()" title="刪除目前對象">✕</button>
-  </div>
-  <div class="day-bar">
-    <div class="day-tabs" id="dayTabs"></div>
-    <button type="button" class="mini-ctrl-btn" onclick="openDayModal('edit')" title="編輯分頁">✎</button>
-    <button type="button" class="mini-ctrl-btn" onclick="openDayModal('add')" title="新增分頁">＋</button>
-    <button type="button" class="mini-ctrl-btn danger" onclick="deleteCurrentDay()" title="刪除目前分頁">✕</button>
-  </div>
+  <div class="profile-tabs" id="profileTabs"></div>
+  <div class="day-tabs" id="dayTabs"></div>
 </header>
 
 <main class="container">
@@ -206,54 +194,54 @@
     <button type="button" class="toggle-chip" onclick="undoLastAction()">撤銷上一動</button>
   </div>
 
-  <section class="stats-card open" id="dayStatsCard" aria-label="當日運動統計">
-    <button type="button" class="stats-head" onclick="toggleStatsCard('day')">
-      <span id="dayStatsTitle">當日進度</span>
-      <span class="stats-head-right"><span id="dayStatsPct">0%</span><span id="dayStatsArrow">▲</span></span>
+  <section class="stats-card open" id="summaryStatsCard" aria-label="訓練進度總覽">
+    <button type="button" class="stats-head" onclick="toggleSummaryStats()">
+      <span>進度總覽</span>
+      <span class="stats-head-right">
+        <span id="summaryHeaderText">今日 0%｜本週 0%</span>
+        <span id="summaryStatsArrow">▲</span>
+      </span>
     </button>
     <div class="stats-body">
-      <div class="stats-grid">
-        <div class="stat-item"><div class="stat-num total" id="statDayTotal">0</div><div class="stat-label">當天運動數</div></div>
-        <div class="stat-item"><div class="stat-num done" id="statDayDone">0</div><div class="stat-label">已完成</div></div>
-        <div class="stat-item"><div class="stat-num left" id="statDayLeft">0</div><div class="stat-label">剩餘</div></div>
+      <div class="summary-row-head">
+        <span id="dayRowLabel">今日進度</span>
+        <span class="summary-row-counts day" id="dayRowCounts">完成 0 / 剩餘 0（共 0）</span>
       </div>
-      <div class="stats-track"><div class="stats-fill" id="statsDayFill"></div></div>
-    </div>
-  </section>
+      <div class="stats-track spaced"><div class="stats-fill" id="statsDayFill"></div></div>
 
-  <section class="stats-card" id="weekStatsCard" aria-label="本週總進度">
-    <button type="button" class="stats-head" onclick="toggleStatsCard('week')">
-      <span id="weekStatsTitle">本週總進度</span>
-      <span class="stats-head-right"><span id="weekStatsPct">0%</span><span id="weekStatsArrow">▼</span></span>
-    </button>
-    <div class="stats-body">
-      <div class="stats-grid">
-        <div class="stat-item"><div class="stat-num total" id="statWeekTotal">0</div><div class="stat-label">本週總數</div></div>
-        <div class="stat-item"><div class="stat-num done" id="statWeekDone">0</div><div class="stat-label">本週已完成</div></div>
-        <div class="stat-item"><div class="stat-num left" id="statWeekLeft">0</div><div class="stat-label">本週剩餘</div></div>
+      <div class="summary-row-head">
+        <span id="weekRowLabel">本週總進度</span>
+        <span class="summary-row-counts week" id="weekRowCounts">完成 0 / 剩餘 0（共 0）</span>
       </div>
       <div class="stats-track"><div class="stats-fill week" id="statsWeekFill"></div></div>
     </div>
   </section>
 
-  <div class="info-card" id="principleCard">
-    <button type="button" class="info-card-head" onclick="toggleInfoCard('principleCard')">
-      <span>訓練原則與營養目標</span>
-      <span id="principleArrow">▼</span>
-    </button>
-    <div class="info-card-body">
-      <ul>
-        <li><strong>漸進式超負荷</strong>：每項上限 5 筆，滿 5 筆自動刪除最早一筆。</li>
-        <li><strong>器材照片</strong>：固定兩格「主要」與「備案」，各自獨立拍照或選相簿。</li>
-        <li><strong>組間休息</strong>：複合動作 90～120 秒；孤立動作 60～90 秒。</li>
-      </ul>
-    </div>
-  </div>
-
   <div id="exerciseList"></div>
   <button type="button" class="add-ex-btn" onclick="openAddModal()">＋ 新增動作到這一天</button>
 
   <div class="cardio-card" id="cardioCard"></div>
+
+  <section class="manage-card" id="manageCard">
+    <button type="button" class="manage-head" onclick="toggleManageCard()">
+      <span>⚙ 管理對象與分頁（新增 / 編輯 / 刪除）</span>
+      <span id="manageArrow">▼</span>
+    </button>
+    <div class="manage-body">
+      <div class="manage-group-title" id="manageProfLabel">目前對象管理</div>
+      <div class="manage-grid">
+        <button type="button" class="manage-btn accent" onclick="openProfileModal('add')">＋ 新增對象</button>
+        <button type="button" class="manage-btn" onclick="openProfileModal('edit')">✎ 編輯名稱</button>
+        <button type="button" class="manage-btn danger" onclick="deleteCurrentProfile()">✕ 刪除此對象</button>
+      </div>
+      <div class="manage-group-title" id="manageDayLabel">目前分頁管理</div>
+      <div class="manage-grid" style="margin-bottom:0;">
+        <button type="button" class="manage-btn accent" onclick="openDayModal('add')">＋ 新增分頁</button>
+        <button type="button" class="manage-btn" onclick="openDayModal('edit')">✎ 編輯分頁</button>
+        <button type="button" class="manage-btn danger" onclick="deleteCurrentDay()">✕ 刪除此分頁</button>
+      </div>
+    </div>
+  </section>
 
   <div class="tools-grid">
     <button type="button" class="tool-btn" onclick="copyKeepSummary()">複製 Google Keep 摘要</button>
@@ -524,13 +512,15 @@
               });
             }
           }
-          if (typeof s.dayStatsOpen !== 'boolean') s.dayStatsOpen = true;
-          if (typeof s.weekStatsOpen !== 'boolean') s.weekStatsOpen = false;
+          if (typeof s.summaryStatsOpen !== 'boolean') {
+            s.summaryStatsOpen = (typeof s.dayStatsOpen === 'boolean') ? s.dayStatsOpen : true;
+          }
+          if (typeof s.manageOpen !== 'boolean') s.manageOpen = false;
           return s;
         }
       }
     } catch (e) {}
-    return { activeProfileId: 'husband', activeDayId: 'd1', hideDone: false, dayStatsOpen: true, weekStatsOpen: false, profiles: cloneDefault() };
+    return { activeProfileId: 'husband', activeDayId: 'd1', hideDone: false, summaryStatsOpen: true, manageOpen: false, profiles: cloneDefault() };
   }
 
   var state = loadState();
@@ -591,13 +581,15 @@
   function formatDateShort() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); }
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-  window.toggleStatsCard = function(which) {
-    if (which === 'day') state.dayStatsOpen = !state.dayStatsOpen;
-    else state.weekStatsOpen = !state.weekStatsOpen;
+  window.toggleSummaryStats = function() {
+    state.summaryStatsOpen = !state.summaryStatsOpen;
+    saveState(); render();
+  };
+  window.toggleManageCard = function() {
+    state.manageOpen = !state.manageOpen;
     saveState(); render();
   };
 
-  // Fixed 2-slot Equipment Photos (main / alt)
   window.toggleEqPhoto = function(exId) {
     openEqPhoto[exId] = !openEqPhoto[exId];
     var sec = document.getElementById('eqp_' + exId);
@@ -658,7 +650,6 @@
     document.getElementById('photoPreviewModal').classList.add('open');
   };
 
-  // Profile CRUD
   window.switchProfile = function(id) {
     state.activeProfileId = id; var prof = getActiveProfile();
     if (!prof.days.some(function(d) { return d.id === state.activeDayId; })) state.activeDayId = prof.days[0].id;
@@ -688,7 +679,6 @@
     saveState(); render(); showToast('已刪除對象');
   };
 
-  // Day CRUD
   window.switchDay = function(id) { state.activeDayId = id; saveState(); render(); };
   window.openDayModal = function(mode) {
     dayModalMode = mode; var prof = getActiveProfile(), day = getActiveDay(prof);
@@ -715,7 +705,6 @@
     state.activeDayId = prof.days[0].id; saveState(); render(); showToast('已刪除分頁');
   };
 
-  // Exercise CRUD & Order
   window.moveExerciseStep = function(fromIdx, delta) {
     var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day), toIdx = fromIdx + delta;
     if (fromIdx < 0 || toIdx < 0 || fromIdx >= list.length || toIdx >= list.length) return;
@@ -778,7 +767,6 @@
   };
 
   window.toggleHideDone = function() { state.hideDone = !state.hideDone; saveState(); render(); };
-  window.toggleInfoCard = function(id) { var el = document.getElementById(id); if (!el) return; el.classList.toggle('open'); document.getElementById('principleArrow').textContent = el.classList.contains('open') ? '▲' : '▼'; };
   window.toggleExDone = function(id) { pushUndo(); var ps = getActiveProfile(); ps.done[id] = !ps.done[id]; saveState(); render(); };
   window.toggleSet = function(id, idx, total, rest, name) {
     pushUndo(); var ps = getActiveProfile();
@@ -970,6 +958,12 @@
     }
     document.getElementById('dayTabs').innerHTML = dHtml;
 
+    var mCard = document.getElementById('manageCard');
+    mCard.classList.toggle('open', !!state.manageOpen);
+    document.getElementById('manageArrow').textContent = state.manageOpen ? '▲' : '▼';
+    document.getElementById('manageProfLabel').textContent = '對象管理（目前：' + prof.name + '）';
+    document.getElementById('manageDayLabel').textContent = '分頁管理（目前：' + day.short + '）';
+
     var list = getOrderedExercises(prof, day);
     var dayTotal = list.length, dayDone = 0;
     for (var j = 0; j < dayTotal; j++) if (prof.done && prof.done[list[j].id]) dayDone++;
@@ -987,24 +981,15 @@
 
     document.getElementById('progressPill').textContent = dayDone + ' / ' + dayTotal;
 
-    var dayCard = document.getElementById('dayStatsCard');
-    dayCard.classList.toggle('open', !!state.dayStatsOpen);
-    document.getElementById('dayStatsTitle').textContent = '當日進度（' + esc(day.short) + '）';
-    document.getElementById('dayStatsPct').textContent = dayPct + '%';
-    document.getElementById('dayStatsArrow').textContent = state.dayStatsOpen ? '▲' : '▼';
-    document.getElementById('statDayTotal').textContent = dayTotal;
-    document.getElementById('statDayDone').textContent = dayDone;
-    document.getElementById('statDayLeft').textContent = dayLeft;
+    var sumCard = document.getElementById('summaryStatsCard');
+    sumCard.classList.toggle('open', !!state.summaryStatsOpen);
+    document.getElementById('summaryHeaderText').textContent = '今日 ' + dayPct + '%｜本週 ' + weekPct + '%';
+    document.getElementById('summaryStatsArrow').textContent = state.summaryStatsOpen ? '▲' : '▼';
+    document.getElementById('dayRowLabel').textContent = '今日進度（' + day.short + '）';
+    document.getElementById('dayRowCounts').textContent = '完成 ' + dayDone + ' / 剩餘 ' + dayLeft + '（共 ' + dayTotal + '）';
     document.getElementById('statsDayFill').style.width = dayPct + '%';
-
-    var weekCard = document.getElementById('weekStatsCard');
-    weekCard.classList.toggle('open', !!state.weekStatsOpen);
-    document.getElementById('weekStatsTitle').textContent = '本週總進度（' + esc(prof.name) + '）';
-    document.getElementById('weekStatsPct').textContent = weekPct + '%';
-    document.getElementById('weekStatsArrow').textContent = state.weekStatsOpen ? '▲' : '▼';
-    document.getElementById('statWeekTotal').textContent = weekTotal;
-    document.getElementById('statWeekDone').textContent = weekDone;
-    document.getElementById('statWeekLeft').textContent = weekLeft;
+    document.getElementById('weekRowLabel').textContent = '本週總進度（' + prof.name + '）';
+    document.getElementById('weekRowCounts').textContent = '完成 ' + weekDone + ' / 剩餘 ' + weekLeft + '（共 ' + weekTotal + '）';
     document.getElementById('statsWeekFill').style.width = weekPct + '%';
 
     var listHtml = '';

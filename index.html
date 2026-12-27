@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>健森房課表｜穩定版（精簡總覽）</title>
+<title>健森房課表｜穩定版（含動作數字編號）</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card-2: #263449; --text: #f8fafc;
@@ -58,8 +58,9 @@
   .ex-card.hidden-card { display: none; }
 
   .ex-top { display: flex; align-items: flex-start; gap: 10px; }
-  .order-col { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
-  .move-btn { width: 32px; height: 26px; border-radius: 7px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .order-col { display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0; }
+  .order-num { font-size: 0.76rem; font-weight: 900; color: var(--accent); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .move-btn { width: 32px; height: 24px; border-radius: 7px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); font-size: 0.82rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
   .move-btn:disabled { opacity: 0.25; cursor: default; }
   .move-btn:not(:disabled):active { border-color: var(--accent); color: var(--accent); }
 
@@ -67,6 +68,7 @@
   .ex-badge-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 3px; }
   .badge { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--card-2); color: var(--muted); }
   .badge.accent { background: rgba(56,189,248,0.16); color: var(--accent); }
+  .badge.num { background: var(--accent-2); color: #fff; font-weight: 900; font-variant-numeric: tabular-nums; }
   .ex-name { font-size: 1rem; font-weight: 800; line-height: 1.3; word-break: break-word; }
   .ex-sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
   .done-btn { flex-shrink: 0; width: 42px; height: 42px; border-radius: 11px; border: 2px solid var(--border); background: var(--bg); color: transparent; font-size: 1.2rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
@@ -907,7 +909,7 @@
     var lines = ['【健森房課表｜' + prof.name + '】' + day.title + ' (' + formatDateShort() + ')'];
     for (var i = 0; i < list.length; i++) {
       var ex = list[i], hist = (prof.history && prof.history[ex.id]) || [];
-      lines.push((prof.done[ex.id] ? '✅' : '⬜') + ' ' + (prof.altMode[ex.id] ? '[備案]' + ex.alt : ex.name) + ' ' + ex.target + (hist.length ? '｜最新:' + hist[0].w + 'kg' : ''));
+      lines.push((i + 1) + '. ' + (prof.done[ex.id] ? '✅' : '⬜') + ' ' + (prof.altMode[ex.id] ? '[備案]' + ex.alt : ex.name) + ' ' + ex.target + (hist.length ? '｜最新:' + hist[0].w + 'kg' : ''));
       if (ex.cue) lines.push('   💡 ' + ex.cue);
     }
     var c = prof.cardio && prof.cardio[day.id];
@@ -994,7 +996,7 @@
 
     var listHtml = '';
     for (var k = 0; k < list.length; k++) {
-      var ex = list[k], isDone = !!(prof.done && prof.done[ex.id]), isAlt = !!(prof.altMode && prof.altMode[ex.id]);
+      var ex = list[k], num = k + 1, isDone = !!(prof.done && prof.done[ex.id]), isAlt = !!(prof.altMode && prof.altMode[ex.id]);
       var hist = (prof.history && prof.history[ex.id]) || [], latestW = hist.length ? hist[0].w : '';
       var displayName = isAlt ? ex.alt : ex.name;
       var setsArr = (prof.sets && Array.isArray(prof.sets[ex.id])) ? prof.sets[ex.id] : [];
@@ -1024,9 +1026,10 @@
         '<div class="ex-top">' +
           '<div class="order-col">' +
             '<button type="button" class="move-btn" ' + (k === 0 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',-1)" aria-label="上移">↑</button>' +
+            '<div class="order-num">#' + num + '</div>' +
             '<button type="button" class="move-btn" ' + (k === list.length - 1 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',1)" aria-label="下移">↓</button>' +
           '</div>' +
-          '<div class="ex-title-wrap"><div class="ex-badge-row"><span class="badge accent">' + esc(ex.part) + '</span>' + (isAlt ? '<span class="badge" style="color:#f59e0b;">備案模式</span>' : '') + '</div><div class="ex-name">' + esc(displayName) + '</div><div class="ex-sub">' + (isAlt ? '原動作：' + esc(ex.name) : '備案：' + esc(ex.alt)) + '</div></div>' +
+          '<div class="ex-title-wrap"><div class="ex-badge-row"><span class="badge num">' + num + '</span><span class="badge accent">' + esc(ex.part) + '</span>' + (isAlt ? '<span class="badge" style="color:#f59e0b;">備案模式</span>' : '') + '</div><div class="ex-name">' + esc(displayName) + '</div><div class="ex-sub">' + (isAlt ? '原動作：' + esc(ex.name) : '備案：' + esc(ex.alt)) + '</div></div>' +
           '<button type="button" class="done-btn" onclick="toggleExDone(\'' + ex.id + '\')">✓</button>' +
         '</div>' +
         '<div class="target-bar"><span>目標：' + esc(ex.target) + '</span>' + (hist.length ? '<span class="latest-inline">最新 ' + esc(latestW) + ' kg (' + esc(hist[0].date) + ')</span>' : '') + '</div>' +

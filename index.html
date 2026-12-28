@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>健森房課表｜穩定版（含動作數字編號）</title>
+<title>健森房課表｜穩定版（通知提醒＋數字編號）</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card-2: #263449; --text: #f8fafc;
@@ -144,6 +144,8 @@
   .manage-btn.accent { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.45); color: var(--accent); }
   .manage-btn.danger { background: var(--danger-bg); border-color: rgba(239,68,68,0.4); color: var(--danger); }
 
+  .notify-note { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35); font-size: 0.78rem; color: #fde68a; }
+
   .timer-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(15,23,42,0.96); border-top: 1px solid var(--border); padding: 10px 14px calc(10px + var(--safe-bottom)); }
   .timer-bar-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .timer-display { font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); min-width: 78px; }
@@ -192,7 +194,7 @@
 <main class="container">
   <div class="util-bar">
     <button type="button" class="toggle-chip" id="hideDoneBtn" onclick="toggleHideDone()">隱藏已完成</button>
-    <button type="button" class="toggle-chip" id="wakeLockBtn" onclick="toggleWakeLock()">螢幕常亮：關</button>
+    <button type="button" class="toggle-chip" id="notifyBtn" onclick="requestNotifyPermission()">通知提醒：未開</button>
     <button type="button" class="toggle-chip" onclick="undoLastAction()">撤銷上一動</button>
   </div>
 
@@ -244,6 +246,10 @@
       </div>
     </div>
   </section>
+
+  <div class="notify-note">
+    <strong>背景提醒說明：</strong>純網頁滑掉關閉後，多數手機瀏覽器會停止 JS 計時。請先點上方「<strong>通知提醒</strong>」授權，並保留此頁在背景或搭配手機系統「時鐘」倒數，確保休息到點一定響。
+  </div>
 
   <div class="tools-grid">
     <button type="button" class="tool-btn" onclick="copyKeepSummary()">複製 Google Keep 摘要</button>
@@ -398,13 +404,8 @@
 (function() {
   'use strict';
 
-  if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
-    navigator.serviceWorker.getRegistrations().then(function(regs) {
-      for (var i = 0; i < regs.length; i++) regs[i].unregister();
-    }).catch(function() {});
-  }
-
   var STORAGE_KEY = 'jiansen_workout_stable_v2';
+  var TIMER_KEY = 'jiansen_timer_state_v1';
   var MAX_HISTORY = 5;
   var QUICK_TAGS = ['RIR 2 輕鬆', 'RIR 1 剛好', '下次可加重', '力竭組'];
   var CARDIO_TYPES = ['坡度快走', '橢圓機', '登階機', '臥式健身車', '直立式健身車', '飛輪', '慢跑'];
@@ -503,20 +504,8 @@
           for (var i = 0; i < s.profiles.length; i++) {
             var pr = s.profiles[i];
             if (!pr.eqSlots) pr.eqSlots = {};
-            if (pr.eqPhotos) {
-              Object.keys(pr.eqPhotos).forEach(function(exId) {
-                var arr = pr.eqPhotos[exId] || [];
-                if (!pr.eqSlots[exId]) pr.eqSlots[exId] = { main: null, alt: null };
-                arr.forEach(function(p) {
-                  if (p.slot === 'alt' && !pr.eqSlots[exId].alt) pr.eqSlots[exId].alt = { src: p.src, date: p.date };
-                  else if (!pr.eqSlots[exId].main) pr.eqSlots[exId].main = { src: p.src, date: p.date };
-                });
-              });
-            }
           }
-          if (typeof s.summaryStatsOpen !== 'boolean') {
-            s.summaryStatsOpen = (typeof s.dayStatsOpen === 'boolean') ? s.dayStatsOpen : true;
-          }
+          if (typeof s.summaryStatsOpen !== 'boolean') s.summaryStatsOpen = true;
           if (typeof s.manageOpen !== 'boolean') s.manageOpen = false;
           return s;
         }
@@ -528,35 +517,76 @@
   var state = loadState();
   var undoStack = [], openPO = {}, openEqPhoto = {}, pendingEqTarget = null, pendingImportData = null, pendingTag = {};
   var profileModalMode = 'edit', dayModalMode = 'edit', editingExId = null, deletingExId = null;
-  var timerDuration = 90, timerRemaining = 90, timerRunning = false, timerEndTime = 0, timerInterval = null;
-  var alarmActive = false, alarmVibeInterval = null, alarmAudioInterval = null, audioCtx = null, wakeLock = null;
+  var timerDuration = 90, timerRemaining = 90, timerRunning = false, timerEndTime = 0, timerLabelText = '組間休息計時器', timerInterval = null;
+  var alarmActive = false, alarmVibeInterval = null, alarmAudioInterval = null, audioCtx = null, swReg = null;
+
+  function registerNotifySW() {
+    if (!('serviceWorker' in navigator)) return;
+    var swCode = "self.addEventListener('notificationclick',function(e){e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(function(list){if(list.length&&list[0].focus)return list[0].focus();if(clients.openWindow)return clients.openWindow('./');}));});";
+    try {
+      var blob = new Blob([swCode], { type: 'application/javascript' });
+      var url = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(url).then(function(reg) { swReg = reg; }).catch(function() {});
+    } catch (e) {}
+  }
+  registerNotifySW();
+
+  function updateNotifyBtn() {
+    var btn = document.getElementById('notifyBtn');
+    if (!('Notification' in window)) { btn.textContent = '通知：不支援'; return; }
+    if (Notification.permission === 'granted') { btn.textContent = '通知提醒：開'; btn.classList.add('active'); }
+    else if (Notification.permission === 'denied') { btn.textContent = '通知：已封鎖'; btn.classList.add('warn-active'); }
+    else { btn.textContent = '通知提醒：未開'; btn.classList.remove('active'); }
+  }
+  window.requestNotifyPermission = function() {
+    if (!('Notification' in window)) return showToast('此瀏覽器不支援通知');
+    Notification.requestPermission().then(function() { updateNotifyBtn(); showToast(Notification.permission === 'granted' ? '已開啟通知提醒' : '未授權通知'); });
+  };
+  function sendSystemNotification(title, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      if (swReg && swReg.showNotification) swReg.showNotification(title, { body: body, vibrate: [400, 200, 400], tag: 'jiansen-rest', renotify: true });
+      else new Notification(title, { body: body });
+    } catch (e) {}
+  }
+
+  function saveTimerPersist() {
+    try {
+      localStorage.setItem(TIMER_KEY, JSON.stringify({
+        duration: timerDuration, remaining: timerRemaining, running: timerRunning, endTime: timerEndTime, label: timerLabelText
+      }));
+    } catch (e) {}
+  }
+  function loadTimerPersist() {
+    try {
+      var raw = localStorage.getItem(TIMER_KEY);
+      if (!raw) return;
+      var t = JSON.parse(raw);
+      timerDuration = t.duration || 90;
+      timerLabelText = t.label || '組間休息計時器';
+      if (t.running && t.endTime) {
+        var left = (t.endTime - Date.now()) / 1000;
+        if (left <= 0) { timerRemaining = 0; timerRunning = false; triggerAlarm(true); }
+        else { timerEndTime = t.endTime; timerRemaining = left; timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250); }
+      } else {
+        timerRemaining = typeof t.remaining === 'number' ? t.remaining : timerDuration;
+      }
+    } catch (e) {}
+  }
 
   function getActiveProfile() {
-    for (var i = 0; i < state.profiles.length; i++) {
-      if (state.profiles[i].id === state.activeProfileId) return state.profiles[i];
-    }
-    state.activeProfileId = state.profiles[0].id;
-    return state.profiles[0];
+    for (var i = 0; i < state.profiles.length; i++) if (state.profiles[i].id === state.activeProfileId) return state.profiles[i];
+    state.activeProfileId = state.profiles[0].id; return state.profiles[0];
   }
   function getActiveDay(prof) {
-    for (var i = 0; i < prof.days.length; i++) {
-      if (prof.days[i].id === state.activeDayId) return prof.days[i];
-    }
-    state.activeDayId = prof.days[0].id;
-    return prof.days[0];
+    for (var i = 0; i < prof.days.length; i++) if (prof.days[i].id === state.activeDayId) return prof.days[i];
+    state.activeDayId = prof.days[0].id; return prof.days[0];
   }
   function getOrderedExercises(prof, dayObj) {
-    var list = dayObj.exercises || [];
-    var orderIds = (prof.order && prof.order[dayObj.id]) || [];
-    var map = {}, out = [], used = {};
+    var list = dayObj.exercises || [], orderIds = (prof.order && prof.order[dayObj.id]) || [], map = {}, out = [], used = {};
     for (var i = 0; i < list.length; i++) map[list[i].id] = list[i];
-    for (var o = 0; o < orderIds.length; o++) {
-      var id = orderIds[o];
-      if (map[id] && !used[id]) { out.push(map[id]); used[id] = true; }
-    }
-    for (var j = 0; j < list.length; j++) {
-      if (!used[list[j].id]) { out.push(list[j]); used[list[j].id] = true; }
-    }
+    for (var o = 0; o < orderIds.length; o++) { var id = orderIds[o]; if (map[id] && !used[id]) { out.push(map[id]); used[id] = true; } }
+    for (var j = 0; j < list.length; j++) { if (!used[list[j].id]) { out.push(list[j]); used[list[j].id] = true; } }
     return out;
   }
   function findExercise(prof, exId) {
@@ -567,10 +597,7 @@
     return null;
   }
 
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    catch (e) { showToast('儲存空間已滿，建議先刪除舊器材照片或匯出備份'); }
-  }
+  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { showToast('儲存空間已滿'); } }
   function pushUndo() { try { undoStack.push(JSON.stringify(state)); if (undoStack.length > 15) undoStack.shift(); } catch (e) {} }
   window.undoLastAction = function() {
     if (!undoStack.length) return showToast('沒有可撤銷的動作');
@@ -583,26 +610,11 @@
   function formatDateShort() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); }
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-  window.toggleSummaryStats = function() {
-    state.summaryStatsOpen = !state.summaryStatsOpen;
-    saveState(); render();
-  };
-  window.toggleManageCard = function() {
-    state.manageOpen = !state.manageOpen;
-    saveState(); render();
-  };
+  window.toggleSummaryStats = function() { state.summaryStatsOpen = !state.summaryStatsOpen; saveState(); render(); };
+  window.toggleManageCard = function() { state.manageOpen = !state.manageOpen; saveState(); render(); };
 
-  window.toggleEqPhoto = function(exId) {
-    openEqPhoto[exId] = !openEqPhoto[exId];
-    var sec = document.getElementById('eqp_' + exId);
-    if (sec) sec.classList.toggle('open', !!openEqPhoto[exId]);
-  };
-  window.triggerEqPhotoSlot = function(exId, slot, mode) {
-    pendingEqTarget = { exId: exId, slot: slot };
-    openEqPhoto[exId] = true;
-    var el = document.getElementById(mode === 'camera' ? 'eqCameraInput' : 'eqGalleryInput');
-    el.value = ''; el.click();
-  };
+  window.toggleEqPhoto = function(exId) { openEqPhoto[exId] = !openEqPhoto[exId]; var sec = document.getElementById('eqp_' + exId); if (sec) sec.classList.toggle('open', !!openEqPhoto[exId]); };
+  window.triggerEqPhotoSlot = function(exId, slot, mode) { pendingEqTarget = { exId: exId, slot: slot }; openEqPhoto[exId] = true; var el = document.getElementById(mode === 'camera' ? 'eqCameraInput' : 'eqGalleryInput'); el.value = ''; el.click(); };
   function compressImageFile(file, cb) {
     var reader = new FileReader();
     reader.onload = function(e) {
@@ -611,8 +623,7 @@
         var maxSide = 900, w = img.width, h = img.height;
         if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
         else if (h >= w && h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
-        var canvas = document.createElement('canvas');
-        canvas.width = w; canvas.height = h;
+        var canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
         cb(canvas.toDataURL('image/jpeg', 0.72));
       };
@@ -621,8 +632,7 @@
     reader.readAsDataURL(file);
   }
   window.handleEqPhotoFile = function(ev) {
-    var file = ev.target.files && ev.target.files[0];
-    var target = pendingEqTarget;
+    var file = ev.target.files && ev.target.files[0], target = pendingEqTarget;
     if (!file || !target) return;
     var prof = getActiveProfile();
     if (!prof.eqSlots) prof.eqSlots = {};
@@ -630,361 +640,191 @@
     pushUndo();
     compressImageFile(file, function(dataUrl) {
       prof.eqSlots[target.exId][target.slot] = { src: dataUrl, date: formatDateShort() };
-      saveState(); render();
-      showToast('已更新' + (target.slot === 'alt' ? '備案' : '主要') + '器材照片');
+      saveState(); render(); showToast('已更新' + (target.slot === 'alt' ? '備案' : '主要') + '器材照片');
     });
   };
   window.deleteEqSlot = function(exId, slot) {
-    var prof = getActiveProfile();
-    if (!prof.eqSlots || !prof.eqSlots[exId]) return;
-    pushUndo();
-    prof.eqSlots[exId][slot] = null;
-    openEqPhoto[exId] = true;
-    saveState(); render();
-    showToast('已刪除' + (slot === 'alt' ? '備案' : '主要') + '照片');
+    var prof = getActiveProfile(); if (!prof.eqSlots || !prof.eqSlots[exId]) return;
+    pushUndo(); prof.eqSlots[exId][slot] = null; openEqPhoto[exId] = true; saveState(); render(); showToast('已刪除照片');
   };
   window.previewEqSlot = function(exId, slot) {
-    var prof = getActiveProfile(), found = findExercise(prof, exId);
-    var entry = prof.eqSlots && prof.eqSlots[exId] && prof.eqSlots[exId][slot];
+    var prof = getActiveProfile(), found = findExercise(prof, exId), entry = prof.eqSlots && prof.eqSlots[exId] && prof.eqSlots[exId][slot];
     if (!entry || !entry.src) return;
     document.getElementById('photoPreviewTitle').textContent = (found ? found.ex.name : '器材') + '｜' + (slot === 'alt' ? '備案' : '主要') + ' (' + (entry.date || '') + ')';
-    document.getElementById('photoPreviewImg').src = entry.src;
-    document.getElementById('photoPreviewModal').classList.add('open');
+    document.getElementById('photoPreviewImg').src = entry.src; document.getElementById('photoPreviewModal').classList.add('open');
   };
 
-  window.switchProfile = function(id) {
-    state.activeProfileId = id; var prof = getActiveProfile();
-    if (!prof.days.some(function(d) { return d.id === state.activeDayId; })) state.activeDayId = prof.days[0].id;
-    saveState(); render();
-  };
-  window.openProfileModal = function(mode) {
-    profileModalMode = mode; var prof = getActiveProfile();
-    document.getElementById('profileModalTitle').textContent = mode === 'add' ? '新增課表對象' : '編輯課表對象名稱';
-    document.getElementById('profileNameInput').value = mode === 'add' ? '' : prof.name;
-    document.getElementById('profileModal').classList.add('open');
-  };
+  window.switchProfile = function(id) { state.activeProfileId = id; var prof = getActiveProfile(); if (!prof.days.some(function(d) { return d.id === state.activeDayId; })) state.activeDayId = prof.days[0].id; saveState(); render(); };
+  window.openProfileModal = function(mode) { profileModalMode = mode; var prof = getActiveProfile(); document.getElementById('profileModalTitle').textContent = mode === 'add' ? '新增課表對象' : '編輯課表對象名稱'; document.getElementById('profileNameInput').value = mode === 'add' ? '' : prof.name; document.getElementById('profileModal').classList.add('open'); };
   window.saveProfileModal = function() {
     var name = document.getElementById('profileNameInput').value.trim(); if (!name) return showToast('請輸入對象名稱');
     pushUndo();
-    if (profileModalMode === 'add') {
-      var newId = 'p_' + Date.now();
-      state.profiles.push({ id: newId, name: name, days: [{ id: 'd1', short: 'D1 訓練', title: 'Day 1｜自訂訓練', exercises: [] }], done: {}, sets: {}, altMode: {}, history: {}, cardio: {}, order: {}, eqSlots: {} });
-      state.activeProfileId = newId; state.activeDayId = 'd1'; showToast('已新增對象：' + name);
-    } else { getActiveProfile().name = name; showToast('已更新對象名稱'); }
-    saveState(); closeModal('profileModal'); render();
+    if (profileModalMode === 'add') { var newId = 'p_' + Date.now(); state.profiles.push({ id: newId, name: name, days: [{ id: 'd1', short: 'D1 訓練', title: 'Day 1｜自訂訓練', exercises: [] }], done: {}, sets: {}, altMode: {}, history: {}, cardio: {}, order: {}, eqSlots: {} }); state.activeProfileId = newId; state.activeDayId = 'd1'; }
+    else getActiveProfile().name = name;
+    saveState(); closeModal('profileModal'); render(); showToast('已儲存');
   };
   window.deleteCurrentProfile = function() {
     if (state.profiles.length <= 1) return showToast('至少需保留 1 個課表對象');
     var prof = getActiveProfile(); if (!confirm('確定要刪除「' + prof.name + '」嗎？')) return;
     pushUndo(); state.profiles = state.profiles.filter(function(p) { return p.id !== prof.id; });
-    state.activeProfileId = state.profiles[0].id; state.activeDayId = state.profiles[0].days[0].id;
-    saveState(); render(); showToast('已刪除對象');
+    state.activeProfileId = state.profiles[0].id; state.activeDayId = state.profiles[0].days[0].id; saveState(); render(); showToast('已刪除對象');
   };
-
   window.switchDay = function(id) { state.activeDayId = id; saveState(); render(); };
-  window.openDayModal = function(mode) {
-    dayModalMode = mode; var prof = getActiveProfile(), day = getActiveDay(prof);
-    document.getElementById('dayModalTitle').textContent = mode === 'add' ? '新增訓練分頁' : '編輯訓練分頁';
-    document.getElementById('dayShortInput').value = mode === 'add' ? ('D' + (prof.days.length + 1) + ' 訓練') : day.short;
-    document.getElementById('dayTitleInput').value = mode === 'add' ? ('Day ' + (prof.days.length + 1) + '｜自訂訓練') : day.title;
-    document.getElementById('dayModal').classList.add('open');
-  };
+  window.openDayModal = function(mode) { dayModalMode = mode; var prof = getActiveProfile(), day = getActiveDay(prof); document.getElementById('dayModalTitle').textContent = mode === 'add' ? '新增訓練分頁' : '編輯訓練分頁'; document.getElementById('dayShortInput').value = mode === 'add' ? ('D' + (prof.days.length + 1) + ' 訓練') : day.short; document.getElementById('dayTitleInput').value = mode === 'add' ? ('Day ' + (prof.days.length + 1) + '｜自訂訓練') : day.title; document.getElementById('dayModal').classList.add('open'); };
   window.saveDayModal = function() {
-    var shortN = document.getElementById('dayShortInput').value.trim(), titleN = document.getElementById('dayTitleInput').value.trim();
-    if (!shortN) return showToast('請輸入分頁簡稱');
+    var shortN = document.getElementById('dayShortInput').value.trim(), titleN = document.getElementById('dayTitleInput').value.trim(); if (!shortN) return showToast('請輸入分頁簡稱');
     pushUndo(); var prof = getActiveProfile();
-    if (dayModalMode === 'add') {
-      var newDayId = 'd_' + Date.now();
-      prof.days.push({ id: newDayId, short: shortN, title: titleN || shortN, exercises: [] });
-      state.activeDayId = newDayId; showToast('已新增分頁：' + shortN);
-    } else { var day = getActiveDay(prof); day.short = shortN; day.title = titleN || shortN; showToast('已更新分頁'); }
-    saveState(); closeModal('dayModal'); render();
+    if (dayModalMode === 'add') { var newDayId = 'd_' + Date.now(); prof.days.push({ id: newDayId, short: shortN, title: titleN || shortN, exercises: [] }); state.activeDayId = newDayId; }
+    else { var day = getActiveDay(prof); day.short = shortN; day.title = titleN || shortN; }
+    saveState(); closeModal('dayModal'); render(); showToast('已儲存分頁');
   };
   window.deleteCurrentDay = function() {
     var prof = getActiveProfile(); if (prof.days.length <= 1) return showToast('至少需保留 1 個分頁');
     var day = getActiveDay(prof); if (!confirm('確定要刪除分頁「' + day.short + '」嗎？')) return;
-    pushUndo(); prof.days = prof.days.filter(function(d) { return d.id !== day.id; });
-    state.activeDayId = prof.days[0].id; saveState(); render(); showToast('已刪除分頁');
+    pushUndo(); prof.days = prof.days.filter(function(d) { return d.id !== day.id; }); state.activeDayId = prof.days[0].id; saveState(); render(); showToast('已刪除分頁');
   };
-
   window.moveExerciseStep = function(fromIdx, delta) {
     var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day), toIdx = fromIdx + delta;
     if (fromIdx < 0 || toIdx < 0 || fromIdx >= list.length || toIdx >= list.length) return;
-    pushUndo(); var ids = list.map(function(x) { return x.id; });
-    var moved = ids.splice(fromIdx, 1)[0]; ids.splice(toIdx, 0, moved);
+    pushUndo(); var ids = list.map(function(x) { return x.id; }); var moved = ids.splice(fromIdx, 1)[0]; ids.splice(toIdx, 0, moved);
     prof.order[day.id] = ids; saveState(); render(); showToast('已更新順序');
   };
-  window.openAddModal = function() {
-    document.getElementById('addName').value = ''; document.getElementById('addPart').value = '';
-    document.getElementById('addCue').value = ''; document.getElementById('addTarget').value = '3組 × 12-15下';
-    document.getElementById('addSets').value = '3'; document.getElementById('addRest').value = '90';
-    document.getElementById('addAlt').value = ''; document.getElementById('addModal').classList.add('open');
-  };
+  window.openAddModal = function() { document.getElementById('addName').value = ''; document.getElementById('addPart').value = ''; document.getElementById('addCue').value = ''; document.getElementById('addTarget').value = '3組 × 12-15下'; document.getElementById('addSets').value = '3'; document.getElementById('addRest').value = '90'; document.getElementById('addAlt').value = ''; document.getElementById('addModal').classList.add('open'); };
   window.saveNewExercise = function() {
     var name = document.getElementById('addName').value.trim(); if (!name) return showToast('請輸入動作名稱');
     pushUndo(); var prof = getActiveProfile(), day = getActiveDay(prof);
     var setsVal = parseInt(document.getElementById('addSets').value, 10), restVal = parseInt(document.getElementById('addRest').value, 10);
-    day.exercises.push({
-      id: 'ex_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-      name: name, part: document.getElementById('addPart').value.trim() || '自訂',
-      cue: document.getElementById('addCue').value.trim() || '維持核心穩定與控制節奏。',
-      target: document.getElementById('addTarget').value.trim() || '3組 × 12下',
-      sets: (isNaN(setsVal) || setsVal < 1) ? 3 : Math.min(8, setsVal),
-      rest: (isNaN(restVal) || restVal < 15) ? 90 : Math.min(300, restVal),
-      alt: document.getElementById('addAlt').value.trim() || '無備案'
-    });
+    day.exercises.push({ id: 'ex_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: name, part: document.getElementById('addPart').value.trim() || '自訂', cue: document.getElementById('addCue').value.trim() || '維持核心穩定與控制節奏。', target: document.getElementById('addTarget').value.trim() || '3組 × 12下', sets: (isNaN(setsVal) || setsVal < 1) ? 3 : Math.min(8, setsVal), rest: (isNaN(restVal) || restVal < 15) ? 90 : Math.min(300, restVal), alt: document.getElementById('addAlt').value.trim() || '無備案' });
     saveState(); closeModal('addModal'); render(); showToast('已新增動作');
   };
-  window.openEditModal = function(exId) {
-    var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return;
-    editingExId = exId; var ex = found.ex;
-    document.getElementById('editName').value = ex.name; document.getElementById('editPart').value = ex.part;
-    document.getElementById('editCue').value = ex.cue || ''; document.getElementById('editTarget').value = ex.target;
-    document.getElementById('editSets').value = ex.sets; document.getElementById('editRest').value = ex.rest;
-    document.getElementById('editAlt').value = ex.alt; document.getElementById('editModal').classList.add('open');
-  };
+  window.openEditModal = function(exId) { var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return; editingExId = exId; var ex = found.ex; document.getElementById('editName').value = ex.name; document.getElementById('editPart').value = ex.part; document.getElementById('editCue').value = ex.cue || ''; document.getElementById('editTarget').value = ex.target; document.getElementById('editSets').value = ex.sets; document.getElementById('editRest').value = ex.rest; document.getElementById('editAlt').value = ex.alt; document.getElementById('editModal').classList.add('open'); };
   window.saveEditedExercise = function() {
     if (!editingExId) return; var prof = getActiveProfile(), found = findExercise(prof, editingExId); if (!found) return;
     pushUndo(); var ex = found.ex;
     var setsVal = parseInt(document.getElementById('editSets').value, 10), restVal = parseInt(document.getElementById('editRest').value, 10);
-    ex.name = document.getElementById('editName').value.trim() || ex.name;
-    ex.part = document.getElementById('editPart').value.trim() || ex.part;
-    ex.cue = document.getElementById('editCue').value.trim();
-    ex.target = document.getElementById('editTarget').value.trim() || ex.target;
-    ex.sets = (isNaN(setsVal) || setsVal < 1) ? ex.sets : Math.min(8, setsVal);
-    ex.rest = (isNaN(restVal) || restVal < 15) ? ex.rest : Math.min(300, restVal);
-    ex.alt = document.getElementById('editAlt').value.trim() || ex.alt;
+    ex.name = document.getElementById('editName').value.trim() || ex.name; ex.part = document.getElementById('editPart').value.trim() || ex.part; ex.cue = document.getElementById('editCue').value.trim(); ex.target = document.getElementById('editTarget').value.trim() || ex.target; ex.sets = (isNaN(setsVal) || setsVal < 1) ? ex.sets : Math.min(8, setsVal); ex.rest = (isNaN(restVal) || restVal < 15) ? ex.rest : Math.min(300, restVal); ex.alt = document.getElementById('editAlt').value.trim() || ex.alt;
     saveState(); closeModal('editModal'); render(); showToast('已儲存變更');
   };
-  window.deleteFromEditModal = function() { if (!editingExId) return; var targetId = editingExId; closeModal('editModal'); openDeleteExModal(targetId); };
-  window.openDeleteExModal = function(exId) {
-    var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return;
-    deletingExId = exId; document.getElementById('delExName').textContent = found.ex.name; document.getElementById('delExModal').classList.add('open');
-  };
-  window.confirmDeleteExercise = function() {
-    if (!deletingExId) return; pushUndo();
-    var prof = getActiveProfile(), found = findExercise(prof, deletingExId);
-    if (found) found.day.exercises.splice(found.idx, 1);
-    deletingExId = null; saveState(); closeModal('delExModal'); render(); showToast('已刪除動作');
-  };
-
+  window.deleteFromEditModal = function() { if (!editingExId) return; var t = editingExId; closeModal('editModal'); openDeleteExModal(t); };
+  window.openDeleteExModal = function(exId) { var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return; deletingExId = exId; document.getElementById('delExName').textContent = found.ex.name; document.getElementById('delExModal').classList.add('open'); };
+  window.confirmDeleteExercise = function() { if (!deletingExId) return; pushUndo(); var prof = getActiveProfile(), found = findExercise(prof, deletingExId); if (found) found.day.exercises.splice(found.idx, 1); deletingExId = null; saveState(); closeModal('delExModal'); render(); showToast('已刪除動作'); };
   window.toggleHideDone = function() { state.hideDone = !state.hideDone; saveState(); render(); };
   window.toggleExDone = function(id) { pushUndo(); var ps = getActiveProfile(); ps.done[id] = !ps.done[id]; saveState(); render(); };
-  window.toggleSet = function(id, idx, total, rest, name) {
-    pushUndo(); var ps = getActiveProfile();
-    if (!Array.isArray(ps.sets[id])) ps.sets[id] = [];
-    var now = !ps.sets[id][idx]; ps.sets[id][idx] = now;
-    var c = 0; for (var i = 0; i < total; i++) if (ps.sets[id][i]) c++;
-    if (c === total) ps.done[id] = true;
-    saveState(); render();
-    if (now) startRestWith(rest, name + ' 組' + (idx + 1) + ' 休息');
-  };
+  window.toggleSet = function(id, idx, total, rest, name) { pushUndo(); var ps = getActiveProfile(); if (!Array.isArray(ps.sets[id])) ps.sets[id] = []; var now = !ps.sets[id][idx]; ps.sets[id][idx] = now; var c = 0; for (var i = 0; i < total; i++) if (ps.sets[id][i]) c++; if (c === total) ps.done[id] = true; saveState(); render(); if (now) startRestWith(rest, name + ' 組' + (idx + 1) + ' 休息'); };
   window.toggleAltMode = function(id) { pushUndo(); var ps = getActiveProfile(); ps.altMode[id] = !ps.altMode[id]; saveState(); render(); };
   window.togglePO = function(id) { openPO[id] = !openPO[id]; var s = document.getElementById('po_' + id); if (s) s.classList.toggle('open', !!openPO[id]); };
   window.nudgeWeight = function(id, d) { var inp = document.getElementById('w_' + id); if (!inp) return; inp.value = Math.max(0, Math.round(((parseFloat(inp.value) || 0) + d) * 10) / 10); };
   window.fillLastWeight = function(id, w) { var inp = document.getElementById('w_' + id); if (!inp) return; inp.value = w; showToast('已帶入上次重量 ' + w + ' kg'); };
-  window.selectTag = function(id, tag) {
-    pendingTag[id] = pendingTag[id] === tag ? '' : tag;
-    var chips = document.querySelectorAll('#tags_' + id + ' .tag-chip');
-    for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('selected', chips[i].getAttribute('data-tag') === pendingTag[id]);
-  };
+  window.selectTag = function(id, tag) { pendingTag[id] = pendingTag[id] === tag ? '' : tag; var chips = document.querySelectorAll('#tags_' + id + ' .tag-chip'); for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('selected', chips[i].getAttribute('data-tag') === pendingTag[id]); };
   window.savePOEntry = function(id) {
-    var inp = document.getElementById('w_' + id), nInp = document.getElementById('n_' + id);
-    if (!inp || inp.value.trim() === '' || isNaN(Number(inp.value))) return showToast('請輸入有效重量');
-    pushUndo(); var ps = getActiveProfile();
-    if (!Array.isArray(ps.history[id])) ps.history[id] = [];
+    var inp = document.getElementById('w_' + id), nInp = document.getElementById('n_' + id); if (!inp || inp.value.trim() === '' || isNaN(Number(inp.value))) return showToast('請輸入有效重量');
+    pushUndo(); var ps = getActiveProfile(); if (!Array.isArray(ps.history[id])) ps.history[id] = [];
     var note = [pendingTag[id] || '', nInp ? nInp.value.trim() : ''].filter(Boolean).join('｜');
     ps.history[id].unshift({ w: parseFloat(inp.value), date: formatDateShort(), note: note });
-    var dropped = 0;
-    while (ps.history[id].length > MAX_HISTORY) { ps.history[id].pop(); dropped++; }
-    pendingTag[id] = ''; saveState(); render();
-    showToast(dropped > 0 ? '已記錄（超過 5 筆已自動移除最早紀錄）' : '已記錄重量');
+    var dropped = 0; while (ps.history[id].length > MAX_HISTORY) { ps.history[id].pop(); dropped++; }
+    pendingTag[id] = ''; saveState(); render(); showToast(dropped > 0 ? '已記錄（超過 5 筆已自動移除最早紀錄）' : '已記錄重量');
   };
-  window.deletePOEntry = function(id, idx) {
-    pushUndo(); var ps = getActiveProfile();
-    if (!Array.isArray(ps.history[id])) return;
-    ps.history[id].splice(idx, 1); openPO[id] = true; saveState(); render(); showToast('已刪除紀錄');
-  };
-  window.saveCardio = function(field, val) {
-    var ps = getActiveProfile(), k = state.activeDayId;
-    if (!ps.cardio[k]) ps.cardio[k] = { type: '坡度快走', min: '', incline: '', cal: '' };
-    ps.cardio[k][field] = val; saveState();
-  };
+  window.deletePOEntry = function(id, idx) { pushUndo(); var ps = getActiveProfile(); if (!Array.isArray(ps.history[id])) return; ps.history[id].splice(idx, 1); openPO[id] = true; saveState(); render(); showToast('已刪除紀錄'); };
+  window.saveCardio = function(field, val) { var ps = getActiveProfile(), k = state.activeDayId; if (!ps.cardio[k]) ps.cardio[k] = { type: '坡度快走', min: '', incline: '', cal: '' }; ps.cardio[k][field] = val; saveState(); };
 
   function formatTime(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
-  function updateTimerUI() { document.getElementById('timerDisplay').textContent = formatTime(timerRemaining); document.getElementById('timerStartBtn').textContent = timerRunning ? '暫停' : '開始'; }
+  function updateTimerUI() { document.getElementById('timerLabel').textContent = timerLabelText; document.getElementById('timerDisplay').textContent = formatTime(timerRemaining); document.getElementById('timerStartBtn').textContent = timerRunning ? '暫停' : '開始'; }
   window.startRestWith = function(sec, label) {
-    stopAlarm(true); timerDuration = timerRemaining = sec;
-    document.getElementById('timerLabel').textContent = label || ('組間休息 ' + sec + ' 秒');
-    timerEndTime = Date.now() + sec * 1000; timerRunning = true;
-    clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250); updateTimerUI();
+    stopAlarm(true); timerDuration = timerRemaining = sec; timerLabelText = label || ('組間休息 ' + sec + ' 秒');
+    timerEndTime = Date.now() + sec * 1000; timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250);
+    saveTimerPersist(); updateTimerUI();
   };
   function tickTimer() {
     if (!timerRunning) return;
     var left = (timerEndTime - Date.now()) / 1000;
-    if (left <= 0) { timerRemaining = 0; timerRunning = false; clearInterval(timerInterval); updateTimerUI(); triggerAlarm(); }
+    if (left <= 0) { timerRemaining = 0; timerRunning = false; clearInterval(timerInterval); saveTimerPersist(); updateTimerUI(); triggerAlarm(false); }
     else { timerRemaining = left; updateTimerUI(); }
   }
   window.toggleTimerStart = function() {
     if (alarmActive) return stopAlarm();
     if (timerRunning) { timerRunning = false; clearInterval(timerInterval); }
     else { if (timerRemaining <= 0) timerRemaining = timerDuration; timerEndTime = Date.now() + timerRemaining * 1000; timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250); }
-    updateTimerUI();
+    saveTimerPersist(); updateTimerUI();
   };
   window.adjustTimer = function(d) {
     if (timerRunning) { timerEndTime += d * 1000; timerRemaining = Math.max(0, (timerEndTime - Date.now()) / 1000); }
     else { timerDuration = Math.max(15, timerDuration + d); timerRemaining = Math.max(0, timerRemaining + d); }
-    updateTimerUI();
+    saveTimerPersist(); updateTimerUI();
   };
-  window.resetTimer = function() { stopAlarm(true); timerRunning = false; clearInterval(timerInterval); timerRemaining = timerDuration; document.getElementById('timerLabel').textContent = '組間休息計時器'; updateTimerUI(); };
-  document.addEventListener('visibilitychange', function() { if (!document.hidden && timerRunning) tickTimer(); });
+  window.resetTimer = function() { stopAlarm(true); timerRunning = false; clearInterval(timerInterval); timerRemaining = timerDuration; timerLabelText = '組間休息計時器'; saveTimerPersist(); updateTimerUI(); };
+  document.addEventListener('visibilitychange', function() { if (!document.hidden) loadTimerPersist(); updateTimerUI(); });
 
   function playBeep() {
     try {
       if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
       if (!audioCtx) return; if (audioCtx.state === 'suspended') audioCtx.resume();
-      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.frequency.setValueAtTime(880, audioCtx.currentTime);
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.setValueAtTime(880, audioCtx.currentTime);
       g.gain.setValueAtTime(0.25, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
       o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.36);
     } catch (e) {}
   }
-  function triggerAlarm() {
-    alarmActive = true; document.getElementById('alarmDesc').textContent = document.getElementById('timerLabel').textContent;
-    document.getElementById('alarmModal').classList.add('open'); playBeep();
+  function triggerAlarm(fromBackground) {
+    alarmActive = true; document.getElementById('alarmDesc').textContent = timerLabelText; document.getElementById('alarmModal').classList.add('open');
+    sendSystemNotification('健森房課表｜休息時間到！', timerLabelText + ' 已結束，準備進行下一組');
+    if (!fromBackground) playBeep();
     if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
     clearInterval(alarmAudioInterval); clearInterval(alarmVibeInterval);
     alarmAudioInterval = setInterval(playBeep, 900);
     alarmVibeInterval = setInterval(function() { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); }, 1200);
   }
-  window.stopAlarm = function(silent) {
-    alarmActive = false; clearInterval(alarmAudioInterval); clearInterval(alarmVibeInterval);
-    if (navigator.vibrate) navigator.vibrate(0); document.getElementById('alarmModal').classList.remove('open');
-    if (!silent) { timerRemaining = timerDuration; updateTimerUI(); }
-  };
-
-  window.toggleWakeLock = async function() {
-    var btn = document.getElementById('wakeLockBtn');
-    if (wakeLock) { try { await wakeLock.release(); } catch (e) {} wakeLock = null; btn.classList.remove('warn-active'); btn.textContent = '螢幕常亮：關'; return; }
-    if (!('wakeLock' in navigator)) return showToast('瀏覽器不支援螢幕常亮');
-    try {
-      wakeLock = await navigator.wakeLock.request('screen');
-      btn.classList.add('warn-active'); btn.textContent = '螢幕常亮：開'; showToast('已開啟螢幕常亮');
-      wakeLock.addEventListener('release', function() { wakeLock = null; btn.classList.remove('warn-active'); btn.textContent = '螢幕常亮：關'; });
-    } catch (e) { showToast('無法啟用螢幕常亮'); }
-  };
+  window.stopAlarm = function(silent) { alarmActive = false; clearInterval(alarmAudioInterval); clearInterval(alarmVibeInterval); if (navigator.vibrate) navigator.vibrate(0); document.getElementById('alarmModal').classList.remove('open'); if (!silent) { timerRemaining = timerDuration; saveTimerPersist(); updateTimerUI(); } };
 
   window.openResetModal = function() { document.getElementById('resetTargetName').textContent = getActiveProfile().name; document.getElementById('resetModal').classList.add('open'); };
   window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
   window.confirmResetWeek = function() { pushUndo(); var ps = getActiveProfile(); ps.done = {}; ps.sets = {}; saveState(); closeModal('resetModal'); render(); showToast('已重置本週打勾'); };
-
-  window.openExportJSON = function() {
-    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = 'jiansen_backup_' + new Date().toISOString().slice(0, 10) + '.json';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    showToast('已匯出 JSON 備份');
-  };
+  window.openExportJSON = function() { var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'jiansen_backup_' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('已匯出 JSON 備份'); };
   window.triggerImportJSON = function() { var i = document.getElementById('jsonFileInput'); i.value = ''; i.click(); };
   window.handleImportFile = function(ev) {
     var f = ev.target.files && ev.target.files[0]; if (!f) return;
-    var r = new FileReader();
-    r.onload = function(e) {
-      try {
-        var data = JSON.parse(e.target.result);
-        if (!data || !Array.isArray(data.profiles)) return showToast('JSON 格式不符');
-        pendingImportData = data;
-        document.getElementById('importSummary').innerHTML = '檔案：<strong>' + esc(f.name) + '</strong><br>包含對象數：<strong>' + data.profiles.length + '</strong>';
-        document.getElementById('importModal').classList.add('open');
-      } catch (err) { showToast('無法解析 JSON'); }
-    };
-    r.readAsText(f);
+    var r = new FileReader(); r.onload = function(e) { try { var data = JSON.parse(e.target.result); if (!data || !Array.isArray(data.profiles)) return showToast('JSON 格式不符'); pendingImportData = data; document.getElementById('importSummary').innerHTML = '檔案：<strong>' + esc(f.name) + '</strong><br>包含對象數：<strong>' + data.profiles.length + '</strong>'; document.getElementById('importModal').classList.add('open'); } catch (err) { showToast('無法解析 JSON'); } }; r.readAsText(f);
   };
-  window.applyImport = function() {
-    if (!pendingImportData) return; pushUndo();
-    state = pendingImportData; pendingImportData = null; saveState(); closeModal('importModal'); render(); showToast('還原完成');
-  };
+  window.applyImport = function() { if (!pendingImportData) return; pushUndo(); state = pendingImportData; pendingImportData = null; saveState(); closeModal('importModal'); render(); showToast('還原完成'); };
   window.copyKeepSummary = function() {
     var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day);
     var lines = ['【健森房課表｜' + prof.name + '】' + day.title + ' (' + formatDateShort() + ')'];
-    for (var i = 0; i < list.length; i++) {
-      var ex = list[i], hist = (prof.history && prof.history[ex.id]) || [];
-      lines.push((i + 1) + '. ' + (prof.done[ex.id] ? '✅' : '⬜') + ' ' + (prof.altMode[ex.id] ? '[備案]' + ex.alt : ex.name) + ' ' + ex.target + (hist.length ? '｜最新:' + hist[0].w + 'kg' : ''));
-      if (ex.cue) lines.push('   💡 ' + ex.cue);
-    }
-    var c = prof.cardio && prof.cardio[day.id];
-    if (c && (c.min || c.cal)) lines.push('🔥 練後有氧：' + (c.type || '有氧') + ' ' + (c.min || 0) + '分 / 坡度' + (c.incline || '-') + ' / ' + (c.cal || 0) + 'kcal');
+    for (var i = 0; i < list.length; i++) { var ex = list[i], hist = (prof.history && prof.history[ex.id]) || []; lines.push((i + 1) + '. ' + (prof.done[ex.id] ? '✅' : '⬜') + ' ' + (prof.altMode[ex.id] ? '[備案]' + ex.alt : ex.name) + ' ' + ex.target + (hist.length ? '｜最新:' + hist[0].w + 'kg' : '')); if (ex.cue) lines.push('   💡 ' + ex.cue); }
+    var c = prof.cardio && prof.cardio[day.id]; if (c && (c.min || c.cal)) lines.push('🔥 練後有氧：' + (c.type || '有氧') + ' ' + (c.min || 0) + '分 / 坡度' + (c.incline || '-') + ' / ' + (c.cal || 0) + 'kcal');
     var text = lines.join('\n');
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function() { showToast('已複製 Keep 摘要'); }).catch(function() { fallbackCopy(text); });
-    else fallbackCopy(text);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function() { showToast('已複製 Keep 摘要'); });
   };
-  function fallbackCopy(text) {
-    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); showToast('已複製 Keep 摘要'); } catch (e) { showToast('複製失敗'); }
-    document.body.removeChild(ta);
-  }
 
   function renderSlotCard(exId, slot, label, isAltBox, entry) {
-    var bodyHtml = entry && entry.src
-      ? '<img class="eq-slot-thumb" src="' + entry.src + '" alt="' + esc(label) + '" onclick="previewEqSlot(\'' + exId + '\',\'' + slot + '\')">'
-      : '<div class="eq-slot-empty">尚未放照</div>';
-    var delHtml = entry && entry.src
-      ? '<button type="button" class="photo-del" onclick="deleteEqSlot(\'' + exId + '\',\'' + slot + '\')">刪除</button>'
-      : '';
-    return '<div class="eq-slot-box' + (isAltBox ? ' alt' : '') + '">' +
-      '<div class="eq-slot-title"><span>' + esc(label) + '</span><span>' + esc(entry && entry.date ? entry.date : '') + '</span></div>' +
-      bodyHtml +
-      '<div class="eq-slot-btns">' +
-        '<button type="button" class="eq-slot-btn cam" onclick="triggerEqPhotoSlot(\'' + exId + '\',\'' + slot + '\',\'camera\')">拍照</button>' +
-        '<button type="button" class="eq-slot-btn" onclick="triggerEqPhotoSlot(\'' + exId + '\',\'' + slot + '\',\'gallery\')">相簿</button>' +
-      '</div>' +
-      delHtml +
-    '</div>';
+    var bodyHtml = entry && entry.src ? '<img class="eq-slot-thumb" src="' + entry.src + '" alt="' + esc(label) + '" onclick="previewEqSlot(\'' + exId + '\',\'' + slot + '\')">' : '<div class="eq-slot-empty">尚未放照</div>';
+    var delHtml = entry && entry.src ? '<button type="button" class="photo-del" onclick="deleteEqSlot(\'' + exId + '\',\'' + slot + '\')">刪除</button>' : '';
+    return '<div class="eq-slot-box' + (isAltBox ? ' alt' : '') + '"><div class="eq-slot-title"><span>' + esc(label) + '</span><span>' + esc(entry && entry.date ? entry.date : '') + '</span></div>' + bodyHtml + '<div class="eq-slot-btns"><button type="button" class="eq-slot-btn cam" onclick="triggerEqPhotoSlot(\'' + exId + '\',\'' + slot + '\',\'camera\')">拍照</button><button type="button" class="eq-slot-btn" onclick="triggerEqPhotoSlot(\'' + exId + '\',\'' + slot + '\',\'gallery\')">相簿</button></div>' + delHtml + '</div>';
   }
 
   function render() {
     var prof = getActiveProfile(), day = getActiveDay(prof);
     document.getElementById('hideDoneBtn').classList.toggle('active', !!state.hideDone);
+    updateNotifyBtn();
 
-    var pHtml = '';
-    for (var p = 0; p < state.profiles.length; p++) {
-      var pr = state.profiles[p];
-      pHtml += '<button type="button" class="profile-btn ' + (pr.id === prof.id ? 'active' : '') + '" onclick="switchProfile(\'' + pr.id + '\')">' + esc(pr.name) + '</button>';
-    }
+    var pHtml = ''; for (var p = 0; p < state.profiles.length; p++) { var pr = state.profiles[p]; pHtml += '<button type="button" class="profile-btn ' + (pr.id === prof.id ? 'active' : '') + '" onclick="switchProfile(\'' + pr.id + '\')">' + esc(pr.name) + '</button>'; }
     document.getElementById('profileTabs').innerHTML = pHtml;
 
-    var dHtml = '';
-    for (var d = 0; d < prof.days.length; d++) {
-      var dy = prof.days[d];
-      dHtml += '<button type="button" class="day-tab ' + (dy.id === day.id ? 'active' : '') + '" onclick="switchDay(\'' + dy.id + '\')">' + esc(dy.short) + '</button>';
-    }
+    var dHtml = ''; for (var d = 0; d < prof.days.length; d++) { var dy = prof.days[d]; dHtml += '<button type="button" class="day-tab ' + (dy.id === day.id ? 'active' : '') + '" onclick="switchDay(\'' + dy.id + '\')">' + esc(dy.short) + '</button>'; }
     document.getElementById('dayTabs').innerHTML = dHtml;
 
-    var mCard = document.getElementById('manageCard');
-    mCard.classList.toggle('open', !!state.manageOpen);
+    var mCard = document.getElementById('manageCard'); mCard.classList.toggle('open', !!state.manageOpen);
     document.getElementById('manageArrow').textContent = state.manageOpen ? '▲' : '▼';
     document.getElementById('manageProfLabel').textContent = '對象管理（目前：' + prof.name + '）';
     document.getElementById('manageDayLabel').textContent = '分頁管理（目前：' + day.short + '）';
 
-    var list = getOrderedExercises(prof, day);
-    var dayTotal = list.length, dayDone = 0;
+    var list = getOrderedExercises(prof, day), dayTotal = list.length, dayDone = 0;
     for (var j = 0; j < dayTotal; j++) if (prof.done && prof.done[list[j].id]) dayDone++;
-    var dayLeft = Math.max(0, dayTotal - dayDone);
-    var dayPct = dayTotal > 0 ? Math.round((dayDone / dayTotal) * 100) : 0;
+    var dayLeft = Math.max(0, dayTotal - dayDone), dayPct = dayTotal > 0 ? Math.round((dayDone / dayTotal) * 100) : 0;
 
     var weekTotal = 0, weekDone = 0;
-    for (var wd = 0; wd < prof.days.length; wd++) {
-      var wList = prof.days[wd].exercises || [];
-      weekTotal += wList.length;
-      for (var we = 0; we < wList.length; we++) if (prof.done && prof.done[wList[we].id]) weekDone++;
-    }
-    var weekLeft = Math.max(0, weekTotal - weekDone);
-    var weekPct = weekTotal > 0 ? Math.round((weekDone / weekTotal) * 100) : 0;
+    for (var wd = 0; wd < prof.days.length; wd++) { var wList = prof.days[wd].exercises || []; weekTotal += wList.length; for (var we = 0; we < wList.length; we++) if (prof.done && prof.done[wList[we].id]) weekDone++; }
+    var weekLeft = Math.max(0, weekTotal - weekDone), weekPct = weekTotal > 0 ? Math.round((weekDone / weekTotal) * 100) : 0;
 
     document.getElementById('progressPill').textContent = dayDone + ' / ' + dayTotal;
-
-    var sumCard = document.getElementById('summaryStatsCard');
-    sumCard.classList.toggle('open', !!state.summaryStatsOpen);
+    var sumCard = document.getElementById('summaryStatsCard'); sumCard.classList.toggle('open', !!state.summaryStatsOpen);
     document.getElementById('summaryHeaderText').textContent = '今日 ' + dayPct + '%｜本週 ' + weekPct + '%';
     document.getElementById('summaryStatsArrow').textContent = state.summaryStatsOpen ? '▲' : '▼';
     document.getElementById('dayRowLabel').textContent = '今日進度（' + day.short + '）';
@@ -997,91 +837,26 @@
     var listHtml = '';
     for (var k = 0; k < list.length; k++) {
       var ex = list[k], num = k + 1, isDone = !!(prof.done && prof.done[ex.id]), isAlt = !!(prof.altMode && prof.altMode[ex.id]);
-      var hist = (prof.history && prof.history[ex.id]) || [], latestW = hist.length ? hist[0].w : '';
-      var displayName = isAlt ? ex.alt : ex.name;
-      var setsArr = (prof.sets && Array.isArray(prof.sets[ex.id])) ? prof.sets[ex.id] : [];
-      var setsHtml = '';
-      for (var s = 0; s < ex.sets; s++) {
-        var sc = !!setsArr[s];
-        setsHtml += '<button type="button" class="set-btn ' + (sc ? 'checked' : '') + '" onclick="toggleSet(\'' + ex.id + '\',' + s + ',' + ex.sets + ',' + ex.rest + ',\'' + esc(displayName) + '\')">組' + (s + 1) + (sc ? ' ✓' : '') + '</button>';
-      }
-      var tagsHtml = '';
-      for (var t = 0; t < QUICK_TAGS.length; t++) {
-        var tg = QUICK_TAGS[t];
-        tagsHtml += '<button type="button" class="tag-chip' + (pendingTag[ex.id] === tg ? ' selected' : '') + '" data-tag="' + esc(tg) + '" onclick="selectTag(\'' + ex.id + '\',\'' + esc(tg) + '\')">' + esc(tg) + '</button>';
-      }
-      var histHtml = '';
-      if (!hist.length) histHtml = '<div style="font-size:0.78rem; color:#94a3b8;">尚無漸進式重量紀錄（上限 5 筆）</div>';
-      else for (var h = 0; h < hist.length; h++) {
-        var item = hist[h];
-        histHtml += '<div class="history-item"><div><span class="history-weight">' + esc(item.w) + ' kg</span><span class="history-date">' + esc(item.date) + '</span>' + (item.note ? '<span class="history-note">' + esc(item.note) + '</span>' : '') + '</div><button type="button" class="del-btn" onclick="deletePOEntry(\'' + ex.id + '\',' + h + ')">刪除</button></div>';
-      }
+      var hist = (prof.history && prof.history[ex.id]) || [], latestW = hist.length ? hist[0].w : '', displayName = isAlt ? ex.alt : ex.name;
+      var setsArr = (prof.sets && Array.isArray(prof.sets[ex.id])) ? prof.sets[ex.id] : [], setsHtml = '';
+      for (var s = 0; s < ex.sets; s++) { var sc = !!setsArr[s]; setsHtml += '<button type="button" class="set-btn ' + (sc ? 'checked' : '') + '" onclick="toggleSet(\'' + ex.id + '\',' + s + ',' + ex.sets + ',' + ex.rest + ',\'' + esc(displayName) + '\')">組' + (s + 1) + (sc ? ' ✓' : '') + '</button>'; }
+      var tagsHtml = ''; for (var t = 0; t < QUICK_TAGS.length; t++) { var tg = QUICK_TAGS[t]; tagsHtml += '<button type="button" class="tag-chip' + (pendingTag[ex.id] === tg ? ' selected' : '') + '" data-tag="' + esc(tg) + '" onclick="selectTag(\'' + ex.id + '\',\'' + esc(tg) + '\')">' + esc(tg) + '</button>'; }
+      var histHtml = ''; if (!hist.length) histHtml = '<div style="font-size:0.78rem; color:#94a3b8;">尚無漸進式重量紀錄（上限 5 筆）</div>'; else for (var h = 0; h < hist.length; h++) { var item = hist[h]; histHtml += '<div class="history-item"><div><span class="history-weight">' + esc(item.w) + ' kg</span><span class="history-date">' + esc(item.date) + '</span>' + (item.note ? '<span class="history-note">' + esc(item.note) + '</span>' : '') + '</div><button type="button" class="del-btn" onclick="deletePOEntry(\'' + ex.id + '\',' + h + ')">刪除</button></div>'; }
       var lastBtnHtml = hist.length ? '<button type="button" class="nudge-btn last-btn" onclick="fillLastWeight(\'' + ex.id + '\',' + Number(latestW) + ')">上次</button>' : '';
       var cueHtml = ex.cue ? '<div class="cue-box"><span class="cue-label">💡 重點：</span>' + esc(ex.cue) + '</div>' : '';
-
       var slotPair = (prof.eqSlots && prof.eqSlots[ex.id]) || { main: null, alt: null };
       var slotCount = (slotPair.main && slotPair.main.src ? 1 : 0) + (slotPair.alt && slotPair.alt.src ? 1 : 0);
 
-      listHtml += '<section class="ex-card' + (isDone ? ' completed' : '') + (isDone && state.hideDone ? ' hidden-card' : '') + '">' +
-        '<div class="ex-top">' +
-          '<div class="order-col">' +
-            '<button type="button" class="move-btn" ' + (k === 0 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',-1)" aria-label="上移">↑</button>' +
-            '<div class="order-num">#' + num + '</div>' +
-            '<button type="button" class="move-btn" ' + (k === list.length - 1 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',1)" aria-label="下移">↓</button>' +
-          '</div>' +
-          '<div class="ex-title-wrap"><div class="ex-badge-row"><span class="badge num">' + num + '</span><span class="badge accent">' + esc(ex.part) + '</span>' + (isAlt ? '<span class="badge" style="color:#f59e0b;">備案模式</span>' : '') + '</div><div class="ex-name">' + esc(displayName) + '</div><div class="ex-sub">' + (isAlt ? '原動作：' + esc(ex.name) : '備案：' + esc(ex.alt)) + '</div></div>' +
-          '<button type="button" class="done-btn" onclick="toggleExDone(\'' + ex.id + '\')">✓</button>' +
-        '</div>' +
-        '<div class="target-bar"><span>目標：' + esc(ex.target) + '</span>' + (hist.length ? '<span class="latest-inline">最新 ' + esc(latestW) + ' kg (' + esc(hist[0].date) + ')</span>' : '') + '</div>' +
-        cueHtml +
-        '<div class="card-actions">' +
-          '<button type="button" class="btn-sm rest-btn" onclick="startRestWith(' + ex.rest + ',\'' + esc(displayName) + ' 休息\')">休息 ' + ex.rest + 's</button>' +
-          '<button type="button" class="btn-sm alt-btn" onclick="toggleAltMode(\'' + ex.id + '\')">' + (isAlt ? '原動作' : '換備案') + '</button>' +
-          '<button type="button" class="btn-sm edit-btn" onclick="openEditModal(\'' + ex.id + '\')">編輯</button>' +
-        '</div>' +
-        '<div class="quick-weight-box">' +
-          '<div class="weight-input-row">' +
-            '<input type="number" step="0.5" class="weight-input" id="w_' + ex.id + '" value="' + esc(latestW) + '" placeholder="kg">' +
-            lastBtnHtml +
-            '<button type="button" class="nudge-btn" onclick="nudgeWeight(\'' + ex.id + '\',-2.5)">-2.5</button>' +
-            '<button type="button" class="nudge-btn" onclick="nudgeWeight(\'' + ex.id + '\',2.5)">+2.5</button>' +
-            '<button type="button" class="nudge-btn" onclick="nudgeWeight(\'' + ex.id + '\',5)">+5</button>' +
-            '<button type="button" class="save-po-btn" onclick="savePOEntry(\'' + ex.id + '\')">記錄</button>' +
-          '</div>' +
-          '<div class="tags-row" id="tags_' + ex.id + '">' + tagsHtml + '</div>' +
-          '<input type="text" class="note-input" id="n_' + ex.id + '" placeholder="選填備註（例如：握距微調、RIR 1）">' +
-        '</div>' +
-        '<div class="sets-row">' + setsHtml + '</div>' +
-        '<div class="po-section' + (openPO[ex.id] ? ' open' : '') + '" id="po_' + ex.id + '"><button type="button" class="po-toggle" onclick="togglePO(\'' + ex.id + '\')"><span>漸進式超負荷紀錄（' + hist.length + ' / ' + MAX_HISTORY + ' 筆）</span><span>展開 / 閉合</span></button><div class="po-body"><div class="history-list">' + histHtml + '</div></div></div>' +
-        '<div class="eq-photo-section' + (openEqPhoto[ex.id] ? ' open' : '') + '" id="eqp_' + ex.id + '">' +
-          '<button type="button" class="eq-photo-toggle" onclick="toggleEqPhoto(\'' + ex.id + '\')"><span>📷 器材照片（' + slotCount + ' / 2 格・主要／備案）</span><span>展開 / 閉合</span></button>' +
-          '<div class="eq-photo-body">' +
-            '<div class="eq-slots-grid">' +
-              renderSlotCard(ex.id, 'main', '主要器材', false, slotPair.main) +
-              renderSlotCard(ex.id, 'alt', '備案器材', true, slotPair.alt) +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-        '</section>';
+      listHtml += '<section class="ex-card' + (isDone ? ' completed' : '') + (isDone && state.hideDone ? ' hidden-card' : '') + '"><div class="ex-top"><div class="order-col"><button type="button" class="move-btn" ' + (k === 0 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',-1)" aria-label="上移">↑</button><div class="order-num">#' + num + '</div><button type="button" class="move-btn" ' + (k === list.length - 1 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',1)" aria-label="下移">↓</button></div><div class="ex-title-wrap"><div class="ex-badge-row"><span class="badge num">' + num + '</span><span class="badge accent">' + esc(ex.part) + '</span>' + (isAlt ? '<span class="badge" style="color:#f59e0b;">備案模式</span>' : '') + '</div><div class="ex-name">' + esc(displayName) + '</div><div class="ex-sub">' + (isAlt ? '原動作：' + esc(ex.name) : '備案：' + esc(ex.alt)) + '</div></div><button type="button" class="done-btn" onclick="toggleExDone(\'' + ex.id + '\')">✓</button></div><div class="target-bar"><span>目標：' + esc(ex.target) + '</span>' + (hist.length ? '<span class="latest-inline">最新 ' + esc(latestW) + ' kg (' + esc(hist[0].date) + ')</span>' : '') + '</div>' + cueHtml + '<div class="card-actions"><button type="button" class="btn-sm rest-btn" onclick="startRestWith(' + ex.rest + ',\'' + esc(displayName) + ' 休息\')">休息 ' + ex.rest + 's</button><button type="button" class="btn-sm alt-btn" onclick="toggleAltMode(\'' + ex.id + '\')">' + (isAlt ? '原動作' : '換備案') + '</button><button type="button" class="btn-sm edit-btn" onclick="openEditModal(\'' + ex.id + '\')">編輯</button></div><div class="quick-weight-box"><div class="weight-input-row"><input type="number" step="0.5" class="weight-input" id="w_' + ex.id + '" value="' + esc(latestW) + '" placeholder="kg">' + lastBtnHtml + '<button type="button" class="nudge-btn" onclick="nudgeWeight(\'' + ex.id + '\',-2.5)">-2.5</button><button type="button" class="nudge-btn" onclick="nudgeWeight(\'' + ex.id + '\',2.5)">+2.5</button><button type="button" class="nudge-btn" onclick="nudgeWeight(\'' + ex.id + '\',5)">+5</button><button type="button" class="save-po-btn" onclick="savePOEntry(\'' + ex.id + '\')">記錄</button></div><div class="tags-row" id="tags_' + ex.id + '">' + tagsHtml + '</div><input type="text" class="note-input" id="n_' + ex.id + '" placeholder="選填備註（例如：握距微調、RIR 1）"></div><div class="sets-row">' + setsHtml + '</div><div class="po-section' + (openPO[ex.id] ? ' open' : '') + '" id="po_' + ex.id + '"><button type="button" class="po-toggle" onclick="togglePO(\'' + ex.id + '\')"><span>漸進式超負荷紀錄（' + hist.length + ' / ' + MAX_HISTORY + ' 筆）</span><span>展開 / 閉合</span></button><div class="po-body"><div class="history-list">' + histHtml + '</div></div></div><div class="eq-photo-section' + (openEqPhoto[ex.id] ? ' open' : '') + '" id="eqp_' + ex.id + '"><button type="button" class="eq-photo-toggle" onclick="toggleEqPhoto(\'' + ex.id + '\')"><span>📷 器材照片（' + slotCount + ' / 2 格・主要／備案）</span><span>展開 / 閉合</span></button><div class="eq-photo-body"><div class="eq-slots-grid">' + renderSlotCard(ex.id, 'main', '主要器材', false, slotPair.main) + renderSlotCard(ex.id, 'alt', '備案器材', true, slotPair.alt) + '</div></div></div></section>';
     }
     document.getElementById('exerciseList').innerHTML = listHtml;
 
-    var c = (prof.cardio && prof.cardio[day.id]) || { type: '坡度快走', min: '', incline: '', cal: '' };
-    var cardioOpts = '';
-    for (var ct = 0; ct < CARDIO_TYPES.length; ct++) {
-      var opt = CARDIO_TYPES[ct];
-      cardioOpts += '<option value="' + esc(opt) + '"' + (c.type === opt ? ' selected' : '') + '>' + esc(opt) + '</option>';
-    }
-    document.getElementById('cardioCard').innerHTML =
-      '<div style="font-size:0.92rem; font-weight:800; color:#f59e0b;">練後有氧紀錄（' + esc(day.short) + '）</div>' +
-      '<div class="cardio-grid">' +
-        '<div class="cardio-field"><label>項目</label><select onchange="saveCardio(\'type\', this.value)">' + cardioOpts + '</select></div>' +
-        '<div class="cardio-field"><label>時間（分鐘）</label><input type="number" value="' + esc(c.min) + '" placeholder="例如 20" onchange="saveCardio(\'min\', this.value)"></div>' +
-        '<div class="cardio-field"><label>坡度／阻力</label><input type="text" value="' + esc(c.incline) + '" placeholder="例如 坡度10 / 速度4.5" onchange="saveCardio(\'incline\', this.value)"></div>' +
-        '<div class="cardio-field"><label>消耗（kcal）</label><input type="number" value="' + esc(c.cal) + '" placeholder="例如 180" onchange="saveCardio(\'cal\', this.value)"></div>' +
-      '</div>';
+    var c = (prof.cardio && prof.cardio[day.id]) || { type: '坡度快走', min: '', incline: '', cal: '' }, cardioOpts = '';
+    for (var ct = 0; ct < CARDIO_TYPES.length; ct++) { var opt = CARDIO_TYPES[ct]; cardioOpts += '<option value="' + esc(opt) + '"' + (c.type === opt ? ' selected' : '') + '>' + esc(opt) + '</option>'; }
+    document.getElementById('cardioCard').innerHTML = '<div style="font-size:0.92rem; font-weight:800; color:#f59e0b;">練後有氧紀錄（' + esc(day.short) + '）</div><div class="cardio-grid"><div class="cardio-field"><label>項目</label><select onchange="saveCardio(\'type\', this.value)">' + cardioOpts + '</select></div><div class="cardio-field"><label>時間（分鐘）</label><input type="number" value="' + esc(c.min) + '" placeholder="例如 20" onchange="saveCardio(\'min\', this.value)"></div><div class="cardio-field"><label>坡度／阻力</label><input type="text" value="' + esc(c.incline) + '" placeholder="例如 坡度10 / 速度4.5" onchange="saveCardio(\'incline\', this.value)"></div><div class="cardio-field"><label>消耗（kcal）</label><input type="number" value="' + esc(c.cal) + '" placeholder="例如 180" onchange="saveCardio(\'cal\', this.value)"></div></div>';
   }
 
+  loadTimerPersist();
   render();
   updateTimerUI();
 })();

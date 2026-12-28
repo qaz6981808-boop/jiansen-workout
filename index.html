@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>健森房課表｜穩定版（通知＋響鈴）</title>
+<title>健森房課表｜穩定版（含開時鐘按鈕）</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card-2: #263449; --text: #f8fafc;
@@ -15,7 +15,7 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; line-height: 1.45; overflow-x: hidden; }
-  body { padding-bottom: calc(134px + var(--safe-bottom)); }
+  body { padding-bottom: calc(138px + var(--safe-bottom)); }
   button, input, select, textarea { font-family: inherit; color: inherit; }
   button { cursor: pointer; border: none; background: none; touch-action: manipulation; }
 
@@ -146,13 +146,14 @@
 
   .notify-note { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35); font-size: 0.78rem; color: #fde68a; }
 
-  .timer-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(15,23,42,0.96); border-top: 1px solid var(--border); padding: 10px 14px calc(10px + var(--safe-bottom)); }
-  .timer-bar-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .timer-display { font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); min-width: 78px; }
-  .timer-label { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .timer-controls { display: flex; gap: 6px; align-items: center; }
-  .t-btn { padding: 8px 11px; border-radius: 9px; background: var(--card-2); border: 1px solid var(--border); font-size: 0.8rem; font-weight: 700; }
+  .timer-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(15,23,42,0.96); border-top: 1px solid var(--border); padding: 10px 12px calc(10px + var(--safe-bottom)); }
+  .timer-bar-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .timer-display { font-size: 1.38rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); min-width: 72px; }
+  .timer-label { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .timer-controls { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+  .t-btn { padding: 7px 9px; border-radius: 9px; background: var(--card-2); border: 1px solid var(--border); font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
   .t-btn.primary { background: var(--accent-2); border-color: var(--accent); color: #fff; }
+  .t-btn.clock-btn { background: var(--warn-bg); border-color: rgba(245,158,11,0.5); color: var(--warn); }
 
   .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
   .tool-btn { padding: 11px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 700; text-align: center; }
@@ -253,7 +254,7 @@
   </section>
 
   <div class="notify-note">
-    <strong>提醒機制：</strong>已移除不穩定的 Blob Service Worker。請先點「<strong>通知提醒</strong>」授權；切出網頁時若瀏覽器仍掛在背景，到點會發通知；若被系統清掉，點回網頁會立刻跳出鬧鐘並響鈴，按「<strong>關閉鬧鐘</strong>」停止。
+    <strong>提醒機制：</strong>網頁無法直接替系統時鐘填秒數；點底部「<strong>開時鐘</strong>」會先複製目前秒數並嘗試跳轉手機時鐘，建議搭配三星時鐘的「顯示迷你計時器」做背景震動雙保險。
   </div>
 
   <div class="tools-grid">
@@ -278,6 +279,7 @@
       <button type="button" class="t-btn" onclick="adjustTimer(15)">+15s</button>
       <button type="button" class="t-btn primary" id="timerStartBtn" onclick="toggleTimerStart()">開始</button>
       <button type="button" class="t-btn" onclick="resetTimer()">歸零</button>
+      <button type="button" class="t-btn clock-btn" onclick="openSystemTimer()">開時鐘</button>
     </div>
   </div>
 </div>
@@ -383,7 +385,7 @@
 <div class="modal-backdrop" id="resetModal">
   <div class="modal-box">
     <h3 class="modal-title">重置本週打勾紀錄？</h3>
-    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">清除目前對象所有天數打勾，保留重量歷史、排序、器材照片與自訂課表。</p>
+    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">清除「<strong id="resetTargetName"></strong>」所有天數打勾，保留重量歷史、排序、器材照片與自訂課表。</p>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('resetModal')">取消</button>
       <button type="button" class="btn-danger-fill" onclick="confirmResetWeek()">確認重置</button>
@@ -559,6 +561,26 @@
       sendSystemNotification('健森房課表｜休息時間到！', timerLabelText + ' 已結束，點開網站按「關閉鬧鐘」');
     }, delayMs);
   }
+
+  window.openSystemTimer = function() {
+    var sec = Math.max(1, Math.ceil(timerRemaining || timerDuration || 90));
+    var tip = '休息 ' + sec + ' 秒（' + timerLabelText + '）';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(String(sec)).catch(function() {});
+    }
+    var ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) {
+      showToast('已複製 ' + sec + ' 秒，正在開啟時鐘…');
+      var intentUrl = 'intent://timer#Intent;action=android.intent.action.SHOW_TIMER;S.android.intent.extra.alarm.LENGTH=' + sec + ';package=com.sec.android.app.clockpackage;end';
+      var fallbackUrl = 'intent://timer#Intent;action=android.intent.action.SHOW_TIMER;end';
+      window.location.href = intentUrl;
+      setTimeout(function() {
+        if (!document.hidden) window.location.href = fallbackUrl;
+      }, 650);
+    } else {
+      showToast('已複製 ' + sec + ' 秒，請手動切換到系統時鐘（' + tip + '）');
+    }
+  };
 
   function saveTimerPersist() {
     try {

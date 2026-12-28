@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>健森房課表｜穩定版（含開時鐘按鈕）</title>
+<title>健森房課表｜穩定版（原本鈴聲）</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card-2: #263449; --text: #f8fafc;
@@ -15,7 +15,7 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; line-height: 1.45; overflow-x: hidden; }
-  body { padding-bottom: calc(138px + var(--safe-bottom)); }
+  body { padding-bottom: calc(134px + var(--safe-bottom)); }
   button, input, select, textarea { font-family: inherit; color: inherit; }
   button { cursor: pointer; border: none; background: none; touch-action: manipulation; }
 
@@ -146,14 +146,13 @@
 
   .notify-note { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35); font-size: 0.78rem; color: #fde68a; }
 
-  .timer-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(15,23,42,0.96); border-top: 1px solid var(--border); padding: 10px 12px calc(10px + var(--safe-bottom)); }
-  .timer-bar-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .timer-display { font-size: 1.38rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); min-width: 72px; }
-  .timer-label { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .timer-controls { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
-  .t-btn { padding: 7px 9px; border-radius: 9px; background: var(--card-2); border: 1px solid var(--border); font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
+  .timer-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(15,23,42,0.96); border-top: 1px solid var(--border); padding: 10px 14px calc(10px + var(--safe-bottom)); }
+  .timer-bar-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .timer-display { font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); min-width: 78px; }
+  .timer-label { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .timer-controls { display: flex; gap: 6px; align-items: center; }
+  .t-btn { padding: 8px 11px; border-radius: 9px; background: var(--card-2); border: 1px solid var(--border); font-size: 0.8rem; font-weight: 700; }
   .t-btn.primary { background: var(--accent-2); border-color: var(--accent); color: #fff; }
-  .t-btn.clock-btn { background: var(--warn-bg); border-color: rgba(245,158,11,0.5); color: var(--warn); }
 
   .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
   .tool-btn { padding: 11px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 700; text-align: center; }
@@ -170,13 +169,9 @@
   .danger-zone { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(239,68,68,0.4); }
   .btn-del-modal { width: 100%; padding: 10px; border-radius: 10px; background: var(--danger-bg); border: 1px solid rgba(239,68,68,0.5); color: var(--danger); font-size: 0.86rem; font-weight: 800; }
 
-  @keyframes alarmPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); border-color: #ef4444; }
-    50% { box-shadow: 0 0 28px 6px rgba(239,68,68,0.65); border-color: #f87171; }
-  }
-  .alarm-box { text-align: center; border: 3px solid var(--danger); animation: alarmPulse 1s infinite; }
-  .alarm-time { font-size: 2.5rem; font-weight: 900; color: var(--danger); margin: 8px 0; }
-  .alarm-close-btn { width: 100%; padding: 15px; border-radius: 12px; background: var(--danger); color: #fff; font-size: 1.1rem; font-weight: 900; margin-top: 12px; }
+  .alarm-box { text-align: center; border: 2px solid var(--danger); }
+  .alarm-time { font-size: 2.2rem; font-weight: 900; color: var(--danger); margin: 8px 0; }
+  .alarm-close-btn { width: 100%; padding: 14px; border-radius: 12px; background: var(--danger); color: #fff; font-size: 1.05rem; font-weight: 900; margin-top: 10px; }
   .preview-img { width: 100%; max-height: 65vh; object-fit: contain; border-radius: 10px; background: #000; display: block; }
   .modal-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
   .modal-actions button { flex: 1; min-width: 96px; padding: 10px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; }
@@ -254,7 +249,7 @@
   </section>
 
   <div class="notify-note">
-    <strong>提醒機制：</strong>網頁無法直接替系統時鐘填秒數；點底部「<strong>開時鐘</strong>」會先複製目前秒數並嘗試跳轉手機時鐘，建議搭配三星時鐘的「顯示迷你計時器」做背景震動雙保險。
+    <strong>提醒機制：</strong>已改回原本較溫和的提示鈴聲。請先點「<strong>通知提醒</strong>」授權；切出網頁時若瀏覽器仍掛在背景，到點會發通知；若被系統清掉，點回網頁會跳出鬧鐘，按「<strong>關閉鬧鐘</strong>」停止。
   </div>
 
   <div class="tools-grid">
@@ -279,7 +274,6 @@
       <button type="button" class="t-btn" onclick="adjustTimer(15)">+15s</button>
       <button type="button" class="t-btn primary" id="timerStartBtn" onclick="toggleTimerStart()">開始</button>
       <button type="button" class="t-btn" onclick="resetTimer()">歸零</button>
-      <button type="button" class="t-btn clock-btn" onclick="openSystemTimer()">開時鐘</button>
     </div>
   </div>
 </div>
@@ -374,9 +368,9 @@
 <!-- Alarm Modal -->
 <div class="modal-backdrop" id="alarmModal">
   <div class="modal-box alarm-box">
-    <h3 class="modal-title" style="color:#f87171; font-size:1.25rem;">🔔 組間休息時間到！</h3>
+    <h3 class="modal-title">組間休息時間到！</h3>
     <div class="alarm-time">00:00</div>
-    <p id="alarmDesc" style="margin:0; font-size:0.95rem; font-weight:700; color:#f8fafc;">準備好進行下一組訓練</p>
+    <p id="alarmDesc" style="margin:0; font-size:0.9rem; color:#cbd5e1;">準備好進行下一組訓練</p>
     <button type="button" class="alarm-close-btn" onclick="stopAlarm()">關閉鬧鐘</button>
   </div>
 </div>
@@ -562,26 +556,6 @@
     }, delayMs);
   }
 
-  window.openSystemTimer = function() {
-    var sec = Math.max(1, Math.ceil(timerRemaining || timerDuration || 90));
-    var tip = '休息 ' + sec + ' 秒（' + timerLabelText + '）';
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(String(sec)).catch(function() {});
-    }
-    var ua = navigator.userAgent || '';
-    if (/Android/i.test(ua)) {
-      showToast('已複製 ' + sec + ' 秒，正在開啟時鐘…');
-      var intentUrl = 'intent://timer#Intent;action=android.intent.action.SHOW_TIMER;S.android.intent.extra.alarm.LENGTH=' + sec + ';package=com.sec.android.app.clockpackage;end';
-      var fallbackUrl = 'intent://timer#Intent;action=android.intent.action.SHOW_TIMER;end';
-      window.location.href = intentUrl;
-      setTimeout(function() {
-        if (!document.hidden) window.location.href = fallbackUrl;
-      }, 650);
-    } else {
-      showToast('已複製 ' + sec + ' 秒，請手動切換到系統時鐘（' + tip + '）');
-    }
-  };
-
   function saveTimerPersist() {
     try {
       localStorage.setItem(TIMER_KEY, JSON.stringify({
@@ -646,7 +620,7 @@
   };
   function showToast(msg) {
     var t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block';
-    clearTimeout(t._t); t._t = setTimeout(function() { t.style.display = 'none'; }, 2600);
+    clearTimeout(t._t); t._t = setTimeout(function() { t.style.display = 'none'; }, 2400);
   }
   function formatDateShort() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); }
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -798,31 +772,17 @@
   window.resetTimer = function() { stopAlarm(true); clearTimeout(scheduledNotifyTimer); timerRunning = false; clearInterval(timerInterval); timerRemaining = timerDuration; timerLabelText = '組間休息計時器'; saveTimerPersist(); updateTimerUI(); };
   document.addEventListener('visibilitychange', function() { if (!document.hidden) { loadTimerPersist(); updateTimerUI(); } });
 
-  function playAlarmPattern() {
+  function playBeep() {
     try {
-      if (!audioCtx) {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
-      }
+      if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
       if (!audioCtx) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      var now = audioCtx.currentTime;
-      var freqs = [1200, 960, 1200, 960];
-      for (var i = 0; i < freqs.length; i++) {
-        var tStart = now + i * 0.14;
-        var o = audioCtx.createOscillator();
-        var g = audioCtx.createGain();
-        o.type = 'square';
-        o.frequency.setValueAtTime(freqs[i], tStart);
-        g.gain.setValueAtTime(0.001, tStart);
-        g.gain.linearRampToValueAtTime(0.75, tStart + 0.015);
-        g.gain.setValueAtTime(0.75, tStart + 0.09);
-        g.gain.exponentialRampToValueAtTime(0.001, tStart + 0.12);
-        o.connect(g);
-        g.connect(audioCtx.destination);
-        o.start(tStart);
-        o.stop(tStart + 0.125);
-      }
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.setValueAtTime(880, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.25, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.36);
     } catch (e) {}
   }
 
@@ -831,16 +791,16 @@
     saveTimerPersist();
     document.getElementById('alarmDesc').textContent = timerLabelText + ' 已結束，準備進行下一組！';
     document.getElementById('alarmModal').classList.add('open');
-    showToast('🔔 休息時間到！' + timerLabelText);
+    showToast('休息時間到！' + timerLabelText);
     sendSystemNotification('健森房課表｜休息時間到！', timerLabelText + ' 已結束，點開網站按「關閉鬧鐘」');
-    playAlarmPattern();
-    if (navigator.vibrate) navigator.vibrate([500, 150, 500, 150, 500]);
+    playBeep();
+    if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
     clearInterval(alarmAudioInterval);
     clearInterval(alarmVibeInterval);
-    alarmAudioInterval = setInterval(playAlarmPattern, 900);
+    alarmAudioInterval = setInterval(playBeep, 900);
     alarmVibeInterval = setInterval(function() {
-      if (navigator.vibrate) navigator.vibrate([500, 150, 500, 150, 500]);
-    }, 1500);
+      if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+    }, 1200);
     updateTimerUI();
   }
 

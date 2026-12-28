@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>健森房課表｜穩定版（toggleSet 徹底修正）</title>
+<title>健森房課表｜穩定版（最後一組不倒數）</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card-2: #263449; --text: #f8fafc;
@@ -263,7 +263,7 @@
   </section>
 
   <div class="notify-note">
-    <strong>操作提示：</strong>組1填完後，組2、組3、組4預設重量會直接同步成組1（若組2改重量則組3、組4同步跟進）；重新點按組別會自動暫停倒數；全部組數完成時自動寫入 <strong>1 筆</strong>漸進式超負荷紀錄。
+    <strong>操作提示：</strong>組1填完後，組2、組3、組4預設重量會直接同步成組1；重新點按組別會自動暫停倒數；每個動作<strong>最後一組</strong>完成後不會再啟動休息倒數。
   </div>
 
   <div class="tools-grid">
@@ -309,7 +309,7 @@
     <div id="setModeBadge" style="font-size:0.76rem; color:var(--accent); min-height:18px;"></div>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('setWeightModal')">取消</button>
-      <button type="button" class="btn-confirm" onclick="confirmSetWeight()">確認並計時</button>
+      <button type="button" class="btn-confirm" id="setWeightConfirmBtn" onclick="confirmSetWeight()">確認並計時</button>
     </div>
   </div>
 </div>
@@ -875,12 +875,14 @@
       defaultW = hist[0].w;
     }
 
-    pendingSetCtx = { id: id, idx: idx, total: total, rest: rest, name: name };
+    var isLastSet = (idx + 1 >= total);
+    pendingSetCtx = { id: id, idx: idx, total: total, rest: rest, name: name, isLastSet: isLastSet };
     pendingSetMode = (ps.setModes && ps.setModes[id] && ps.setModes[id][idx]) || '';
-    document.getElementById('setWeightTitle').textContent = '組' + (idx + 1) + ' 重量填寫';
+    document.getElementById('setWeightTitle').textContent = '組' + (idx + 1) + ' 重量填寫' + (isLastSet ? '（最後一組）' : '');
     document.getElementById('setWeightSubLabel').textContent = name + '｜輸入本組重量（kg）';
     document.getElementById('setWeightInput').value = defaultW;
     document.getElementById('setModeBadge').textContent = pendingSetMode ? ('已選：' + pendingSetMode) : '';
+    document.getElementById('setWeightConfirmBtn').textContent = isLastSet ? '確認完成（不倒數）' : '確認並計時';
     document.getElementById('setWeightModal').classList.add('open');
     setTimeout(function() { var inp = document.getElementById('setWeightInput'); if (inp) { inp.focus(); inp.select(); } }, 120);
   };
@@ -915,6 +917,8 @@
     var doneCount = 0;
     for (var i = 0; i < ctx.total; i++) if (ps.sets[ctx.id][i]) doneCount++;
 
+    var shouldStartRest = !ctx.isLastSet;
+
     if (doneCount === ctx.total) {
       ps.done[ctx.id] = true;
       var parts = [];
@@ -941,14 +945,16 @@
         sessionKey: sessionKey
       });
       while (ps.history[ctx.id].length > MAX_HISTORY) ps.history[ctx.id].pop();
-      showToast('整組完成！已寫入 1 筆漸進式超負荷紀錄');
+      showToast(shouldStartRest ? '整組完成！已寫入 1 筆漸進式超負荷紀錄' : '最後一組完成！已寫入紀錄（不倒數）');
     } else {
       showToast('已記錄組' + (ctx.idx + 1) + ' ' + wVal + 'kg（後續組別預設同重）');
     }
 
     pendingSetCtx = null; pendingSetMode = '';
     saveState(); closeModal('setWeightModal'); render();
-    startRestWith(ctx.rest, ctx.name + ' 組' + (ctx.idx + 1) + ' 休息');
+    if (shouldStartRest) {
+      startRestWith(ctx.rest, ctx.name + ' 組' + (ctx.idx + 1) + ' 休息');
+    }
   };
 
   window.toggleAltMode = function(id) { pushUndo(); var ps = getActiveProfile(); ps.altMode[id] = !ps.altMode[id]; saveState(); render(); };

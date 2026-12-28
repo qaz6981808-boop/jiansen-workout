@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>健森房課表｜穩定版（通知提醒＋數字編號）</title>
+<title>健森房課表｜穩定版（持續響鈴手動關閉）</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card-2: #263449; --text: #f8fafc;
@@ -144,8 +144,6 @@
   .manage-btn.accent { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.45); color: var(--accent); }
   .manage-btn.danger { background: var(--danger-bg); border-color: rgba(239,68,68,0.4); color: var(--danger); }
 
-  .notify-note { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35); font-size: 0.78rem; color: #fde68a; }
-
   .timer-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(15,23,42,0.96); border-top: 1px solid var(--border); padding: 10px 14px calc(10px + var(--safe-bottom)); }
   .timer-bar-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .timer-display { font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); min-width: 78px; }
@@ -246,10 +244,6 @@
       </div>
     </div>
   </section>
-
-  <div class="notify-note">
-    <strong>背景提醒說明：</strong>純網頁滑掉關閉後，多數手機瀏覽器會停止 JS 計時。請先點上方「<strong>通知提醒</strong>」授權，並保留此頁在背景或搭配手機系統「時鐘」倒數，確保休息到點一定響。
-  </div>
 
   <div class="tools-grid">
     <button type="button" class="tool-btn" onclick="copyKeepSummary()">複製 Google Keep 摘要</button>
@@ -520,6 +514,16 @@
   var timerDuration = 90, timerRemaining = 90, timerRunning = false, timerEndTime = 0, timerLabelText = '組間休息計時器', timerInterval = null;
   var alarmActive = false, alarmVibeInterval = null, alarmAudioInterval = null, audioCtx = null, swReg = null;
 
+  function unlockAudio() {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+
   function registerNotifySW() {
     if (!('serviceWorker' in navigator)) return;
     var swCode = "self.addEventListener('notificationclick',function(e){e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(function(list){if(list.length&&list[0].focus)return list[0].focus();if(clients.openWindow)return clients.openWindow('./');}));});";
@@ -539,6 +543,7 @@
     else { btn.textContent = '通知提醒：未開'; btn.classList.remove('active'); }
   }
   window.requestNotifyPermission = function() {
+    unlockAudio();
     if (!('Notification' in window)) return showToast('此瀏覽器不支援通知');
     Notification.requestPermission().then(function() { updateNotifyBtn(); showToast(Notification.permission === 'granted' ? '已開啟通知提醒' : '未授權通知'); });
   };
@@ -553,7 +558,7 @@
   function saveTimerPersist() {
     try {
       localStorage.setItem(TIMER_KEY, JSON.stringify({
-        duration: timerDuration, remaining: timerRemaining, running: timerRunning, endTime: timerEndTime, label: timerLabelText
+        duration: timerDuration, remaining: timerRemaining, running: timerRunning, endTime: timerEndTime, label: timerLabelText, alarmActive: alarmActive
       }));
     } catch (e) {}
   }
@@ -564,10 +569,18 @@
       var t = JSON.parse(raw);
       timerDuration = t.duration || 90;
       timerLabelText = t.label || '組間休息計時器';
-      if (t.running && t.endTime) {
+      if (t.alarmActive) {
+        timerRemaining = 0; timerRunning = false;
+        triggerAlarm();
+      } else if (t.running && t.endTime) {
         var left = (t.endTime - Date.now()) / 1000;
-        if (left <= 0) { timerRemaining = 0; timerRunning = false; triggerAlarm(true); }
-        else { timerEndTime = t.endTime; timerRemaining = left; timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250); }
+        if (left <= 0) {
+          timerRemaining = 0; timerRunning = false;
+          triggerAlarm();
+        } else {
+          timerEndTime = t.endTime; timerRemaining = left; timerRunning = true;
+          clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250);
+        }
       } else {
         timerRemaining = typeof t.remaining === 'number' ? t.remaining : timerDuration;
       }
@@ -710,7 +723,7 @@
   window.confirmDeleteExercise = function() { if (!deletingExId) return; pushUndo(); var prof = getActiveProfile(), found = findExercise(prof, deletingExId); if (found) found.day.exercises.splice(found.idx, 1); deletingExId = null; saveState(); closeModal('delExModal'); render(); showToast('已刪除動作'); };
   window.toggleHideDone = function() { state.hideDone = !state.hideDone; saveState(); render(); };
   window.toggleExDone = function(id) { pushUndo(); var ps = getActiveProfile(); ps.done[id] = !ps.done[id]; saveState(); render(); };
-  window.toggleSet = function(id, idx, total, rest, name) { pushUndo(); var ps = getActiveProfile(); if (!Array.isArray(ps.sets[id])) ps.sets[id] = []; var now = !ps.sets[id][idx]; ps.sets[id][idx] = now; var c = 0; for (var i = 0; i < total; i++) if (ps.sets[id][i]) c++; if (c === total) ps.done[id] = true; saveState(); render(); if (now) startRestWith(rest, name + ' 組' + (idx + 1) + ' 休息'); };
+  window.toggleSet = function(id, idx, total, rest, name) { unlockAudio(); pushUndo(); var ps = getActiveProfile(); if (!Array.isArray(ps.sets[id])) ps.sets[id] = []; var now = !ps.sets[id][idx]; ps.sets[id][idx] = now; var c = 0; for (var i = 0; i < total; i++) if (ps.sets[id][i]) c++; if (c === total) ps.done[id] = true; saveState(); render(); if (now) startRestWith(rest, name + ' 組' + (idx + 1) + ' 休息'); };
   window.toggleAltMode = function(id) { pushUndo(); var ps = getActiveProfile(); ps.altMode[id] = !ps.altMode[id]; saveState(); render(); };
   window.togglePO = function(id) { openPO[id] = !openPO[id]; var s = document.getElementById('po_' + id); if (s) s.classList.toggle('open', !!openPO[id]); };
   window.nudgeWeight = function(id, d) { var inp = document.getElementById('w_' + id); if (!inp) return; inp.value = Math.max(0, Math.round(((parseFloat(inp.value) || 0) + d) * 10) / 10); };
@@ -730,6 +743,7 @@
   function formatTime(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
   function updateTimerUI() { document.getElementById('timerLabel').textContent = timerLabelText; document.getElementById('timerDisplay').textContent = formatTime(timerRemaining); document.getElementById('timerStartBtn').textContent = timerRunning ? '暫停' : '開始'; }
   window.startRestWith = function(sec, label) {
+    unlockAudio();
     stopAlarm(true); timerDuration = timerRemaining = sec; timerLabelText = label || ('組間休息 ' + sec + ' 秒');
     timerEndTime = Date.now() + sec * 1000; timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250);
     saveTimerPersist(); updateTimerUI();
@@ -737,10 +751,11 @@
   function tickTimer() {
     if (!timerRunning) return;
     var left = (timerEndTime - Date.now()) / 1000;
-    if (left <= 0) { timerRemaining = 0; timerRunning = false; clearInterval(timerInterval); saveTimerPersist(); updateTimerUI(); triggerAlarm(false); }
+    if (left <= 0) { timerRemaining = 0; timerRunning = false; clearInterval(timerInterval); triggerAlarm(); }
     else { timerRemaining = left; updateTimerUI(); }
   }
   window.toggleTimerStart = function() {
+    unlockAudio();
     if (alarmActive) return stopAlarm();
     if (timerRunning) { timerRunning = false; clearInterval(timerInterval); }
     else { if (timerRemaining <= 0) timerRemaining = timerDuration; timerEndTime = Date.now() + timerRemaining * 1000; timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250); }
@@ -752,27 +767,38 @@
     saveTimerPersist(); updateTimerUI();
   };
   window.resetTimer = function() { stopAlarm(true); timerRunning = false; clearInterval(timerInterval); timerRemaining = timerDuration; timerLabelText = '組間休息計時器'; saveTimerPersist(); updateTimerUI(); };
-  document.addEventListener('visibilitychange', function() { if (!document.hidden) loadTimerPersist(); updateTimerUI(); });
+  document.addEventListener('visibilitychange', function() { if (!document.hidden) { loadTimerPersist(); updateTimerUI(); } });
 
   function playBeep() {
     try {
       if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
       if (!audioCtx) return; if (audioCtx.state === 'suspended') audioCtx.resume();
       var o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.setValueAtTime(880, audioCtx.currentTime);
-      g.gain.setValueAtTime(0.25, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+      g.gain.setValueAtTime(0.28, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
       o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.36);
     } catch (e) {}
   }
-  function triggerAlarm(fromBackground) {
-    alarmActive = true; document.getElementById('alarmDesc').textContent = timerLabelText; document.getElementById('alarmModal').classList.add('open');
-    sendSystemNotification('健森房課表｜休息時間到！', timerLabelText + ' 已結束，準備進行下一組');
-    if (!fromBackground) playBeep();
+  function triggerAlarm() {
+    alarmActive = true;
+    saveTimerPersist();
+    document.getElementById('alarmDesc').textContent = timerLabelText;
+    document.getElementById('alarmModal').classList.add('open');
+    sendSystemNotification('健森房課表｜休息時間到！', timerLabelText + ' 已結束，點開網站按「關閉鬧鐘」');
+    playBeep();
     if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
     clearInterval(alarmAudioInterval); clearInterval(alarmVibeInterval);
     alarmAudioInterval = setInterval(playBeep, 900);
     alarmVibeInterval = setInterval(function() { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); }, 1200);
+    updateTimerUI();
   }
-  window.stopAlarm = function(silent) { alarmActive = false; clearInterval(alarmAudioInterval); clearInterval(alarmVibeInterval); if (navigator.vibrate) navigator.vibrate(0); document.getElementById('alarmModal').classList.remove('open'); if (!silent) { timerRemaining = timerDuration; saveTimerPersist(); updateTimerUI(); } };
+  window.stopAlarm = function(silent) {
+    alarmActive = false;
+    clearInterval(alarmAudioInterval); clearInterval(alarmVibeInterval);
+    if (navigator.vibrate) navigator.vibrate(0);
+    document.getElementById('alarmModal').classList.remove('open');
+    if (!silent) { timerRemaining = timerDuration; updateTimerUI(); }
+    saveTimerPersist();
+  };
 
   window.openResetModal = function() { document.getElementById('resetTargetName').textContent = getActiveProfile().name; document.getElementById('resetModal').classList.add('open'); };
   window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };

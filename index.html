@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>健森房課表｜穩定版（休息倒數修正）</title>
+<title>健森房課表｜穩定版（精簡無照片）</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card-2: #263449; --text: #f8fafc;
@@ -117,21 +117,6 @@
   .history-note { color: #cbd5e1; display: block; margin-top: 1px; }
   .del-btn { padding: 4px 8px; border-radius: 6px; background: var(--danger-bg); color: var(--danger); font-size: 0.74rem; font-weight: 700; flex-shrink: 0; }
 
-  .eq-photo-section { margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 7px; }
-  .eq-photo-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; font-size: 0.78rem; font-weight: 700; color: #f59e0b; }
-  .eq-photo-body { display: none; margin-top: 8px; }
-  .eq-photo-section.open .eq-photo-body { display: block; }
-  .eq-slots-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .eq-slot-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-  .eq-slot-title { font-size: 0.76rem; font-weight: 800; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
-  .eq-slot-box.alt .eq-slot-title { color: var(--warn); }
-  .eq-slot-thumb { width: 100%; height: 112px; object-fit: contain; border-radius: 8px; display: block; cursor: pointer; background: #090d16; }
-  .eq-slot-empty { width: 100%; height: 112px; border-radius: 8px; border: 1px dashed var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.72rem; color: var(--muted); text-align: center; padding: 6px; }
-  .eq-slot-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-  .eq-slot-btn { padding: 6px 4px; border-radius: 7px; background: var(--card-2); border: 1px solid var(--border); font-size: 0.72rem; font-weight: 700; text-align: center; }
-  .eq-slot-btn.cam { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #f59e0b; }
-  .photo-del { width: 100%; padding: 5px; border-radius: 7px; background: var(--danger-bg); color: var(--danger); font-size: 0.72rem; font-weight: 700; }
-
   .add-ex-btn { width: 100%; padding: 12px; border-radius: 12px; margin-top: 4px; border: 1px dashed var(--accent); background: rgba(56,189,248,0.08); color: var(--accent); font-size: 0.9rem; font-weight: 800; }
 
   .cardio-card { background: var(--card); border: 1px solid rgba(245,158,11,0.45); border-radius: var(--radius); padding: 13px; margin-top: 14px; }
@@ -172,16 +157,6 @@
   .two-col-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .danger-zone { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(239,68,68,0.4); }
   .btn-del-modal { width: 100%; padding: 10px; border-radius: 10px; background: var(--danger-bg); border: 1px solid rgba(239,68,68,0.5); color: var(--danger); font-size: 0.86rem; font-weight: 800; }
-
-  .ratio-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
-  .ratio-btn { padding: 7px 6px; border-radius: 9px; background: var(--bg); border: 1px solid var(--border); font-size: 0.76rem; font-weight: 700; color: var(--muted); text-align: center; }
-  .ratio-btn.active { background: rgba(56,189,248,0.18); border-color: var(--accent); color: var(--accent); }
-  .crop-stage-wrap { width: 100%; display: flex; justify-content: center; align-items: center; background: #070b14; border: 1px solid var(--border); border-radius: 12px; padding: 8px; overflow: hidden; }
-  .crop-canvas { display: block; max-width: 100%; border-radius: 8px; touch-action: none; cursor: grab; background: #000; }
-  .zoom-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
-  .zoom-row input[type="range"] { flex: 1; accent-color: var(--accent); }
-  .preview-stage { width: 100%; height: 56vh; max-height: 420px; background: #000; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; }
-  .preview-img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; transform-origin: center center; user-select: none; -webkit-user-drag: none; }
 
   .modal-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
   .modal-actions button { flex: 1; min-width: 96px; padding: 10px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; }
@@ -264,8 +239,6 @@
     <button type="button" class="tool-btn danger" onclick="openResetModal()">重置本週打勾</button>
   </div>
   <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" onchange="handleImportFile(event)">
-  <input type="file" id="eqCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleEqPhotoFile(event)">
-  <input type="file" id="eqGalleryInput" accept="image/*" style="display:none" onchange="handleEqPhotoFile(event)">
 </main>
 
 <div class="timer-bar">
@@ -309,51 +282,6 @@
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('setWeightModal')">取消</button>
       <button type="button" class="btn-confirm" onclick="confirmSetWeight()">確認打勾</button>
-    </div>
-  </div>
-</div>
-
-<!-- Photo Crop & Resize Modal -->
-<div class="modal-backdrop" id="photoCropModal">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <h3 class="modal-title" id="photoCropTitle">調整器材照片大小與比例</h3>
-    <div class="ratio-row">
-      <button type="button" class="ratio-btn active" id="ratioBtn_4_3" onclick="setCropRatio('4:3')">4:3 橫式</button>
-      <button type="button" class="ratio-btn" id="ratioBtn_1_1" onclick="setCropRatio('1:1')">1:1 正方</button>
-      <button type="button" class="ratio-btn" id="ratioBtn_3_4" onclick="setCropRatio('3:4')">3:4 直式</button>
-    </div>
-    <div class="crop-stage-wrap">
-      <canvas id="cropCanvas" class="crop-canvas" width="360" height="270"></canvas>
-    </div>
-    <div class="zoom-row">
-      <span>縮放</span>
-      <input type="range" id="cropZoomSlider" min="1" max="3" step="0.02" value="1" oninput="onCropZoomInput(this.value)">
-      <span id="cropZoomPct" style="min-width:42px; text-align:right;">100%</span>
-    </div>
-    <div style="font-size:0.74rem; color:var(--muted); margin-top:4px; text-align:center;">單指拖曳移動位置、雙指或滑桿放大縮小</div>
-    <div class="modal-actions">
-      <button type="button" class="btn-cancel" onclick="closeModal('photoCropModal')">取消</button>
-      <button type="button" class="btn-cancel" onclick="resetCropTransform()">重設</button>
-      <button type="button" class="btn-confirm" onclick="confirmCropPhoto()">確認套用</button>
-    </div>
-  </div>
-</div>
-
-<!-- Photo Preview Modal (Zoomable) -->
-<div class="modal-backdrop" id="photoPreviewModal" onclick="closeModal('photoPreviewModal')">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <h3 class="modal-title" id="photoPreviewTitle">器材照片預覽</h3>
-    <div class="preview-stage" id="previewStage">
-      <img id="photoPreviewImg" class="preview-img" alt="器材照片預覽">
-    </div>
-    <div class="zoom-row">
-      <span>檢視縮放</span>
-      <input type="range" id="previewZoomSlider" min="1" max="3" step="0.05" value="1" oninput="onPreviewZoomInput(this.value)">
-      <span id="previewZoomPct" style="min-width:42px; text-align:right;">100%</span>
-    </div>
-    <div class="modal-actions">
-      <button type="button" class="btn-cancel" onclick="resetPreviewZoom()">重設大小</button>
-      <button type="button" class="btn-confirm" onclick="closeModal('photoPreviewModal')">關閉</button>
     </div>
   </div>
 </div>
@@ -440,7 +368,7 @@
 <div class="modal-backdrop" id="resetModal">
   <div class="modal-box">
     <h3 class="modal-title">重置本週打勾紀錄？</h3>
-    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">清除「<strong id="resetTargetName"></strong>」所有天數打勾，保留重量歷史、排序、器材照片與自訂課表。</p>
+    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">清除「<strong id="resetTargetName"></strong>」所有天數打勾，保留重量歷史、排序與自訂課表。</p>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('resetModal')">取消</button>
       <button type="button" class="btn-danger-fill" onclick="confirmResetWeek()">確認重置</button>
@@ -511,7 +439,7 @@
           { id: 'h4_6', name: '坐姿提踵機', target: '3組 × 15下', sets: 3, rest: 60, alt: '站姿提踵', part: '小腿', setup: '', cue: '慢上慢下，感受比目魚肌穩定發力。' }
         ]}
       ],
-      done: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, altMode: {}, history: {}, cardio: {}, order: {}, eqSlots: {}
+      done: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, altMode: {}, history: {}, cardio: {}, order: {}
     },
     {
       id: 'wife',
@@ -550,7 +478,7 @@
           { id: 'w4_6', name: '滑輪後踢腿', target: '3組 × 12下/側', sets: 3, rest: 60, alt: '臀橋', part: '臀肌孤立', setup: '', cue: '骨盆保持水平，後踢時不要拱腰。' }
         ]}
       ],
-      done: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, altMode: {}, history: {}, cardio: {}, order: {}, eqSlots: {}
+      done: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, altMode: {}, history: {}, cardio: {}, order: {}
     }
   ];
 
@@ -570,7 +498,7 @@
         if (s && Array.isArray(s.profiles) && s.profiles.length > 0) {
           for (var i = 0; i < s.profiles.length; i++) {
             var pr = s.profiles[i];
-            if (!pr.eqSlots) pr.eqSlots = {};
+            delete pr.eqSlots;
             if (!pr.setWeights) pr.setWeights = {};
             if (!pr.setReps) pr.setReps = {};
             if (!pr.setRirs) pr.setRirs = {};
@@ -586,13 +514,10 @@
   }
 
   var state = loadState();
-  var undoStack = [], openPO = {}, openEqPhoto = {}, pendingEqTarget = null, pendingImportData = null;
+  var undoStack = [], openPO = {}, pendingImportData = null;
   var pendingSetCtx = null, pendingSetRir = '';
   var profileModalMode = 'edit', dayModalMode = 'edit', editingExId = null, deletingExId = null;
   var timerDuration = 90, timerRemaining = 90, timerRunning = false, timerEndTime = 0, timerLabelText = '組間休息計時器', timerInterval = null;
-
-  var cropState = { img: null, ratio: '4:3', scale: 1, minScale: 1, offsetX: 0, offsetY: 0, dragging: false, lastX: 0, lastY: 0, pinchDist: 0, pinchScale: 1 };
-  var previewZoom = { scale: 1, x: 0, y: 0, dragging: false, lx: 0, ly: 0, pinchDist: 0, pinchScale: 1 };
 
   function getActiveProfile() {
     for (var i = 0; i < state.profiles.length; i++) if (state.profiles[i].id === state.activeProfileId) return state.profiles[i];
@@ -633,93 +558,9 @@
   window.toggleSummaryStats = function() { state.summaryStatsOpen = !state.summaryStatsOpen; saveState(); render(); };
   window.toggleManageCard = function() { state.manageOpen = !state.manageOpen; saveState(); render(); };
 
-  /* Photo Pick + Interactive Crop & Zoom */
-  window.toggleEqPhoto = function(exId) { openEqPhoto[exId] = !openEqPhoto[exId]; var sec = document.getElementById('eqp_' + exId); if (sec) sec.classList.toggle('open', !!openEqPhoto[exId]); };
-  window.triggerEqPhotoSlot = function(exId, slot, mode) { pendingEqTarget = { exId: exId, slot: slot }; openEqPhoto[exId] = true; var el = document.getElementById(mode === 'camera' ? 'eqCameraInput' : 'eqGalleryInput'); el.value = ''; el.click(); };
-  window.handleEqPhotoFile = function(ev) {
-    var file = ev.target.files && ev.target.files[0]; if (!file || !pendingEqTarget) return;
-    var reader = new FileReader();
-    reader.onload = function(e) {
-      var img = new Image();
-      img.onload = function() {
-        cropState.img = img;
-        document.getElementById('photoCropTitle').textContent = '調整' + (pendingEqTarget.slot === 'alt' ? '備案' : '主要') + '器材照片';
-        setCropRatio('4:3'); document.getElementById('photoCropModal').classList.add('open');
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  };
-  function getRatioDimensions(ratio) {
-    if (ratio === '1:1') return { w: 300, h: 300, outW: 720, outH: 720 };
-    if (ratio === '3:4') return { w: 255, h: 340, outW: 600, outH: 800 };
-    return { w: 340, h: 255, outW: 800, outH: 600 };
-  }
-  window.setCropRatio = function(ratio) {
-    cropState.ratio = ratio;
-    ['4:3', '1:1', '3:4'].forEach(function(r) { var btn = document.getElementById('ratioBtn_' + r.replace(':', '_')); if (btn) btn.classList.toggle('active', r === ratio); });
-    var canvas = document.getElementById('cropCanvas'), dim = getRatioDimensions(ratio);
-    canvas.width = dim.w; canvas.height = dim.h; resetCropTransform();
-  };
-  window.resetCropTransform = function() {
-    if (!cropState.img) return;
-    var canvas = document.getElementById('cropCanvas'), sx = canvas.width / cropState.img.width, sy = canvas.height / cropState.img.height;
-    cropState.minScale = Math.min(sx, sy); cropState.scale = Math.max(sx, sy); cropState.offsetX = 0; cropState.offsetY = 0;
-    var slider = document.getElementById('cropZoomSlider');
-    slider.min = cropState.minScale.toFixed(3); slider.max = (Math.max(sx, sy) * 3.5).toFixed(3); slider.value = cropState.scale;
-    updateCropZoomLabel(); drawCropCanvas();
-  };
-  function updateCropZoomLabel() { var base = cropState.minScale || 1; document.getElementById('cropZoomPct').textContent = Math.round((cropState.scale / base) * 100) + '%'; }
-  window.onCropZoomInput = function(val) { cropState.scale = parseFloat(val) || cropState.minScale; updateCropZoomLabel(); drawCropCanvas(); };
-  function drawCropCanvas() {
-    var canvas = document.getElementById('cropCanvas'), ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    if (!cropState.img) return;
-    var drawW = cropState.img.width * cropState.scale, drawH = cropState.img.height * cropState.scale;
-    ctx.drawImage(cropState.img, (canvas.width - drawW) / 2 + cropState.offsetX, (canvas.height - drawH) / 2 + cropState.offsetY, drawW, drawH);
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.beginPath();
-    ctx.moveTo(canvas.width / 3, 0); ctx.lineTo(canvas.width / 3, canvas.height); ctx.moveTo((canvas.width * 2) / 3, 0); ctx.lineTo((canvas.width * 2) / 3, canvas.height);
-    ctx.moveTo(0, canvas.height / 3); ctx.lineTo(canvas.width, canvas.height / 3); ctx.moveTo(0, (canvas.height * 2) / 3); ctx.lineTo(canvas.width, (canvas.height * 2) / 3); ctx.stroke();
-  }
-  (function bindCropGestures() {
-    var canvas = document.getElementById('cropCanvas');
-    canvas.addEventListener('pointerdown', function(e) { cropState.dragging = true; cropState.lastX = e.clientX; cropState.lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
-    canvas.addEventListener('pointermove', function(e) { if (!cropState.dragging) return; cropState.offsetX += e.clientX - cropState.lastX; cropState.offsetY += e.clientY - cropState.lastY; cropState.lastX = e.clientX; cropState.lastY = e.clientY; drawCropCanvas(); });
-    canvas.addEventListener('pointerup', function() { cropState.dragging = false; });
-    canvas.addEventListener('pointercancel', function() { cropState.dragging = false; });
-    canvas.addEventListener('touchstart', function(e) { if (e.touches.length === 2) { cropState.dragging = false; cropState.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); cropState.pinchScale = cropState.scale; } }, { passive: true });
-    canvas.addEventListener('touchmove', function(e) { if (e.touches.length === 2 && cropState.pinchDist > 0) { var dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); var slider = document.getElementById('cropZoomSlider'); cropState.scale = Math.min(parseFloat(slider.max) || 5, Math.max(parseFloat(slider.min) || 0.1, cropState.pinchScale * (dist / cropState.pinchDist))); slider.value = cropState.scale; updateCropZoomLabel(); drawCropCanvas(); } }, { passive: true });
-  })();
-  window.confirmCropPhoto = function() {
-    if (!cropState.img || !pendingEqTarget) return;
-    var previewCanvas = document.getElementById('cropCanvas'), dim = getRatioDimensions(cropState.ratio), out = document.createElement('canvas');
-    out.width = dim.outW; out.height = dim.outH;
-    var ctx = out.getContext('2d'); ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, out.width, out.height);
-    var rf = out.width / previewCanvas.width, drawW = cropState.img.width * cropState.scale * rf, drawH = cropState.img.height * cropState.scale * rf;
-    ctx.drawImage(cropState.img, (out.width - drawW) / 2 + cropState.offsetX * rf, (out.height - drawH) / 2 + cropState.offsetY * rf, drawW, drawH);
-    var dataUrl = out.toDataURL('image/jpeg', 0.78), prof = getActiveProfile();
-    if (!prof.eqSlots) prof.eqSlots = {}; if (!prof.eqSlots[pendingEqTarget.exId]) prof.eqSlots[pendingEqTarget.exId] = { main: null, alt: null };
-    pushUndo(); prof.eqSlots[pendingEqTarget.exId][pendingEqTarget.slot] = { src: dataUrl, date: formatDateShort() };
-    saveState(); closeModal('photoCropModal'); render(); showToast('已儲存' + (pendingEqTarget.slot === 'alt' ? '備案' : '主要') + '器材照片');
-  };
-  window.deleteEqSlot = function(exId, slot) { var prof = getActiveProfile(); if (!prof.eqSlots || !prof.eqSlots[exId]) return; pushUndo(); prof.eqSlots[exId][slot] = null; openEqPhoto[exId] = true; saveState(); render(); showToast('已刪除照片'); };
-
-  function applyPreviewTransform() { var img = document.getElementById('photoPreviewImg'); img.style.transform = 'translate(' + previewZoom.x + 'px, ' + previewZoom.y + 'px) scale(' + previewZoom.scale + ')'; document.getElementById('previewZoomPct').textContent = Math.round(previewZoom.scale * 100) + '%'; }
-  window.resetPreviewZoom = function() { previewZoom.scale = 1; previewZoom.x = 0; previewZoom.y = 0; document.getElementById('previewZoomSlider').value = 1; applyPreviewTransform(); };
-  window.onPreviewZoomInput = function(val) { previewZoom.scale = parseFloat(val) || 1; if (previewZoom.scale <= 1) { previewZoom.x = 0; previewZoom.y = 0; } applyPreviewTransform(); };
-  (function bindPreviewGestures() {
-    var stage = document.getElementById('previewStage');
-    stage.addEventListener('pointerdown', function(e) { if (previewZoom.scale <= 1) return; previewZoom.dragging = true; previewZoom.lx = e.clientX; previewZoom.ly = e.clientY; stage.setPointerCapture(e.pointerId); });
-    stage.addEventListener('pointermove', function(e) { if (!previewZoom.dragging) return; previewZoom.x += e.clientX - previewZoom.lx; previewZoom.y += e.clientY - previewZoom.ly; previewZoom.lx = e.clientX; previewZoom.ly = e.clientY; applyPreviewTransform(); });
-    stage.addEventListener('pointerup', function() { previewZoom.dragging = false; });
-    stage.addEventListener('touchstart', function(e) { if (e.touches.length === 2) { previewZoom.dragging = false; previewZoom.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); previewZoom.pinchScale = previewZoom.scale; } }, { passive: true });
-    stage.addEventListener('touchmove', function(e) { if (e.touches.length === 2 && previewZoom.pinchDist > 0) { var dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); previewZoom.scale = Math.min(3, Math.max(1, previewZoom.pinchScale * (dist / previewZoom.pinchDist))); if (previewZoom.scale <= 1) { previewZoom.x = 0; previewZoom.y = 0; } document.getElementById('previewZoomSlider').value = previewZoom.scale; applyPreviewTransform(); } }, { passive: true });
-  })();
-  window.previewEqSlot = function(exId, slot) { var prof = getActiveProfile(), found = findExercise(prof, exId), entry = prof.eqSlots && prof.eqSlots[exId] && prof.eqSlots[exId][slot]; if (!entry || !entry.src) return; document.getElementById('photoPreviewTitle').textContent = (found ? found.ex.name : '器材') + '｜' + (slot === 'alt' ? '備案' : '主要') + ' (' + (entry.date || '') + ')'; document.getElementById('photoPreviewImg').src = entry.src; resetPreviewZoom(); document.getElementById('photoPreviewModal').classList.add('open'); };
-
   window.switchProfile = function(id) { state.activeProfileId = id; var prof = getActiveProfile(); if (!prof.days.some(function(d) { return d.id === state.activeDayId; })) state.activeDayId = prof.days[0].id; saveState(); render(); };
   window.openProfileModal = function(mode) { profileModalMode = mode; var prof = getActiveProfile(); document.getElementById('profileModalTitle').textContent = mode === 'add' ? '新增課表對象' : '編輯課表對象名稱'; document.getElementById('profileNameInput').value = mode === 'add' ? '' : prof.name; document.getElementById('profileModal').classList.add('open'); };
-  window.saveProfileModal = function() { var name = document.getElementById('profileNameInput').value.trim(); if (!name) return showToast('請輸入對象名稱'); pushUndo(); if (profileModalMode === 'add') { var newId = 'p_' + Date.now(); state.profiles.push({ id: newId, name: name, days: [{ id: 'd1', short: 'D1 訓練', title: 'Day 1｜自訂訓練', exercises: [] }], done: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, altMode: {}, history: {}, cardio: {}, order: {}, eqSlots: {} }); state.activeProfileId = newId; state.activeDayId = 'd1'; } else getActiveProfile().name = name; saveState(); closeModal('profileModal'); render(); showToast('已儲存'); };
+  window.saveProfileModal = function() { var name = document.getElementById('profileNameInput').value.trim(); if (!name) return showToast('請輸入對象名稱'); pushUndo(); if (profileModalMode === 'add') { var newId = 'p_' + Date.now(); state.profiles.push({ id: newId, name: name, days: [{ id: 'd1', short: 'D1 訓練', title: 'Day 1｜自訂訓練', exercises: [] }], done: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, altMode: {}, history: {}, cardio: {}, order: {} }); state.activeProfileId = newId; state.activeDayId = 'd1'; } else getActiveProfile().name = name; saveState(); closeModal('profileModal'); render(); showToast('已儲存'); };
   window.deleteCurrentProfile = function() { if (state.profiles.length <= 1) return showToast('至少需保留 1 個課表對象'); var prof = getActiveProfile(); if (!confirm('確定要刪除「' + prof.name + '」嗎？')) return; pushUndo(); state.profiles = state.profiles.filter(function(p) { return p.id !== prof.id; }); state.activeProfileId = state.profiles[0].id; state.activeDayId = state.profiles[0].days[0].id; saveState(); render(); showToast('已刪除對象'); };
   window.switchDay = function(id) { state.activeDayId = id; saveState(); render(); };
   window.openDayModal = function(mode) { dayModalMode = mode; var prof = getActiveProfile(), day = getActiveDay(prof); document.getElementById('dayModalTitle').textContent = mode === 'add' ? '新增訓練分頁' : '編輯訓練分頁'; document.getElementById('dayShortInput').value = mode === 'add' ? ('D' + (prof.days.length + 1) + ' 訓練') : day.short; document.getElementById('dayTitleInput').value = mode === 'add' ? ('Day ' + (prof.days.length + 1) + '｜自訂訓練') : day.title; document.getElementById('dayModal').classList.add('open'); };
@@ -910,18 +751,13 @@
   window.deletePOEntry = function(id, idx) { pushUndo(); var ps = getActiveProfile(); if (!Array.isArray(ps.history[id])) return; ps.history[id].splice(idx, 1); openPO[id] = true; saveState(); render(); showToast('已刪除紀錄'); };
   window.saveCardio = function(field, val) { var ps = getActiveProfile(), k = state.activeDayId; if (!ps.cardio[k]) ps.cardio[k] = { type: '坡度快走', min: '', incline: '', cal: '' }; ps.cardio[k][field] = val; saveState(); };
 
-  /* Silent bottom timer (no alarm modal, no audio, no vibration) */
   function formatTime(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
   function updateTimerUI() { document.getElementById('timerLabel').textContent = timerLabelText; document.getElementById('timerDisplay').textContent = formatTime(timerRemaining); document.getElementById('timerStartBtn').textContent = timerRunning ? '暫停' : '開始'; }
   function tickTimer() {
     if (!timerRunning) return;
     var left = (timerEndTime - Date.now()) / 1000;
-    if (left <= 0) {
-      timerRemaining = 0; timerRunning = false; clearInterval(timerInterval);
-      updateTimerUI(); showToast('休息時間到');
-    } else {
-      timerRemaining = left; updateTimerUI();
-    }
+    if (left <= 0) { timerRemaining = 0; timerRunning = false; clearInterval(timerInterval); updateTimerUI(); showToast('休息時間到'); }
+    else { timerRemaining = left; updateTimerUI(); }
   }
   window.startRestWith = function(sec, exId) {
     var ps = getActiveProfile();
@@ -973,12 +809,6 @@
     if (!item) return '';
     var text = item.note ? item.note : (item.w + ' kg');
     return text + ' (' + item.date + ')';
-  }
-
-  function renderSlotCard(exId, slot, label, isAltBox, entry) {
-    var bodyHtml = entry && entry.src ? '<img class="eq-slot-thumb" src="' + entry.src + '" alt="' + esc(label) + '" onclick="previewEqSlot(\'' + exId + '\',\'' + slot + '\')">' : '<div class="eq-slot-empty">尚未放照</div>';
-    var delHtml = entry && entry.src ? '<button type="button" class="photo-del" onclick="deleteEqSlot(\'' + exId + '\',\'' + slot + '\')">刪除</button>' : '';
-    return '<div class="eq-slot-box' + (isAltBox ? ' alt' : '') + '"><div class="eq-slot-title"><span>' + esc(label) + '</span><span>' + esc(entry && entry.date ? entry.date : '') + '</span></div>' + bodyHtml + '<div class="eq-slot-btns"><button type="button" class="eq-slot-btn cam" onclick="triggerEqPhotoSlot(\'' + exId + '\',\'' + slot + '\',\'camera\')">拍照</button><button type="button" class="eq-slot-btn" onclick="triggerEqPhotoSlot(\'' + exId + '\',\'' + slot + '\',\'gallery\')">相簿</button></div>' + delHtml + '</div>';
   }
 
   function render() {
@@ -1053,10 +883,8 @@
       var lastBtnHtml = latestItem ? '<button type="button" class="nudge-btn last-btn" onclick="fillLastWeight(\'' + ex.id + '\',' + Number(latestW) + ')">上次</button>' : '';
       var setupHtml = ex.setup ? '<div class="setup-box"><span class="setup-label">🪑 座位/插銷：</span><span>' + esc(ex.setup) + '</span></div>' : '';
       var cueHtml = ex.cue ? '<div class="cue-box"><span class="cue-label">💡 重點：</span>' + esc(ex.cue) + '</div>' : '';
-      var slotPair = (prof.eqSlots && prof.eqSlots[ex.id]) || { main: null, alt: null };
-      var slotCount = (slotPair.main && slotPair.main.src ? 1 : 0) + (slotPair.alt && slotPair.alt.src ? 1 : 0);
 
-      listHtml += '<section class="ex-card' + (isDone ? ' completed' : '') + (isDone && state.hideDone ? ' hidden-card' : '') + '"><div class="ex-top"><div class="order-col"><button type="button" class="move-btn" ' + (k === 0 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',-1)" aria-label="上移">↑</button><div class="order-num">#' + num + '</div><button type="button" class="move-btn" ' + (k === list.length - 1 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',1)" aria-label="下移">↓</button></div><div class="ex-title-wrap"><div class="ex-badge-row"><span class="badge num">' + num + '</span><span class="badge accent">' + esc(ex.part) + '</span>' + (isAlt ? '<span class="badge" style="color:#f59e0b;">備案模式</span>' : '') + '</div><div class="ex-name">' + esc(displayName) + '</div><div class="ex-sub">' + (isAlt ? '原動作：' + esc(ex.name) : '備案：' + esc(ex.alt)) + '</div></div><button type="button" class="done-btn" onclick="toggleExDone(\'' + ex.id + '\')">✓</button></div><div class="target-bar"><span>目標：' + esc(ex.target) + '</span>' + (latestItem ? '<span class="latest-inline">' + esc(formatTargetLatest(latestItem)) + '</span>' : '') + '</div>' + setupHtml + cueHtml + '<div class="card-actions"><button type="button" class="btn-sm rest-btn" onclick="startRestWith(' + ex.rest + ',\'' + ex.id + '\')">休息 ' + ex.rest + 's</button><button type="button" class="btn-sm alt-btn" onclick="toggleAltMode(\'' + ex.id + '\')">' + (isAlt ? '原動作' : '換備案') + '</button><button type="button" class="btn-sm edit-btn" onclick="openEditModal(\'' + ex.id + '\')">編輯</button></div><div class="quick-weight-box"><div class="weight-input-row"><input type="number" step="0.5" class="weight-input" id="w_' + ex.id + '" value="' + esc(latestW) + '" placeholder="kg">' + lastBtnHtml + '<button type="button" class="save-po-btn" onclick="savePOEntry(\'' + ex.id + '\')">記錄</button></div></div><div class="sets-row">' + setsHtml + '</div>' + poHtml + '<div class="eq-photo-section' + (openEqPhoto[ex.id] ? ' open' : '') + '" id="eqp_' + ex.id + '"><button type="button" class="eq-photo-toggle" onclick="toggleEqPhoto(\'' + ex.id + '\')"><span>📷 器材照片（' + slotCount + ' / 2 格・主要／備案）</span><span>展開 / 閉合</span></button><div class="eq-photo-body"><div class="eq-slots-grid">' + renderSlotCard(ex.id, 'main', '主要器材', false, slotPair.main) + renderSlotCard(ex.id, 'alt', '備案器材', true, slotPair.alt) + '</div></div></div></section>';
+      listHtml += '<section class="ex-card' + (isDone ? ' completed' : '') + (isDone && state.hideDone ? ' hidden-card' : '') + '"><div class="ex-top"><div class="order-col"><button type="button" class="move-btn" ' + (k === 0 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',-1)" aria-label="上移">↑</button><div class="order-num">#' + num + '</div><button type="button" class="move-btn" ' + (k === list.length - 1 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',1)" aria-label="下移">↓</button></div><div class="ex-title-wrap"><div class="ex-badge-row"><span class="badge num">' + num + '</span><span class="badge accent">' + esc(ex.part) + '</span>' + (isAlt ? '<span class="badge" style="color:#f59e0b;">備案模式</span>' : '') + '</div><div class="ex-name">' + esc(displayName) + '</div><div class="ex-sub">' + (isAlt ? '原動作：' + esc(ex.name) : '備案：' + esc(ex.alt)) + '</div></div><button type="button" class="done-btn" onclick="toggleExDone(\'' + ex.id + '\')">✓</button></div><div class="target-bar"><span>目標：' + esc(ex.target) + '</span>' + (latestItem ? '<span class="latest-inline">' + esc(formatTargetLatest(latestItem)) + '</span>' : '') + '</div>' + setupHtml + cueHtml + '<div class="card-actions"><button type="button" class="btn-sm rest-btn" onclick="startRestWith(' + ex.rest + ',\'' + ex.id + '\')">休息 ' + ex.rest + 's</button><button type="button" class="btn-sm alt-btn" onclick="toggleAltMode(\'' + ex.id + '\')">' + (isAlt ? '原動作' : '換備案') + '</button><button type="button" class="btn-sm edit-btn" onclick="openEditModal(\'' + ex.id + '\')">編輯</button></div><div class="quick-weight-box"><div class="weight-input-row"><input type="number" step="0.5" class="weight-input" id="w_' + ex.id + '" value="' + esc(latestW) + '" placeholder="kg">' + lastBtnHtml + '<button type="button" class="save-po-btn" onclick="savePOEntry(\'' + ex.id + '\')">記錄</button></div></div><div class="sets-row">' + setsHtml + '</div>' + poHtml + '</section>';
     }
     document.getElementById('exerciseList').innerHTML = listHtml;
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>健森房課表｜穩定版（RIR＋次數）</title>
+<title>健森房課表｜穩定版（休息倒數修正）</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card-2: #263449; --text: #f8fafc;
@@ -271,7 +271,7 @@
 <div class="timer-bar">
   <div class="timer-bar-inner">
     <div style="min-width:0; flex:1;">
-      <div class="timer-label" id="timerLabel">組間休息計時器（手動）</div>
+      <div class="timer-label" id="timerLabel">組間休息計時器</div>
       <div class="timer-display" id="timerDisplay">01:30</div>
     </div>
     <div class="timer-controls">
@@ -589,7 +589,7 @@
   var undoStack = [], openPO = {}, openEqPhoto = {}, pendingEqTarget = null, pendingImportData = null;
   var pendingSetCtx = null, pendingSetRir = '';
   var profileModalMode = 'edit', dayModalMode = 'edit', editingExId = null, deletingExId = null;
-  var timerDuration = 90, timerRemaining = 90, timerRunning = false, timerEndTime = 0, timerLabelText = '組間休息計時器（手動）', timerInterval = null;
+  var timerDuration = 90, timerRemaining = 90, timerRunning = false, timerEndTime = 0, timerLabelText = '組間休息計時器', timerInterval = null;
 
   var cropState = { img: null, ratio: '4:3', scale: 1, minScale: 1, offsetX: 0, offsetY: 0, dragging: false, lastX: 0, lastY: 0, pinchDist: 0, pinchScale: 1 };
   var previewZoom = { scale: 1, x: 0, y: 0, dragging: false, lx: 0, ly: 0, pinchDist: 0, pinchScale: 1 };
@@ -628,7 +628,7 @@
     clearTimeout(t._t); t._t = setTimeout(function() { t.style.display = 'none'; }, 2200);
   }
   function formatDateShort() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); }
-  function esc(s) { return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"'); }
+  function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
   window.toggleSummaryStats = function() { state.summaryStatsOpen = !state.summaryStatsOpen; saveState(); render(); };
   window.toggleManageCard = function() { state.manageOpen = !state.manageOpen; saveState(); render(); };
@@ -910,18 +910,31 @@
   window.deletePOEntry = function(id, idx) { pushUndo(); var ps = getActiveProfile(); if (!Array.isArray(ps.history[id])) return; ps.history[id].splice(idx, 1); openPO[id] = true; saveState(); render(); showToast('已刪除紀錄'); };
   window.saveCardio = function(field, val) { var ps = getActiveProfile(), k = state.activeDayId; if (!ps.cardio[k]) ps.cardio[k] = { type: '坡度快走', min: '', incline: '', cal: '' }; ps.cardio[k][field] = val; saveState(); };
 
-  /* Manual-only bottom timer (no auto-start, no alarm/vibration) */
+  /* Silent bottom timer (no alarm modal, no audio, no vibration) */
   function formatTime(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
   function updateTimerUI() { document.getElementById('timerLabel').textContent = timerLabelText; document.getElementById('timerDisplay').textContent = formatTime(timerRemaining); document.getElementById('timerStartBtn').textContent = timerRunning ? '暫停' : '開始'; }
   function tickTimer() {
     if (!timerRunning) return;
     var left = (timerEndTime - Date.now()) / 1000;
-    if (left <= 0) { timerRemaining = 0; timerRunning = false; clearInterval(timerInterval); updateTimerUI(); }
-    else { timerRemaining = left; updateTimerUI(); }
+    if (left <= 0) {
+      timerRemaining = 0; timerRunning = false; clearInterval(timerInterval);
+      updateTimerUI(); showToast('休息時間到');
+    } else {
+      timerRemaining = left; updateTimerUI();
+    }
   }
-  window.startRestWith = function(sec, label) {
-    timerDuration = timerRemaining = sec; timerLabelText = label || ('組間休息 ' + sec + ' 秒');
-    timerRunning = false; clearInterval(timerInterval); updateTimerUI();
+  window.startRestWith = function(sec, exId) {
+    var ps = getActiveProfile();
+    var found = findExercise(ps, exId);
+    var name = found ? (ps.altMode && ps.altMode[exId] ? found.ex.alt : found.ex.name) : '休息';
+    timerDuration = timerRemaining = sec;
+    timerLabelText = name + ' 休息 ' + sec + 's';
+    timerEndTime = Date.now() + sec * 1000;
+    timerRunning = true;
+    clearInterval(timerInterval);
+    timerInterval = setInterval(tickTimer, 250);
+    updateTimerUI();
+    showToast('已開始 ' + sec + ' 秒休息倒數');
   };
   window.toggleTimerStart = function() {
     if (timerRunning) { timerRunning = false; clearInterval(timerInterval); timerRemaining = Math.max(0, (timerEndTime - Date.now()) / 1000); }
@@ -1043,7 +1056,7 @@
       var slotPair = (prof.eqSlots && prof.eqSlots[ex.id]) || { main: null, alt: null };
       var slotCount = (slotPair.main && slotPair.main.src ? 1 : 0) + (slotPair.alt && slotPair.alt.src ? 1 : 0);
 
-      listHtml += '<section class="ex-card' + (isDone ? ' completed' : '') + (isDone && state.hideDone ? ' hidden-card' : '') + '"><div class="ex-top"><div class="order-col"><button type="button" class="move-btn" ' + (k === 0 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',-1)" aria-label="上移">↑</button><div class="order-num">#' + num + '</div><button type="button" class="move-btn" ' + (k === list.length - 1 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',1)" aria-label="下移">↓</button></div><div class="ex-title-wrap"><div class="ex-badge-row"><span class="badge num">' + num + '</span><span class="badge accent">' + esc(ex.part) + '</span>' + (isAlt ? '<span class="badge" style="color:#f59e0b;">備案模式</span>' : '') + '</div><div class="ex-name">' + esc(displayName) + '</div><div class="ex-sub">' + (isAlt ? '原動作：' + esc(ex.name) : '備案：' + esc(ex.alt)) + '</div></div><button type="button" class="done-btn" onclick="toggleExDone(\'' + ex.id + '\')">✓</button></div><div class="target-bar"><span>目標：' + esc(ex.target) + '</span>' + (latestItem ? '<span class="latest-inline">' + esc(formatTargetLatest(latestItem)) + '</span>' : '') + '</div>' + setupHtml + cueHtml + '<div class="card-actions"><button type="button" class="btn-sm rest-btn" onclick="startRestWith(' + ex.rest + ',\'' + esc(displayName) + ' 休息\')">休息 ' + ex.rest + 's</button><button type="button" class="btn-sm alt-btn" onclick="toggleAltMode(\'' + ex.id + '\')">' + (isAlt ? '原動作' : '換備案') + '</button><button type="button" class="btn-sm edit-btn" onclick="openEditModal(\'' + ex.id + '\')">編輯</button></div><div class="quick-weight-box"><div class="weight-input-row"><input type="number" step="0.5" class="weight-input" id="w_' + ex.id + '" value="' + esc(latestW) + '" placeholder="kg">' + lastBtnHtml + '<button type="button" class="save-po-btn" onclick="savePOEntry(\'' + ex.id + '\')">記錄</button></div></div><div class="sets-row">' + setsHtml + '</div>' + poHtml + '<div class="eq-photo-section' + (openEqPhoto[ex.id] ? ' open' : '') + '" id="eqp_' + ex.id + '"><button type="button" class="eq-photo-toggle" onclick="toggleEqPhoto(\'' + ex.id + '\')"><span>📷 器材照片（' + slotCount + ' / 2 格・主要／備案）</span><span>展開 / 閉合</span></button><div class="eq-photo-body"><div class="eq-slots-grid">' + renderSlotCard(ex.id, 'main', '主要器材', false, slotPair.main) + renderSlotCard(ex.id, 'alt', '備案器材', true, slotPair.alt) + '</div></div></div></section>';
+      listHtml += '<section class="ex-card' + (isDone ? ' completed' : '') + (isDone && state.hideDone ? ' hidden-card' : '') + '"><div class="ex-top"><div class="order-col"><button type="button" class="move-btn" ' + (k === 0 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',-1)" aria-label="上移">↑</button><div class="order-num">#' + num + '</div><button type="button" class="move-btn" ' + (k === list.length - 1 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',1)" aria-label="下移">↓</button></div><div class="ex-title-wrap"><div class="ex-badge-row"><span class="badge num">' + num + '</span><span class="badge accent">' + esc(ex.part) + '</span>' + (isAlt ? '<span class="badge" style="color:#f59e0b;">備案模式</span>' : '') + '</div><div class="ex-name">' + esc(displayName) + '</div><div class="ex-sub">' + (isAlt ? '原動作：' + esc(ex.name) : '備案：' + esc(ex.alt)) + '</div></div><button type="button" class="done-btn" onclick="toggleExDone(\'' + ex.id + '\')">✓</button></div><div class="target-bar"><span>目標：' + esc(ex.target) + '</span>' + (latestItem ? '<span class="latest-inline">' + esc(formatTargetLatest(latestItem)) + '</span>' : '') + '</div>' + setupHtml + cueHtml + '<div class="card-actions"><button type="button" class="btn-sm rest-btn" onclick="startRestWith(' + ex.rest + ',\'' + ex.id + '\')">休息 ' + ex.rest + 's</button><button type="button" class="btn-sm alt-btn" onclick="toggleAltMode(\'' + ex.id + '\')">' + (isAlt ? '原動作' : '換備案') + '</button><button type="button" class="btn-sm edit-btn" onclick="openEditModal(\'' + ex.id + '\')">編輯</button></div><div class="quick-weight-box"><div class="weight-input-row"><input type="number" step="0.5" class="weight-input" id="w_' + ex.id + '" value="' + esc(latestW) + '" placeholder="kg">' + lastBtnHtml + '<button type="button" class="save-po-btn" onclick="savePOEntry(\'' + ex.id + '\')">記錄</button></div></div><div class="sets-row">' + setsHtml + '</div>' + poHtml + '<div class="eq-photo-section' + (openEqPhoto[ex.id] ? ' open' : '') + '" id="eqp_' + ex.id + '"><button type="button" class="eq-photo-toggle" onclick="toggleEqPhoto(\'' + ex.id + '\')"><span>📷 器材照片（' + slotCount + ' / 2 格・主要／備案）</span><span>展開 / 閉合</span></button><div class="eq-photo-body"><div class="eq-slots-grid">' + renderSlotCard(ex.id, 'main', '主要器材', false, slotPair.main) + renderSlotCard(ex.id, 'alt', '備案器材', true, slotPair.alt) + '</div></div></div></section>';
     }
     document.getElementById('exerciseList').innerHTML = listHtml;
 

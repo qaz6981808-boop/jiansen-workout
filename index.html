@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>健森房課表｜穩定版（上下主備器材＋合併座位插銷）</title>
+<title>健森房課表｜穩定版（常駐天數輪數＋字體一致）</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card-2: #263449; --text: #f8fafc;
@@ -38,16 +38,17 @@
   .toggle-chip { padding: 8px 6px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 700; color: var(--muted); text-align: center; }
   .toggle-chip.active { background: rgba(56,189,248,0.16); border-color: var(--accent); color: var(--accent); }
 
+  .streak-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .streak-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+  .streak-label { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+  .streak-val { font-size: 1.08rem; font-weight: 900; color: var(--warn); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .streak-val.cycle { color: var(--ok); }
+
   .stats-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
   .stats-head { width: 100%; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 800; color: var(--text); text-align: left; }
   .stats-head-right { display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: 0.78rem; font-weight: 800; white-space: nowrap; }
   .stats-body { display: none; padding: 0 13px 12px; border-top: 1px solid var(--border); }
   .stats-card.open .stats-body { display: block; padding-top: 10px; }
-  .streak-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-  .streak-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
-  .streak-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
-  .streak-val { font-size: 1.05rem; font-weight: 900; color: var(--warn); margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .streak-val.cycle { color: var(--ok); }
   .summary-row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 800; margin-bottom: 5px; }
   .summary-row-counts { font-variant-numeric: tabular-nums; font-size: 0.78rem; }
   .summary-row-counts.day { color: var(--ok); }
@@ -83,9 +84,9 @@
   .target-bar { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; font-weight: 700; }
   .latest-inline { color: var(--ok); font-weight: 800; font-size: 0.78rem; text-align: right; max-width: 100%; word-break: break-word; }
 
-  .setup-box { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.32); border-left: 4px solid var(--warn); font-size: 0.86rem; color: #fde68a; display: flex; flex-direction: column; gap: 2px; }
+  .setup-box { margin-top: 8px; padding: 8px 11px; border-radius: 9px; background: rgba(245,158,11,0.1); border-left: 3px solid var(--warn); font-size: 0.8rem; color: #fde68a; display: flex; flex-direction: column; gap: 2px; }
   .setup-label { color: var(--warn); font-weight: 800; font-size: 0.76rem; }
-  .setup-val { font-weight: 700; word-break: break-word; }
+  .setup-val { font-weight: 700; word-break: break-word; font-size: 0.8rem; }
 
   .cue-box { margin-top: 8px; padding: 7px 10px; border-radius: 9px; background: rgba(56,189,248,0.08); border-left: 3px solid var(--accent); font-size: 0.8rem; color: #e2e8f0; }
   .cue-label { color: var(--accent); font-weight: 800; margin-right: 4px; }
@@ -160,11 +161,11 @@
   .modal-title { font-size: 1.05rem; font-weight: 800; margin: 0 0 10px; }
   .field-group { margin-bottom: 11px; }
   .field-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
-  .field-group input, .field-group textarea { width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); font-size: 0.92rem; }
+  .field-group input, .field-group textarea { width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); font-size: 0.9rem; }
   .field-group textarea { min-height: 68px; resize: vertical; }
   .big-setting-box { margin-bottom: 11px; background: rgba(15,23,42,0.65); border: 1px solid rgba(245,158,11,0.45); border-radius: 11px; padding: 9px 10px; }
-  .big-setting-box label { display: block; font-size: 0.82rem; font-weight: 800; color: var(--warn); margin-bottom: 5px; }
-  .big-setting-box textarea { width: 100%; min-height: 86px; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); font-size: 0.98rem; font-weight: 700; resize: vertical; }
+  .big-setting-box label { display: block; font-size: 0.8rem; font-weight: 800; color: var(--warn); margin-bottom: 5px; }
+  .big-setting-box textarea { width: 100%; min-height: 76px; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); font-size: 0.9rem; font-weight: 600; resize: vertical; }
   .two-col-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .danger-zone { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(239,68,68,0.4); }
   .btn-del-modal { width: 100%; padding: 10px; border-radius: 10px; background: var(--danger-bg); border: 1px solid rgba(239,68,68,0.5); color: var(--danger); font-size: 0.86rem; font-weight: 800; }
@@ -194,6 +195,17 @@
     <button type="button" class="toggle-chip" onclick="undoLastAction()">撤銷上一動</button>
   </div>
 
+  <section class="streak-row" id="cycleOverviewCard" aria-label="總訓練天數與累積輪數">
+    <div class="streak-box">
+      <div class="streak-label">總訓練天數</div>
+      <div class="streak-val" id="completedDaysVal">0 天</div>
+    </div>
+    <div class="streak-box">
+      <div class="streak-label">累積完成輪數（D1～D4）</div>
+      <div class="streak-val cycle" id="completedCyclesVal">0 輪</div>
+    </div>
+  </section>
+
   <section class="stats-card open" id="summaryStatsCard" aria-label="訓練進度總覽">
     <button type="button" class="stats-head" onclick="toggleSummaryStats()">
       <span>進度總覽</span>
@@ -203,17 +215,6 @@
       </span>
     </button>
     <div class="stats-body">
-      <div class="streak-row">
-        <div class="streak-box">
-          <div class="streak-label">總訓練天數</div>
-          <div class="streak-val" id="completedDaysVal">0 天</div>
-        </div>
-        <div class="streak-box">
-          <div class="streak-label">累積完成輪數（D1～D4）</div>
-          <div class="streak-val cycle" id="completedCyclesVal">0 輪</div>
-        </div>
-      </div>
-
       <div class="summary-row-head">
         <span id="dayRowLabel">今日進度</span>
         <span class="summary-row-counts day" id="dayRowCounts">完成 0 / 剩餘 0（共 0）</span>
@@ -989,11 +990,11 @@
     var totalDaysDoneVal = typeof prof.totalDaysDone === 'number' ? prof.totalDaysDone : doneDaysCount;
 
     document.getElementById('progressPill').textContent = dayDone + ' / ' + dayTotal;
+    document.getElementById('completedDaysVal').textContent = totalDaysDoneVal + ' 天';
+    document.getElementById('completedCyclesVal').textContent = cyclesVal + ' 輪';
     var sumCard = document.getElementById('summaryStatsCard'); sumCard.classList.toggle('open', !!state.summaryStatsOpen);
     document.getElementById('summaryHeaderText').textContent = cyclesVal + ' 輪｜今日 ' + dayPct + '%';
     document.getElementById('summaryStatsArrow').textContent = state.summaryStatsOpen ? '▲' : '▼';
-    document.getElementById('completedDaysVal').textContent = totalDaysDoneVal + ' 天';
-    document.getElementById('completedCyclesVal').textContent = cyclesVal + ' 輪';
     document.getElementById('dayRowLabel').textContent = '今日進度（' + day.short + '）';
     document.getElementById('dayRowCounts').textContent = '完成 ' + dayDone + ' / 剩餘 ' + dayLeft + '（共 ' + dayTotal + '）';
     document.getElementById('statsDayFill').style.width = dayPct + '%';
@@ -1043,9 +1044,9 @@
         ? '<div class="ex-machine-stack">' + (mainM ? '<div class="ex-machine"><strong>主器材：</strong>' + esc(mainM) + '</div>' : '') + (backupM ? '<div class="ex-machine"><strong>備用器材：</strong>' + esc(backupM) + '</div>' : '') + '</div>'
         : '';
       var setupHtml = seatPin
-        ? '<div class="setup-box"><span class="setup-label">🪑 座位／插銷設定</span><span class="setup-val">' + esc(seatPin) + '</span></div>'
+        ? '<div class="setup-box"><span class="setup-label">座位／插銷設定</span><span class="setup-val">' + esc(seatPin) + '</span></div>'
         : '';
-      var cueHtml = ex.cue ? '<div class="cue-box"><span class="cue-label">💡 重點：</span>' + esc(ex.cue) + '</div>' : '';
+      var cueHtml = ex.cue ? '<div class="cue-box"><span class="cue-label">重點：</span>' + esc(ex.cue) + '</div>' : '';
 
       listHtml += '<section class="ex-card' + (isDone ? ' completed' : '') + (isDone && state.hideDone ? ' hidden-card' : '') + '"><div class="ex-top"><div class="order-col"><button type="button" class="move-btn" ' + (k === 0 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',-1)" aria-label="上移">↑</button><div class="order-num">#' + num + '</div><button type="button" class="move-btn" ' + (k === list.length - 1 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',1)" aria-label="下移">↓</button></div><div class="ex-title-wrap"><div class="ex-badge-row"><span class="badge num">' + num + '</span><span class="badge accent">' + esc(ex.part) + '</span></div><div class="ex-name">' + esc(ex.name) + '</div>' + machineHtml + '</div><button type="button" class="done-btn" onclick="toggleExDone(\'' + ex.id + '\')">✓</button></div><div class="target-bar"><span>目標：' + esc(ex.target) + '</span>' + (latestItem ? '<span class="latest-inline">' + esc(formatTargetLatest(latestItem)) + '</span>' : '') + '</div>' + setupHtml + cueHtml + '<div class="card-actions"><button type="button" class="btn-sm rest-btn" onclick="startRestWith(' + ex.rest + ',\'' + ex.id + '\')">休息 ' + ex.rest + 's</button><button type="button" class="btn-sm edit-btn" onclick="openEditModal(\'' + ex.id + '\')">編輯</button></div><div class="quick-weight-box"><div class="weight-input-row"><input type="number" step="0.5" class="weight-input" id="w_' + ex.id + '" value="' + esc(latestW) + '" placeholder="kg">' + lastBtnHtml + '<button type="button" class="save-po-btn" onclick="savePOEntry(\'' + ex.id + '\')">記錄</button></div></div><div class="sets-row">' + setsHtml + '</div>' + poHtml + '</section>';
     }

@@ -555,6 +555,18 @@
   </div>
 </div>
 
+<!-- Skip Exercise Confirm Modal -->
+<div class="modal-backdrop" id="skipExModal">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3 class="modal-title">跳過這個動作？</h3>
+    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">確定要跳過「<strong id="skipExName"></strong>」嗎？跳過後會視為已處理並計入今日進度，可隨時按「已跳過」取消。</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="closeModal('skipExModal')">取消</button>
+      <button type="button" class="btn-danger-fill" onclick="confirmSkipExercise()">確認跳過</button>
+    </div>
+  </div>
+</div>
+
 <!-- Paste Schedule Modal -->
 <div class="modal-backdrop" id="pasteScheduleModal">
   <div class="modal-box" onclick="event.stopPropagation()">
@@ -864,7 +876,7 @@
 
   var state = loadState();
   var undoStack = [], openPO = {}, pendingImportData = null, copiedScheduleCache = null;
-  var pendingSetCtx = null, pendingSetRir = '';
+  var pendingSetCtx = null, pendingSetRir = '', skippingExId = null;
   var profileModalMode = 'edit', dayModalMode = 'edit', editingExId = null, deletingExId = null;
   var timerDuration = 90, timerRemaining = 90, timerRunning = false, timerEndTime = 0, timerLabelText = '組間休息計時器', timerInterval = null;
 
@@ -1141,20 +1153,34 @@
     saveState(); render();
   };
   window.toggleSkipExercise = function(id) {
+    var ps = getActiveProfile();
+    if (!ps.skipped) ps.skipped = {};
+    if (ps.skipped[id]) {
+      pushUndo();
+      delete ps.skipped[id];
+      syncDaysAndCycles(ps, true);
+      saveState(); render();
+      showToast('已取消跳過');
+      return;
+    }
+    var found = findExercise(ps, id);
+    skippingExId = id;
+    document.getElementById('skipExName').textContent = found ? found.ex.name : '此動作';
+    document.getElementById('skipExModal').classList.add('open');
+  };
+  window.confirmSkipExercise = function() {
+    if (!skippingExId) return;
     pushUndo();
     var ps = getActiveProfile();
     if (!ps.skipped) ps.skipped = {};
-    var nextSkip = !ps.skipped[id];
-    if (nextSkip) {
-      ps.skipped[id] = true;
-      ps.done[id] = false;
-      showToast('已跳過此動作');
-    } else {
-      delete ps.skipped[id];
-      showToast('已取消跳過');
-    }
+    ps.skipped[skippingExId] = true;
+    ps.done[skippingExId] = false;
+    skippingExId = null;
     syncDaysAndCycles(ps, true);
-    saveState(); render();
+    saveState();
+    closeModal('skipExModal');
+    render();
+    showToast('已跳過此動作');
   };
 
   function renderRirChips() {

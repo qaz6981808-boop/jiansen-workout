@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>健森房課表｜穩定版（常駐天數輪數＋字體一致）</title>
+<title>健森房課表｜穩定版（複製／貼上課表）</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card-2: #263449; --text: #f8fafc;
@@ -138,8 +138,10 @@
   .manage-card.open .manage-body { display: block; padding-top: 11px; }
   .manage-group-title { font-size: 0.76rem; color: var(--muted); font-weight: 700; margin: 4px 0 6px; }
   .manage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+  .manage-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 7px; }
   .manage-btn { padding: 9px 6px; border-radius: 9px; background: var(--card-2); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 700; text-align: center; }
   .manage-btn.accent { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.45); color: var(--accent); }
+  .manage-btn.ok { background: var(--ok-bg); border-color: rgba(34,197,94,0.45); color: var(--ok); }
   .manage-btn.danger { background: var(--danger-bg); border-color: rgba(239,68,68,0.4); color: var(--danger); }
 
   .timer-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(15,23,42,0.96); border-top: 1px solid var(--border); padding: 10px 14px calc(10px + var(--safe-bottom)); }
@@ -236,7 +238,7 @@
 
   <section class="manage-card" id="manageCard">
     <button type="button" class="manage-head" onclick="toggleManageCard()">
-      <span>⚙ 管理對象與分頁（新增 / 編輯 / 刪除）</span>
+      <span>⚙ 管理對象與分頁（新增 / 編輯 / 刪除 / 複製貼上）</span>
       <span id="manageArrow">▼</span>
     </button>
     <div class="manage-body">
@@ -251,6 +253,10 @@
         <button type="button" class="manage-btn accent" onclick="openDayModal('add')">＋ 新增分頁</button>
         <button type="button" class="manage-btn" onclick="openDayModal('edit')">✎ 編輯分頁</button>
         <button type="button" class="manage-btn danger" onclick="deleteCurrentDay()">✕ 刪除此分頁</button>
+      </div>
+      <div class="manage-grid-2">
+        <button type="button" class="manage-btn ok" onclick="copyCurrentDaySchedule()">⧉ 複製課表</button>
+        <button type="button" class="manage-btn accent" onclick="openPasteScheduleModal()">📋 貼上課表</button>
       </div>
     </div>
   </section>
@@ -276,6 +282,22 @@
       <button type="button" class="t-btn" onclick="adjustTimer(15)">+15s</button>
       <button type="button" class="t-btn primary" id="timerStartBtn" onclick="toggleTimerStart()">開始</button>
       <button type="button" class="t-btn" onclick="resetTimer()">歸零</button>
+    </div>
+  </div>
+</div>
+
+<!-- Paste Schedule Modal -->
+<div class="modal-backdrop" id="pasteScheduleModal">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3 class="modal-title">貼上課表到目前分頁</h3>
+    <div class="field-group">
+      <label id="pasteScheduleHint">貼上複製的課表 JSON（若已按「複製課表」，這裡會自動帶入）</label>
+      <textarea id="pasteScheduleInput" style="min-height:130px;" placeholder="貼上課表內容..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="closeModal('pasteScheduleModal')">取消</button>
+      <button type="button" class="btn-confirm" onclick="applyPasteSchedule('append')">附加到後方</button>
+      <button type="button" class="btn-danger-fill" onclick="applyPasteSchedule('replace')">覆蓋目前分頁</button>
     </div>
   </div>
 </div>
@@ -571,7 +593,7 @@
   }
 
   var state = loadState();
-  var undoStack = [], openPO = {}, pendingImportData = null;
+  var undoStack = [], openPO = {}, pendingImportData = null, copiedScheduleCache = null;
   var pendingSetCtx = null, pendingSetRir = '';
   var profileModalMode = 'edit', dayModalMode = 'edit', editingExId = null, deletingExId = null;
   var timerDuration = 90, timerRemaining = 90, timerRunning = false, timerEndTime = 0, timerLabelText = '組間休息計時器', timerInterval = null;
@@ -661,6 +683,102 @@
   function formatDateShort() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); }
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+  /* Copy & Paste Schedule */
+  window.copyCurrentDaySchedule = function() {
+    var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day);
+    var payload = {
+      type: 'jiansen_day_schedule_v1',
+      sourceProfile: prof.name,
+      sourceDay: day.short,
+      exercises: list.map(function(ex) {
+        return {
+          name: ex.name,
+          mainMachine: ex.mainMachine || ex.machine || '',
+          backupMachine: ex.backupMachine || '',
+          part: ex.part || '自訂',
+          seatPinSetting: ex.seatPinSetting || [ex.seatSetting || '', ex.pinSetting || '', ex.setup || ''].filter(Boolean).join('｜'),
+          cue: ex.cue || '',
+          target: ex.target || '3組 × 12-15下',
+          sets: ex.sets || 3,
+          rest: ex.rest || 90
+        };
+      })
+    };
+    copiedScheduleCache = payload;
+    var text = JSON.stringify(payload, null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        showToast('已複製「' + day.short + '」（' + list.length + ' 項）');
+      }, function() {
+        showToast('已暫存「' + day.short + '」課表');
+      });
+    } else {
+      showToast('已暫存「' + day.short + '」課表');
+    }
+  };
+
+  window.openPasteScheduleModal = function() {
+    var inp = document.getElementById('pasteScheduleInput');
+    var hint = document.getElementById('pasteScheduleHint');
+    var prof = getActiveProfile(), day = getActiveDay(prof);
+    hint.textContent = '目標：' + prof.name + '｜' + day.short + '（可貼上複製的課表 JSON）';
+    inp.value = copiedScheduleCache ? JSON.stringify(copiedScheduleCache, null, 2) : '';
+    document.getElementById('pasteScheduleModal').classList.add('open');
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function(txt) {
+        if (txt && txt.indexOf('jiansen_day_schedule_v1') >= 0) inp.value = txt;
+      }).catch(function() {});
+    }
+  };
+
+  window.applyPasteSchedule = function(mode) {
+    var raw = document.getElementById('pasteScheduleInput').value.trim();
+    var exList = null;
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.exercises)) exList = parsed.exercises;
+        else if (Array.isArray(parsed)) exList = parsed;
+      } catch (e) {
+        return showToast('貼上格式不是有效的課表 JSON');
+      }
+    } else if (copiedScheduleCache && Array.isArray(copiedScheduleCache.exercises)) {
+      exList = copiedScheduleCache.exercises;
+    }
+    if (!exList || !exList.length) return showToast('沒有可貼上的動作');
+
+    pushUndo();
+    var prof = getActiveProfile(), day = getActiveDay(prof);
+    var cloned = exList.map(function(ex, idx) {
+      return {
+        id: 'ex_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+        name: ex.name || '未命名動作',
+        mainMachine: ex.mainMachine || ex.machine || '',
+        backupMachine: ex.backupMachine || '',
+        part: ex.part || '自訂',
+        seatPinSetting: ex.seatPinSetting || [ex.seatSetting || '', ex.pinSetting || '', ex.setup || ''].filter(Boolean).join('｜'),
+        cue: ex.cue || '',
+        target: ex.target || '3組 × 12-15下',
+        sets: ex.sets || 3,
+        rest: ex.rest || 90
+      };
+    });
+
+    if (mode === 'replace') {
+      day.exercises = cloned;
+      if (prof.order) delete prof.order[day.id];
+      showToast('已覆蓋「' + day.short + '」（' + cloned.length + ' 項）');
+    } else {
+      day.exercises = (day.exercises || []).concat(cloned);
+      if (prof.order) delete prof.order[day.id];
+      showToast('已附加 ' + cloned.length + ' 項到「' + day.short + '」');
+    }
+    syncDaysAndCycles(prof, false);
+    saveState();
+    closeModal('pasteScheduleModal');
+    render();
+  };
+
   window.toggleSummaryStats = function() { state.summaryStatsOpen = !state.summaryStatsOpen; saveState(); render(); };
   window.toggleManageCard = function() { state.manageOpen = !state.manageOpen; saveState(); render(); };
 
@@ -690,14 +808,13 @@
     var name = document.getElementById('addName').value.trim(); if (!name) return showToast('請輸入動作名稱');
     pushUndo(); var prof = getActiveProfile(), day = getActiveDay(prof);
     var setsVal = parseInt(document.getElementById('addSets').value, 10), restVal = parseInt(document.getElementById('addRest').value, 10);
-    var seatPinVal = document.getElementById('addSeatPinSetting').value.trim();
     day.exercises.push({
       id: 'ex_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
       name: name,
       mainMachine: document.getElementById('addMainMachine').value.trim(),
       backupMachine: document.getElementById('addBackupMachine').value.trim(),
       part: document.getElementById('addPart').value.trim() || '自訂',
-      seatPinSetting: seatPinVal,
+      seatPinSetting: document.getElementById('addSeatPinSetting').value.trim(),
       cue: document.getElementById('addCue').value.trim() || '維持核心穩定與控制節奏。',
       target: document.getElementById('addTarget').value.trim() || '3組 × 12下',
       sets: (isNaN(setsVal) || setsVal < 1) ? 3 : Math.min(8, setsVal),

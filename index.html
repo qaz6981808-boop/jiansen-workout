@@ -996,7 +996,13 @@
   function formatDateShort() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); }
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-  /* Sound & Vibration Alert */
+  /* Notification Permission + Background Alert + Sound & Vibration */
+  function ensureNotificationPermission() {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(function() {});
+    }
+  }
+
   function playTimerAlert() {
     try {
       if (navigator.vibrate) navigator.vibrate([220, 110, 220, 110, 340]);
@@ -1022,6 +1028,27 @@
         osc.stop(now + i * 0.18 + 0.18);
       }
     } catch (e) {}
+  }
+
+  function notifyTimerDone(detail) {
+    playTimerAlert();
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    var title = '休息時間到';
+    var body = (detail || '組間休息計時器') + '｜準備下一組';
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+      navigator.serviceWorker.ready.then(function(reg) {
+        if (reg && reg.showNotification) {
+          reg.showNotification(title, {
+            body: body,
+            vibrate: [220, 110, 220, 110, 340],
+            tag: 'jiansen-timer',
+            renotify: true
+          });
+        }
+      }).catch(function() {});
+    } else {
+      try { new Notification(title, { body: body }); } catch (e) {}
+    }
   }
 
   window.copyCurrentDaySchedule = function() {
@@ -1400,7 +1427,7 @@
       timerRunning = false;
       clearInterval(timerInterval);
       updateTimerUI();
-      playTimerAlert();
+      notifyTimerDone(timerLabelText);
       document.getElementById('timerDoneDetail').textContent = timerLabelText;
       document.getElementById('timerDoneModal').classList.add('open');
     } else {
@@ -1409,6 +1436,7 @@
     }
   }
   window.startRestWith = function(sec, exId, suffix) {
+    ensureNotificationPermission();
     var ps = getActiveProfile();
     var found = findExercise(ps, exId);
     var name = found ? found.ex.name : '休息';
@@ -1422,6 +1450,7 @@
     showToast('已開始 ' + sec + ' 秒休息倒數');
   };
   window.restartLastTimer = function() {
+    ensureNotificationPermission();
     closeModal('timerDoneModal');
     timerRemaining = timerDuration;
     timerEndTime = Date.now() + timerDuration * 1000;
@@ -1433,7 +1462,14 @@
   };
   window.toggleTimerStart = function() {
     if (timerRunning) { timerRunning = false; clearInterval(timerInterval); timerRemaining = Math.max(0, (timerEndTime - Date.now()) / 1000); }
-    else { if (timerRemaining <= 0) timerRemaining = timerDuration; timerEndTime = Date.now() + timerRemaining * 1000; timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250); }
+    else {
+      ensureNotificationPermission();
+      if (timerRemaining <= 0) timerRemaining = timerDuration;
+      timerEndTime = Date.now() + timerRemaining * 1000;
+      timerRunning = true;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(tickTimer, 250);
+    }
     updateTimerUI();
   };
   window.adjustTimer = function(d) {

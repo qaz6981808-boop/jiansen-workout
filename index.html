@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>健森房課表｜穩定版（複製／貼上課表）</title>
+<title>健森房課表｜穩定版（主器材高亮）</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --card-2: #263449; --text: #f8fafc;
@@ -75,9 +75,11 @@
   .badge.accent { background: rgba(56,189,248,0.16); color: var(--accent); }
   .badge.num { background: var(--accent-2); color: #fff; font-weight: 900; font-variant-numeric: tabular-nums; }
   .ex-name { font-size: 1rem; font-weight: 800; line-height: 1.3; word-break: break-word; }
-  .ex-machine-stack { margin-top: 4px; display: flex; flex-direction: column; gap: 2px; }
-  .ex-machine { font-size: 0.76rem; color: var(--muted); word-break: break-word; }
-  .ex-machine strong { color: #cbd5e1; font-weight: 700; }
+  .ex-machine-stack { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .ex-machine-main { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 9px; border-radius: 9px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.45); border-left: 4px solid var(--accent); font-size: 0.84rem; font-weight: 800; color: #f0f9ff; word-break: break-word; }
+  .machine-tag { font-size: 0.68rem; font-weight: 900; padding: 1px 6px; border-radius: 5px; background: var(--accent-2); color: #fff; flex-shrink: 0; }
+  .ex-machine-backup { font-size: 0.75rem; color: var(--muted); word-break: break-word; padding-left: 2px; }
+  .ex-machine-backup strong { color: #cbd5e1; font-weight: 700; }
   .done-btn { flex-shrink: 0; width: 42px; height: 42px; border-radius: 11px; border: 2px solid var(--border); background: var(--bg); color: transparent; font-size: 1.2rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
   .ex-card.completed .done-btn { background: var(--ok); border-color: var(--ok); color: #052e16; }
 
@@ -683,7 +685,6 @@
   function formatDateShort() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); }
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-  /* Copy & Paste Schedule */
   window.copyCurrentDaySchedule = function() {
     var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day);
     var payload = {
@@ -1158,7 +1159,7 @@
       var backupM = ex.backupMachine || '';
       var seatPin = ex.seatPinSetting || [ex.seatSetting || '', ex.pinSetting || '', ex.setup || ''].filter(Boolean).join('｜');
       var machineHtml = (mainM || backupM)
-        ? '<div class="ex-machine-stack">' + (mainM ? '<div class="ex-machine"><strong>主器材：</strong>' + esc(mainM) + '</div>' : '') + (backupM ? '<div class="ex-machine"><strong>備用器材：</strong>' + esc(backupM) + '</div>' : '') + '</div>'
+        ? '<div class="ex-machine-stack">' + (mainM ? '<div class="ex-machine-main"><span class="machine-tag">主器材</span><span>' + esc(mainM) + '</span></div>' : '') + (backupM ? '<div class="ex-machine-backup"><strong>備用器材：</strong>' + esc(backupM) + '</div>' : '') + '</div>'
         : '';
       var setupHtml = seatPin
         ? '<div class="setup-box"><span class="setup-label">座位／插銷設定</span><span class="setup-val">' + esc(seatPin) + '</span></div>'

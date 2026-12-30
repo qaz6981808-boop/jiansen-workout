@@ -434,6 +434,15 @@
     color: var(--danger); font-size: 0.85rem; font-weight: 800;
   }
 
+  .timer-done-hero { text-align: center; padding: 6px 0 4px; }
+  .timer-done-badge {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    background: var(--ok-bg); border: 1px solid var(--ok-border);
+    color: var(--ok); font-size: 0.78rem; font-weight: 800; margin-bottom: 8px;
+  }
+  .timer-done-text { font-size: 1.35rem; font-weight: 900; color: var(--text); }
+  .timer-done-sub { font-size: 0.86rem; color: var(--muted); margin-top: 4px; }
+
   .modal-actions { display: flex; gap: 8px; margin-top: 15px; flex-wrap: wrap; }
   .modal-actions button { flex: 1; min-width: 96px; padding: 11px; border-radius: 11px; font-size: 0.85rem; font-weight: 800; }
   .btn-cancel { background: var(--card-2); border: 1px solid var(--border); }
@@ -551,6 +560,21 @@
       <button type="button" class="t-btn" onclick="adjustTimer(15)">+15s</button>
       <button type="button" class="t-btn primary" id="timerStartBtn" onclick="toggleTimerStart()">開始</button>
       <button type="button" class="t-btn" onclick="resetTimer()">歸零</button>
+    </div>
+  </div>
+</div>
+
+<!-- Timer Done Modal -->
+<div class="modal-backdrop" id="timerDoneModal" onclick="closeModal('timerDoneModal')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="timer-done-hero">
+      <div class="timer-done-badge">休息完成</div>
+      <div class="timer-done-text">倒數結束！準備下一組</div>
+      <div class="timer-done-sub" id="timerDoneDetail">組間休息計時器</div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="restartLastTimer()">再休一次</button>
+      <button type="button" class="btn-confirm" onclick="closeModal('timerDoneModal')">知道了</button>
     </div>
   </div>
 </div>
@@ -879,6 +903,7 @@
   var pendingSetCtx = null, pendingSetRir = '', skippingExId = null;
   var profileModalMode = 'edit', dayModalMode = 'edit', editingExId = null, deletingExId = null;
   var timerDuration = 90, timerRemaining = 90, timerRunning = false, timerEndTime = 0, timerLabelText = '組間休息計時器', timerInterval = null;
+  var audioCtx = null;
 
   function getActiveProfile() {
     for (var i = 0; i < state.profiles.length; i++) if (state.profiles[i].id === state.activeProfileId) return state.profiles[i];
@@ -970,6 +995,34 @@
   }
   function formatDateShort() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); }
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  /* Sound & Vibration Alert */
+  function playTimerAlert() {
+    try {
+      if (navigator.vibrate) navigator.vibrate([220, 110, 220, 110, 340]);
+    } catch (e) {}
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var notes = [880, 1046.5, 1318.5];
+      var now = audioCtx.currentTime;
+      for (var i = 0; i < notes.length; i++) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(notes[i], now + i * 0.18);
+        gain.gain.setValueAtTime(0.001, now + i * 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + i * 0.18 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.18);
+        osc.stop(now + i * 0.18 + 0.18);
+      }
+    } catch (e) {}
+  }
 
   window.copyCurrentDaySchedule = function() {
     var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day);
@@ -1309,10 +1362,19 @@
       while (ps.history[ctx.id].length > MAX_HISTORY) ps.history[ctx.id].pop();
     }
 
+    var foundEx = findExercise(ps, ctx.id);
+    var restSec = (foundEx && foundEx.ex && foundEx.ex.rest) ? foundEx.ex.rest : 90;
+    var isLastSet = ctx.idx >= ctx.total - 1;
+
     pendingSetCtx = null; pendingSetRir = '';
     syncDaysAndCycles(ps, completedWholeExercise);
     saveState(); closeModal('setWeightModal'); render();
-    if (!completedWholeExercise) showToast('已記錄組' + (ctx.idx + 1) + ' ' + wVal + 'kg');
+
+    if (!isLastSet) {
+      startRestWith(restSec, ctx.id, '組' + (ctx.idx + 1) + ' 完成');
+    } else if (!completedWholeExercise) {
+      showToast('已記錄組' + (ctx.idx + 1) + ' ' + wVal + 'kg（最後一組免倒數）');
+    }
   };
 
   window.togglePO = function(id) { openPO[id] = !openPO[id]; var s = document.getElementById('po_' + id); if (s) s.classList.toggle('open', !!openPO[id]); };
@@ -1333,21 +1395,41 @@
   function tickTimer() {
     if (!timerRunning) return;
     var left = (timerEndTime - Date.now()) / 1000;
-    if (left <= 0) { timerRemaining = 0; timerRunning = false; clearInterval(timerInterval); updateTimerUI(); showToast('休息時間到'); }
-    else { timerRemaining = left; updateTimerUI(); }
+    if (left <= 0) {
+      timerRemaining = 0;
+      timerRunning = false;
+      clearInterval(timerInterval);
+      updateTimerUI();
+      playTimerAlert();
+      document.getElementById('timerDoneDetail').textContent = timerLabelText;
+      document.getElementById('timerDoneModal').classList.add('open');
+    } else {
+      timerRemaining = left;
+      updateTimerUI();
+    }
   }
-  window.startRestWith = function(sec, exId) {
+  window.startRestWith = function(sec, exId, suffix) {
     var ps = getActiveProfile();
     var found = findExercise(ps, exId);
     var name = found ? found.ex.name : '休息';
     timerDuration = timerRemaining = sec;
-    timerLabelText = name + ' 休息 ' + sec + 's';
+    timerLabelText = name + (suffix ? '・' + suffix : '') + ' 休息 ' + sec + 's';
     timerEndTime = Date.now() + sec * 1000;
     timerRunning = true;
     clearInterval(timerInterval);
     timerInterval = setInterval(tickTimer, 250);
     updateTimerUI();
     showToast('已開始 ' + sec + ' 秒休息倒數');
+  };
+  window.restartLastTimer = function() {
+    closeModal('timerDoneModal');
+    timerRemaining = timerDuration;
+    timerEndTime = Date.now() + timerDuration * 1000;
+    timerRunning = true;
+    clearInterval(timerInterval);
+    timerInterval = setInterval(tickTimer, 250);
+    updateTimerUI();
+    showToast('已重新開始休息倒數');
   };
   window.toggleTimerStart = function() {
     if (timerRunning) { timerRunning = false; clearInterval(timerInterval); timerRemaining = Math.max(0, (timerEndTime - Date.now()) / 1000); }

@@ -214,7 +214,6 @@
   }
   .machine-chip.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: var(--accent); }
   .machine-chip.backup-on { background: var(--warn-bg); border-color: rgba(251, 191, 36, 0.45); color: var(--warn); }
-  .machine-chip.edit-backup { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.42); color: #fde68a; }
 
   .target-bar {
     margin-top: 11px; padding: 8px 11px; border-radius: var(--radius-sm);
@@ -1208,7 +1207,6 @@
         '<div class="machine-switcher">' +
           '<button type="button" class="machine-chip' + (!view.isBackup ? ' active' : '') + '" onclick="setMachineMode(\'' + ex.id + '\',false)">主器材</button>' +
           '<button type="button" class="machine-chip' + (view.isBackup ? ' backup-on' : '') + '" onclick="setMachineMode(\'' + ex.id + '\',true)">' + (backupM ? '備用器材' : '新增備用') + '</button>' +
-          (view.isBackup ? '<button type="button" class="machine-chip edit-backup" onclick="openBackupMachineModal(\'' + ex.id + '\')">新增備用器材</button>' : '') +
         '</div>' +
       '</div>';
 

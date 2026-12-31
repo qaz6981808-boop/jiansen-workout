@@ -87,12 +87,18 @@
   .day-tab {
     padding: 7px 6px; border-radius: 10px;
     background: rgba(255,255,255,0.025); border: 1px solid var(--border);
-    font-size: 0.74rem; font-weight: 700; color: var(--muted);
-    text-align: center; white-space: nowrap; min-width: 72px;
+    font-size: 0.72rem; font-weight: 700; color: var(--muted);
+    text-align: center; white-space: nowrap; min-width: 82px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
   }
   .day-tab.active {
     background: var(--text); color: var(--bg); border-color: var(--text);
   }
+  .day-tab-count {
+    font-size: 0.68rem; font-weight: 800; font-variant-numeric: tabular-nums;
+    opacity: 0.88;
+  }
+  .day-tab.active .day-tab-count { opacity: 0.78; }
 
   .container { max-width: 680px; margin: 0 auto; padding: 13px 13px 24px; }
 
@@ -106,9 +112,10 @@
     background: rgba(56, 189, 248, 0.13); border-color: rgba(56, 189, 248, 0.42); color: var(--accent);
   }
 
-  /* Always-visible Streak Boxes */
-  .streak-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 11px; }
+  /* Always-visible Editable Streak Boxes */
+  .streak-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
   .streak-box {
+    width: 100%; text-align: left;
     background: linear-gradient(155deg, rgba(24, 36, 59, 0.85), rgba(13, 20, 34, 0.96));
     border: 1px solid var(--border); border-radius: var(--radius);
     padding: 11px 13px; box-shadow: var(--shadow);
@@ -119,32 +126,13 @@
     border-radius: 0 3px 3px 0; background: var(--warn);
   }
   .streak-box.cycle-box::before { background: var(--ok); }
-  .streak-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; padding-left: 6px; }
+  .streak-label {
+    font-size: 0.72rem; color: var(--muted); font-weight: 700; padding-left: 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  }
+  .streak-edit-hint { font-size: 0.66rem; color: var(--accent); opacity: 0.82; font-weight: 700; }
   .streak-val { font-size: 1.18rem; font-weight: 900; color: var(--warn); margin-top: 2px; padding-left: 6px; font-variant-numeric: tabular-nums; }
   .streak-val.cycle { color: var(--ok); }
-
-  /* Progress Card */
-  .stats-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: var(--radius); margin-bottom: 14px;
-    overflow: hidden; box-shadow: var(--shadow);
-  }
-  .stats-head {
-    width: 100%; padding: 11px 14px;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    font-size: 0.84rem; font-weight: 800; color: var(--text); text-align: left;
-  }
-  .stats-head-right { display: flex; align-items: center; gap: 7px; color: var(--accent); font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
-  .stats-body { display: none; padding: 0 14px 13px; border-top: 1px solid var(--border); }
-  .stats-card.open .stats-body { display: block; padding-top: 11px; }
-  .summary-row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800; margin-bottom: 5px; }
-  .summary-row-counts { font-variant-numeric: tabular-nums; font-size: 0.76rem; }
-  .summary-row-counts.day { color: var(--ok); }
-  .summary-row-counts.week { color: var(--accent); }
-  .stats-track { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
-  .stats-track.spaced { margin-bottom: 11px; }
-  .stats-fill { height: 100%; width: 0%; background: var(--ok-grad); border-radius: 999px; transition: width 0.25s ease; }
-  .stats-fill.week { background: var(--accent-grad); }
 
   /* Exercise Cards */
   .ex-card {
@@ -476,37 +464,14 @@
   </div>
 
   <section class="streak-row" id="cycleOverviewCard" aria-label="總訓練天數與累積輪數">
-    <div class="streak-box">
-      <div class="streak-label">總訓練天數</div>
+    <button type="button" class="streak-box" onclick="openEditStatsModal('days')">
+      <div class="streak-label"><span>總訓練天數</span><span class="streak-edit-hint">點此修改</span></div>
       <div class="streak-val" id="completedDaysVal">0 天</div>
-    </div>
-    <div class="streak-box cycle-box">
-      <div class="streak-label">累積完成輪數（D1～D4）</div>
-      <div class="streak-val cycle" id="completedCyclesVal">0 輪</div>
-    </div>
-  </section>
-
-  <section class="stats-card open" id="summaryStatsCard" aria-label="訓練進度總覽">
-    <button type="button" class="stats-head" onclick="toggleSummaryStats()">
-      <span>進度總覽</span>
-      <span class="stats-head-right">
-        <span id="summaryHeaderText">0 輪｜今日 0%</span>
-        <span id="summaryStatsArrow">▲</span>
-      </span>
     </button>
-    <div class="stats-body">
-      <div class="summary-row-head">
-        <span id="dayRowLabel">今日進度</span>
-        <span class="summary-row-counts day" id="dayRowCounts">完成 0 / 剩餘 0（共 0）</span>
-      </div>
-      <div class="stats-track spaced"><div class="stats-fill" id="statsDayFill"></div></div>
-
-      <div class="summary-row-head">
-        <span id="weekRowLabel">本輪天數進度</span>
-        <span class="summary-row-counts week" id="weekRowCounts">完成 0 / 剩餘 0（共 0）</span>
-      </div>
-      <div class="stats-track"><div class="stats-fill week" id="statsWeekFill"></div></div>
-    </div>
+    <button type="button" class="streak-box cycle-box" onclick="openEditStatsModal('cycles')">
+      <div class="streak-label"><span>累積完成輪數（D1～D4）</span><span class="streak-edit-hint">點此修改</span></div>
+      <div class="streak-val cycle" id="completedCyclesVal">0 輪</div>
+    </button>
   </section>
 
   <div id="exerciseList"></div>
@@ -560,6 +525,25 @@
       <button type="button" class="t-btn" onclick="adjustTimer(15)">+15s</button>
       <button type="button" class="t-btn primary" id="timerStartBtn" onclick="toggleTimerStart()">開始</button>
       <button type="button" class="t-btn" onclick="resetTimer()">歸零</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Total Days & Cycles Modal -->
+<div class="modal-backdrop" id="editStatsModal">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3 class="modal-title" id="editStatsTitle">手動修改累計數據</h3>
+    <div class="field-group">
+      <label>總訓練天數（天）</label>
+      <input type="number" min="0" step="1" inputmode="numeric" id="editDaysInput" placeholder="例如：12">
+    </div>
+    <div class="field-group">
+      <label>累積完成輪數（輪）</label>
+      <input type="number" min="0" step="1" inputmode="numeric" id="editCyclesInput" placeholder="例如：3">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="closeModal('editStatsModal')">取消</button>
+      <button type="button" class="btn-confirm" onclick="saveEditStats()">儲存</button>
     </div>
   </div>
 </div>
@@ -889,13 +873,12 @@
               }
             }
           }
-          if (typeof s.summaryStatsOpen !== 'boolean') s.summaryStatsOpen = true;
           if (typeof s.manageOpen !== 'boolean') s.manageOpen = false;
           return s;
         }
       }
     } catch (e) {}
-    return { activeProfileId: 'husband', activeDayId: 'd1', hideDone: false, summaryStatsOpen: true, manageOpen: false, profiles: cloneDefault() };
+    return { activeProfileId: 'husband', activeDayId: 'd1', hideDone: false, manageOpen: false, profiles: cloneDefault() };
   }
 
   var state = loadState();
@@ -930,6 +913,15 @@
 
   function isExerciseHandled(prof, exId) {
     return !!(prof.done && prof.done[exId]) || !!(prof.skipped && prof.skipped[exId]);
+  }
+
+  function getDayCounts(prof, dayObj) {
+    var exs = dayObj.exercises || [];
+    var done = 0;
+    for (var i = 0; i < exs.length; i++) {
+      if (isExerciseHandled(prof, exs[i].id)) done++;
+    }
+    return { done: done, total: exs.length };
   }
 
   function isDayAllDone(prof, dayObj) {
@@ -995,6 +987,36 @@
   }
   function formatDateShort() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); }
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  /* Edit Total Days & Cycles Manually */
+  window.openEditStatsModal = function(focusField) {
+    var prof = getActiveProfile();
+    document.getElementById('editStatsTitle').textContent = '修改累計數據（' + prof.name + '）';
+    document.getElementById('editDaysInput').value = typeof prof.totalDaysDone === 'number' ? prof.totalDaysDone : 0;
+    document.getElementById('editCyclesInput').value = typeof prof.cycles === 'number' ? prof.cycles : 0;
+    document.getElementById('editStatsModal').classList.add('open');
+    setTimeout(function() {
+      var target = document.getElementById(focusField === 'cycles' ? 'editCyclesInput' : 'editDaysInput');
+      if (target) { target.focus(); target.select(); }
+    }, 100);
+  };
+  window.saveEditStats = function() {
+    var daysRaw = document.getElementById('editDaysInput').value.trim();
+    var cyclesRaw = document.getElementById('editCyclesInput').value.trim();
+    var daysVal = parseInt(daysRaw, 10);
+    var cyclesVal = parseInt(cyclesRaw, 10);
+    if (isNaN(daysVal) || daysVal < 0 || isNaN(cyclesVal) || cyclesVal < 0) {
+      return showToast('請輸入 0 以上的整數');
+    }
+    pushUndo();
+    var prof = getActiveProfile();
+    prof.totalDaysDone = daysVal;
+    prof.cycles = cyclesVal;
+    saveState();
+    closeModal('editStatsModal');
+    render();
+    showToast('已更新：總訓練 ' + daysVal + ' 天、累積 ' + cyclesVal + ' 輪');
+  };
 
   /* Notification Permission + Background Alert + Sound & Vibration */
   function ensureNotificationPermission() {
@@ -1146,7 +1168,6 @@
     render();
   };
 
-  window.toggleSummaryStats = function() { state.summaryStatsOpen = !state.summaryStatsOpen; saveState(); render(); };
   window.toggleManageCard = function() { state.manageOpen = !state.manageOpen; saveState(); render(); };
 
   window.switchProfile = function(id) { state.activeProfileId = id; var prof = getActiveProfile(); if (!prof.days.some(function(d) { return d.id === state.activeDayId; })) state.activeDayId = prof.days[0].id; saveState(); render(); };
@@ -1532,10 +1553,19 @@
     var prof = getActiveProfile(), day = getActiveDay(prof);
     document.getElementById('hideDoneBtn').classList.toggle('active', !!state.hideDone);
 
-    var pHtml = ''; for (var p = 0; p < state.profiles.length; p++) { var pr = state.profiles[p]; pHtml += '<button type="button" class="profile-btn ' + (pr.id === prof.id ? 'active' : '') + '" onclick="switchProfile(\'' + pr.id + '\')">' + esc(pr.name) + '</button>'; }
+    var pHtml = '';
+    for (var p = 0; p < state.profiles.length; p++) {
+      var pr = state.profiles[p];
+      pHtml += '<button type="button" class="profile-btn ' + (pr.id === prof.id ? 'active' : '') + '" onclick="switchProfile(\'' + pr.id + '\')">' + esc(pr.name) + '</button>';
+    }
     document.getElementById('profileTabs').innerHTML = pHtml;
 
-    var dHtml = ''; for (var d = 0; d < prof.days.length; d++) { var dy = prof.days[d]; var dayDoneMark = (prof.completedDays && prof.completedDays[dy.id]) ? ' ✓' : ''; dHtml += '<button type="button" class="day-tab ' + (dy.id === day.id ? 'active' : '') + '" onclick="switchDay(\'' + dy.id + '\')">' + esc(dy.short + dayDoneMark) + '</button>'; }
+    var dHtml = '';
+    for (var d = 0; d < prof.days.length; d++) {
+      var dy = prof.days[d];
+      var cnt = getDayCounts(prof, dy);
+      dHtml += '<button type="button" class="day-tab ' + (dy.id === day.id ? 'active' : '') + '" onclick="switchDay(\'' + dy.id + '\')"><span>' + esc(dy.short) + '</span><span class="day-tab-count">' + cnt.done + '/' + cnt.total + '</span></button>';
+    }
     document.getElementById('dayTabs').innerHTML = dHtml;
 
     var mCard = document.getElementById('manageCard'); mCard.classList.toggle('open', !!state.manageOpen);
@@ -1545,26 +1575,13 @@
 
     var list = getOrderedExercises(prof, day), dayTotal = list.length, dayDone = 0;
     for (var j = 0; j < dayTotal; j++) if (isExerciseHandled(prof, list[j].id)) dayDone++;
-    var dayLeft = Math.max(0, dayTotal - dayDone), dayPct = dayTotal > 0 ? Math.round((dayDone / dayTotal) * 100) : 0;
 
-    var totalDays = prof.days.length, doneDaysCount = 0;
-    for (var wd = 0; wd < totalDays; wd++) if (prof.completedDays && prof.completedDays[prof.days[wd].id]) doneDaysCount++;
-    var roundPct = totalDays > 0 ? Math.round((doneDaysCount / totalDays) * 100) : 0;
     var cyclesVal = prof.cycles || 0;
-    var totalDaysDoneVal = typeof prof.totalDaysDone === 'number' ? prof.totalDaysDone : doneDaysCount;
+    var totalDaysDoneVal = typeof prof.totalDaysDone === 'number' ? prof.totalDaysDone : 0;
 
     document.getElementById('progressPill').textContent = dayDone + ' / ' + dayTotal;
     document.getElementById('completedDaysVal').textContent = totalDaysDoneVal + ' 天';
     document.getElementById('completedCyclesVal').textContent = cyclesVal + ' 輪';
-    var sumCard = document.getElementById('summaryStatsCard'); sumCard.classList.toggle('open', !!state.summaryStatsOpen);
-    document.getElementById('summaryHeaderText').textContent = cyclesVal + ' 輪｜今日 ' + dayPct + '%';
-    document.getElementById('summaryStatsArrow').textContent = state.summaryStatsOpen ? '▲' : '▼';
-    document.getElementById('dayRowLabel').textContent = '今日進度（' + day.short + '）';
-    document.getElementById('dayRowCounts').textContent = '完成 ' + dayDone + ' / 剩餘 ' + dayLeft + '（共 ' + dayTotal + '）';
-    document.getElementById('statsDayFill').style.width = dayPct + '%';
-    document.getElementById('weekRowLabel').textContent = '本輪天數進度（' + prof.name + '）';
-    document.getElementById('weekRowCounts').textContent = '完成 ' + doneDaysCount + ' / ' + totalDays + ' 天（' + roundPct + '%）';
-    document.getElementById('statsWeekFill').style.width = roundPct + '%';
 
     var listHtml = '';
     for (var k = 0; k < list.length; k++) {

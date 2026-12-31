@@ -432,7 +432,7 @@
 <!-- Quick Backup Machine Modal -->
 <div class="modal-backdrop" id="backupMachineModal">
   <div class="modal-box" onclick="event.stopPropagation()">
-    <h3 class="modal-title" id="backupMachineTitle">編輯備用器材</h3>
+    <h3 class="modal-title" id="backupMachineTitle">新增備用器材</h3>
     <div class="field-group">
       <label>備用器材名稱</label>
       <input type="text" id="backupMachineInput" placeholder="例如：Precor 坐姿胸推機">
@@ -1014,7 +1014,7 @@
       part: document.getElementById('addPart').value.trim() || '自訂', seatPinSetting: document.getElementById('addSeatPinSetting').value.trim(),
       cue: document.getElementById('addCue').value.trim() || '維持核心穩定與控制節奏。', target: document.getElementById('addTarget').value.trim() || '3組 × 12下',
       sets: (isNaN(setsVal) || setsVal < 1) ? 3 : Math.min(8, setsVal), rest: (isNaN(restVal) || restVal < 15) ? 90 : Math.min(300, restVal),
-      backupConfig: backupM ? { machine: backupM, part: document.getElementById('addPart').value.trim() || '自訂', seatPinSetting: '', cue: '', target: document.getElementById('addTarget').value.trim() || '3組 × 12下', sets: (isNaN(setsVal) || setsVal < 1) ? 3 : Math.min(8, setsVal), rest: (isNaN(restVal) || restVal < 15) ? 90 : Math.min(300, restVal) } : null
+      backupConfig: backupM ? { machine: backupM, part: document.getElementById('addPart').value.trim() || '自訂', seatPinSetting: '', cue: '', target: document.getElementById('addTarget').value.trim() || '3組 × 12-15下', sets: (isNaN(setsVal) || setsVal < 1) ? 3 : Math.min(8, setsVal), rest: (isNaN(restVal) || restVal < 15) ? 90 : Math.min(300, restVal) } : null
     });
     syncDaysAndCycles(prof, false); saveState(); closeModal('addModal'); render(); showToast('已新增動作');
   };
@@ -1027,16 +1027,11 @@
     document.getElementById('editMachineLabel').textContent = editingIsBackup ? '備用器材名稱' : '主器材名稱';
     document.getElementById('editBackupWrap').style.display = editingIsBackup ? 'none' : 'block';
     document.getElementById('editDeleteZone').style.display = editingIsBackup ? 'none' : 'block';
-    document.getElementById('editName').value = ex.name;
-    document.getElementById('editMainMachine').value = view.machine || '';
-    document.getElementById('editBackupMachine').value = ex.backupMachine || '';
-    document.getElementById('editPart').value = view.part || '';
-    document.getElementById('editSeatPinSetting').value = view.seatPinSetting || '';
-    document.getElementById('editCue').value = view.cue || '';
-    document.getElementById('editTarget').value = view.target || '3組 × 12-15下';
-    document.getElementById('editSets').value = view.sets || 3;
-    document.getElementById('editRest').value = view.rest || 90;
-    document.getElementById('editModal').classList.add('open');
+    document.getElementById('editName').value = ex.name; document.getElementById('editMainMachine').value = view.machine || '';
+    document.getElementById('editBackupMachine').value = ex.backupMachine || ''; document.getElementById('editPart').value = view.part || '';
+    document.getElementById('editSeatPinSetting').value = view.seatPinSetting || ''; document.getElementById('editCue').value = view.cue || '';
+    document.getElementById('editTarget').value = view.target || '3組 × 12-15下'; document.getElementById('editSets').value = view.sets || 3;
+    document.getElementById('editRest').value = view.rest || 90; document.getElementById('editModal').classList.add('open');
   };
   window.saveEditedExercise = function() {
     if (!editingExId) return; var prof = getActiveProfile(), found = findExercise(prof, editingExId); if (!found) return;
@@ -1051,14 +1046,12 @@
     var cueVal = document.getElementById('editCue').value.trim();
     var targetVal = document.getElementById('editTarget').value.trim() || ex.target;
     ex.name = nameVal;
-
     if (editingIsBackup) {
       ex.backupMachine = machVal || ex.backupMachine || '';
       ex.backupConfig = { machine: ex.backupMachine, part: partVal, seatPinSetting: seatVal, cue: cueVal, target: targetVal, sets: safeSets, rest: safeRest };
       showToast('已儲存備用器材設定');
     } else {
-      ex.mainMachine = machVal;
-      ex.backupMachine = document.getElementById('editBackupMachine').value.trim();
+      ex.mainMachine = machVal; ex.backupMachine = document.getElementById('editBackupMachine').value.trim();
       ex.part = partVal; ex.seatPinSetting = seatVal; ex.cue = cueVal; ex.target = targetVal; ex.sets = safeSets; ex.rest = safeRest;
       if (!ex.backupMachine && prof.useBackup) delete prof.useBackup[editingExId];
       showToast('已儲存變更');
@@ -1070,11 +1063,7 @@
   window.confirmDeleteExercise = function() { if (!deletingExId) return; pushUndo(); var prof = getActiveProfile(), found = findExercise(prof, deletingExId); if (found) found.day.exercises.splice(found.idx, 1); deletingExId = null; syncDaysAndCycles(prof, true); saveState(); closeModal('delExModal'); render(); showToast('已刪除動作'); };
   window.toggleHideDone = function() { state.hideDone = !state.hideDone; saveState(); render(); };
   window.toggleExDone = function(id) { pushUndo(); var ps = getActiveProfile(); if (!ps.skipped) ps.skipped = {}; var nextDone = !ps.done[id]; ps.done[id] = nextDone; if (nextDone) delete ps.skipped[id]; syncDaysAndCycles(ps, true); saveState(); render(); };
-  window.toggleSkipExercise = function(id) {
-    var ps = getActiveProfile(); if (!ps.skipped) ps.skipped = {};
-    if (ps.skipped[id]) { pushUndo(); delete ps.skipped[id]; syncDaysAndCycles(ps, true); saveState(); render(); showToast('已取消跳過'); return; }
-    var found = findExercise(ps, id); skippingExId = id; document.getElementById('skipExName').textContent = found ? found.ex.name : '此動作'; document.getElementById('skipExModal').classList.add('open');
-  };
+  window.toggleSkipExercise = function(id) { var ps = getActiveProfile(); if (!ps.skipped) ps.skipped = {}; if (ps.skipped[id]) { pushUndo(); delete ps.skipped[id]; syncDaysAndCycles(ps, true); saveState(); render(); showToast('已取消跳過'); return; } var found = findExercise(ps, id); skippingExId = id; document.getElementById('skipExName').textContent = found ? found.ex.name : '此動作'; document.getElementById('skipExModal').classList.add('open'); };
   window.confirmSkipExercise = function() { if (!skippingExId) return; pushUndo(); var ps = getActiveProfile(); if (!ps.skipped) ps.skipped = {}; ps.skipped[skippingExId] = true; ps.done[skippingExId] = false; skippingExId = null; syncDaysAndCycles(ps, true); saveState(); closeModal('skipExModal'); render(); showToast('已跳過此動作'); };
 
   function renderRirChips() { var chips = document.querySelectorAll('#setModalTags .tag-chip'); for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('active', chips[i].getAttribute('data-rir') === pendingSetRir); }
@@ -1219,7 +1208,7 @@
         '<div class="machine-switcher">' +
           '<button type="button" class="machine-chip' + (!view.isBackup ? ' active' : '') + '" onclick="setMachineMode(\'' + ex.id + '\',false)">主器材</button>' +
           '<button type="button" class="machine-chip' + (view.isBackup ? ' backup-on' : '') + '" onclick="setMachineMode(\'' + ex.id + '\',true)">' + (backupM ? '備用器材' : '新增備用') + '</button>' +
-          (view.isBackup ? '<button type="button" class="machine-chip edit-backup" onclick="openBackupMachineModal(\'' + ex.id + '\')">編輯備用</button>' : '') +
+          (view.isBackup ? '<button type="button" class="machine-chip edit-backup" onclick="openBackupMachineModal(\'' + ex.id + '\')">新增備用器材</button>' : '') +
         '</div>' +
       '</div>';
 

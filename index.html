@@ -239,16 +239,17 @@
   }
   .cue-label { color: var(--accent); font-weight: 800; margin-right: 4px; }
 
-  .card-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 10px; }
+  .card-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
   .btn-sm {
-    padding: 9px 8px; border-radius: var(--radius-sm);
-    font-size: 0.79rem; font-weight: 700;
+    padding: 9px 6px; border-radius: var(--radius-sm);
+    font-size: 0.78rem; font-weight: 700;
     background: var(--card-2); border: 1px solid var(--border);
     text-align: center; white-space: nowrap;
   }
   .btn-sm.rest-btn { background: rgba(56, 189, 248, 0.11); border-color: rgba(56, 189, 248, 0.34); color: var(--accent); }
   .btn-sm.edit-btn { background: rgba(255,255,255,0.03); border-color: var(--border-strong); color: var(--text-soft); }
   .btn-sm.edit-btn.backup-mode { background: var(--warn-bg); border-color: rgba(251, 191, 36, 0.42); color: var(--warn); }
+  .btn-sm.copy-btn { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
 
   .quick-weight-box {
     margin-top: 9px; padding: 9px 10px; border-radius: var(--radius-sm);
@@ -286,7 +287,9 @@
   .history-note { color: var(--text-soft); display: block; margin-top: 2px; }
   .del-btn { padding: 4px 9px; border-radius: 7px; background: var(--danger-bg); color: var(--danger); font-size: 0.72rem; font-weight: 700; flex-shrink: 0; }
 
-  .add-ex-btn { width: 100%; padding: 13px; border-radius: var(--radius); margin-top: 2px; border: 1.5px dashed rgba(56, 189, 248, 0.42); background: rgba(56, 189, 248, 0.06); color: var(--accent); font-size: 0.89rem; font-weight: 800; }
+  .add-ex-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 2px; }
+  .add-ex-btn { width: 100%; padding: 13px 10px; border-radius: var(--radius); border: 1.5px dashed rgba(56, 189, 248, 0.42); background: rgba(56, 189, 248, 0.06); color: var(--accent); font-size: 0.87rem; font-weight: 800; }
+  .paste-ex-btn { width: 100%; padding: 13px 10px; border-radius: var(--radius); border: 1.5px dashed rgba(52, 211, 153, 0.45); background: var(--ok-bg); color: var(--ok); font-size: 0.87rem; font-weight: 800; }
 
   .cardio-card { background: var(--card); border: 1px solid rgba(251, 191, 36, 0.28); border-radius: var(--radius); padding: 14px; margin-top: 14px; box-shadow: var(--shadow); }
   .cardio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }
@@ -373,7 +376,10 @@
   </section>
 
   <div id="exerciseList"></div>
-  <button type="button" class="add-ex-btn" onclick="openAddModal()">＋ 新增動作到這一天</button>
+  <div class="add-ex-row">
+    <button type="button" class="add-ex-btn" onclick="openAddModal()">＋ 新增動作到這一天</button>
+    <button type="button" class="paste-ex-btn" onclick="openPasteExerciseModal()">📋 貼上動作</button>
+  </div>
 
   <div class="cardio-card" id="cardioCard"></div>
 
@@ -423,6 +429,21 @@
       <button type="button" class="t-btn" onclick="adjustTimer(15)">+15s</button>
       <button type="button" class="t-btn primary" id="timerStartBtn" onclick="toggleTimerStart()">開始</button>
       <button type="button" class="t-btn" onclick="resetTimer()">歸零</button>
+    </div>
+  </div>
+</div>
+
+<!-- Paste Single Exercise Modal -->
+<div class="modal-backdrop" id="pasteExModal" onclick="closeModal('pasteExModal')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3 class="modal-title">貼上單一動作到這一天</h3>
+    <div class="field-group">
+      <label id="pasteExHint">已暫存的動作會自動帶入，也可貼上複製的動作 JSON</label>
+      <textarea id="pasteExInput" style="min-height:120px;" placeholder="貼上單一動作內容..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="closeModal('pasteExModal')">取消</button>
+      <button type="button" class="btn-confirm" onclick="applyPasteExercise()">加入這一天</button>
     </div>
   </div>
 </div>
@@ -807,7 +828,7 @@
   }
 
   var state = loadState();
-  var undoStack = [], openPO = {}, pendingImportData = null, copiedScheduleCache = null;
+  var undoStack = [], openPO = {}, pendingImportData = null, copiedScheduleCache = null, copiedExerciseCache = null;
   var pendingSetCtx = null, pendingSetRir = '', skippingExId = null, addBackupExId = null;
   var profileModalMode = 'edit', dayModalMode = 'edit', editingExId = null, editingBackupIdx = -1, deletingExId = null;
   var timerDuration = 90, timerRemaining = 90, timerRunning = false, timerEndTime = 0, timerLabelText = '組間休息計時器', timerInterval = null;
@@ -870,6 +891,86 @@
   function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(function() { t.style.display = 'none'; }, 2600); }
   function formatDateShort() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); }
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  /* Single Exercise Copy / Paste */
+  window.copySingleExercise = function(exId) {
+    var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return;
+    var ex = found.ex;
+    var payload = {
+      type: 'jiansen_single_ex_v1',
+      exercise: {
+        name: ex.name,
+        mainMachine: ex.mainMachine || ex.machine || '',
+        backups: Array.isArray(ex.backups) ? JSON.parse(JSON.stringify(ex.backups)) : [],
+        part: ex.part || '自訂',
+        seatPinSetting: ex.seatPinSetting || '',
+        cue: ex.cue || '',
+        target: ex.target || '3組 × 12-15下',
+        sets: ex.sets || 3,
+        rest: ex.rest || 90
+      }
+    };
+    copiedExerciseCache = payload;
+    var text = JSON.stringify(payload, null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        showToast('已複製動作「' + ex.name + '」');
+      }, function() {
+        showToast('已暫存動作「' + ex.name + '」');
+      });
+    } else {
+      showToast('已暫存動作「' + ex.name + '」');
+    }
+  };
+  window.openPasteExerciseModal = function() {
+    var prof = getActiveProfile(), day = getActiveDay(prof);
+    document.getElementById('pasteExHint').textContent = '目標：' + prof.name + '｜' + day.short + '（將加到此分頁最後）';
+    var inp = document.getElementById('pasteExInput');
+    inp.value = copiedExerciseCache ? JSON.stringify(copiedExerciseCache, null, 2) : '';
+    document.getElementById('pasteExModal').classList.add('open');
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function(txt) {
+        if (txt && txt.indexOf('jiansen_single_ex_v1') >= 0) inp.value = txt;
+      }).catch(function() {});
+    }
+  };
+  window.applyPasteExercise = function() {
+    var raw = document.getElementById('pasteExInput').value.trim(), exObj = null;
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.exercise && typeof parsed.exercise === 'object') exObj = parsed.exercise;
+        else if (parsed && parsed.name) exObj = parsed;
+      } catch (e) {
+        return showToast('貼上格式不是有效的動作 JSON');
+      }
+    } else if (copiedExerciseCache && copiedExerciseCache.exercise) {
+      exObj = copiedExerciseCache.exercise;
+    }
+    if (!exObj || !exObj.name) return showToast('沒有可貼上的動作');
+    pushUndo();
+    var prof = getActiveProfile(), day = getActiveDay(prof);
+    var cloned = {
+      id: 'ex_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      name: exObj.name,
+      mainMachine: exObj.mainMachine || exObj.machine || '',
+      backups: Array.isArray(exObj.backups) ? JSON.parse(JSON.stringify(exObj.backups)) : [],
+      part: exObj.part || '自訂',
+      seatPinSetting: exObj.seatPinSetting || '',
+      cue: exObj.cue || '',
+      target: exObj.target || '3組 × 12-15下',
+      sets: exObj.sets || 3,
+      rest: exObj.rest || 90
+    };
+    migrateExerciseBackups(cloned, null);
+    day.exercises.push(cloned);
+    if (prof.order && Array.isArray(prof.order[day.id])) prof.order[day.id].push(cloned.id);
+    syncDaysAndCycles(prof, false);
+    saveState();
+    closeModal('pasteExModal');
+    render();
+    showToast('已貼上「' + cloned.name + '」到 ' + day.short);
+  };
 
   window.selectMachineSlot = function(exId, slotIdx) {
     var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return;
@@ -1202,7 +1303,7 @@
         '</div>' +
         '<div class="target-bar"><span>目標：' + esc(view.target) + '</span>' + (latestItem ? '<span class="latest-inline">' + esc(formatTargetLatest(latestItem)) + '</span>' : '') + '</div>' +
         setupHtml + cueHtml +
-        '<div class="card-actions"><button type="button" class="btn-sm rest-btn" onclick="startRestWith(' + view.rest + ',\'' + ex.id + '\')">休息 ' + view.rest + 's</button><button type="button" class="btn-sm edit-btn' + (view.isBackup ? ' backup-mode' : '') + '" onclick="openEditModal(\'' + ex.id + '\')">' + esc(editBtnText) + '</button></div>' +
+        '<div class="card-actions"><button type="button" class="btn-sm rest-btn" onclick="startRestWith(' + view.rest + ',\'' + ex.id + '\')">休息 ' + view.rest + 's</button><button type="button" class="btn-sm edit-btn' + (view.isBackup ? ' backup-mode' : '') + '" onclick="openEditModal(\'' + ex.id + '\')">' + esc(editBtnText) + '</button><button type="button" class="btn-sm copy-btn" onclick="copySingleExercise(\'' + ex.id + '\')">複製</button></div>' +
         '<div class="quick-weight-box"><div class="weight-input-row"><input type="number" step="0.5" class="weight-input" id="w_' + ex.id + '" value="' + esc(latestW) + '" placeholder="kg">' + lastBtnHtml + '<button type="button" class="save-po-btn" onclick="savePOEntry(\'' + ex.id + '\')">記錄</button></div></div>' +
         '<div class="sets-row">' + setsHtml + '</div>' + poHtml +
       '</section>';

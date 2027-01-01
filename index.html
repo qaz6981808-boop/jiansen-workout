@@ -660,8 +660,8 @@
   var MAX_HISTORY = 5;
   var CARDIO_TYPES = ['坡度快走', '橢圓機', '登階機', '臥式健身車', '直立式健身車', '飛輪', '慢跑'];
 
-  function makeBackupObj(machine, part, target, sets, rest) {
-    return { machine: machine || '', part: part || '自訂', seatPinSetting: '', cue: '', target: target || '3組 × 12-15下', sets: sets || 3, rest: rest || 90 };
+  function makeBackupObj(machine, part, target, sets, rest, cue) {
+    return { machine: machine || '', part: part || '自訂', seatPinSetting: '', cue: cue || '', target: target || '3組 × 12-15下', sets: sets || 3, rest: rest || 90 };
   }
 
   var DEFAULT_PROFILES = [
@@ -669,31 +669,31 @@
       id: 'husband',
       name: '老公課表',
       days: [
-        { id: 'd1', short: 'D1 上肢A', title: 'Day 1｜上半身（推拉強化）', exercises: [
-          { id: 'h1_1', name: '上斜胸推', mainMachine: 'PANATTA Power Smith', backups: [makeBackupObj('Precor 坐姿胸推機', '上胸', '4組 × 8-10下', 4, 120)], target: '4組 × 8-10下', sets: 4, rest: 120, part: '上胸', seatPinSetting: '', cue: '肩胛後收下沉，槓鈴下放至鎖骨中下緣，推起時保留微彎不鎖死。' },
+        { id: 'd1', short: 'D1 上肢A', title: 'Day 1｜上半身（上胸＋推拉強化）', exercises: [
+          { id: 'h1_1', name: '上斜胸推', mainMachine: 'PANATTA Power Smith', backups: [makeBackupObj('Precor 坐姿胸推機', '上胸', '4組 × 8-10下', 4, 120)], target: '4組 × 8-10下', sets: 4, rest: 120, part: '上胸', seatPinSetting: '椅角約 30°', cue: '肩胛後收下沉，槓鈴下放至鎖骨中下緣，推起時保留微彎不鎖死。' },
           { id: 'h1_2', name: '高位下拉', mainMachine: 'Precor Diverging Lat Pulldown', backups: [makeBackupObj('寬握滑輪下拉', '背闊肌', '4組 × 10-12下', 4, 90)], target: '4組 × 10-12下', sets: 4, rest: 90, part: '背闊肌', seatPinSetting: '', cue: '先沉肩再拉，手肘往褲袋方向帶，避免過度後仰借力。' },
-          { id: 'h1_3', name: '坐姿推肩', mainMachine: 'Precor 坐姿推肩機', backups: [makeBackupObj('Freemotion 滑輪推肩', '前中三角', '3組 × 10-12下', 3, 90)], target: '3組 × 10-12下', sets: 3, rest: 90, part: '前中三角', seatPinSetting: '', cue: '核心收緊不拱腰，手肘微往前收，推至頂峰控制回放。' },
+          { id: 'h1_3', name: '坐姿推肩', mainMachine: 'Precor 坐姿推肩機', backups: [makeBackupObj('Freemotion 滑輪推肩', '前中三角', '3組 × 10-12下', 3, 90)], target: '3組 × 10-12下', sets: 3, rest: 90, part: '前中三角', seatPinSetting: '', cue: '核心收緊不拱腰，手肘微往前收，推至頂峰控制回放，留 RIR 1~2。' },
           { id: 'h1_4', name: '坐姿划船', mainMachine: 'Precor 坐姿划船機', backups: [makeBackupObj('胸靠划船機', '中背', '4組 × 10-12下', 4, 90), makeBackupObj('啞鈴划船', '中背', '4組 × 10-12下', 4, 90)], target: '4組 × 10-12下', sets: 4, rest: 90, part: '中背', seatPinSetting: '', cue: '胸口貼穩護墊，夾緊肩胛停 1 秒，回放時感受中背伸展。' },
-          { id: 'h1_5', name: '蝴蝶機夾胸', mainMachine: 'Precor 蝴蝶機', backups: [makeBackupObj('Precor FTS Glide 繩索', '胸肌孤立', '3組 × 12-15下', 3, 60)], target: '3組 × 12-15下', sets: 3, rest: 60, part: '胸肌孤立', seatPinSetting: '', cue: '大臂抱圓、手肘固定，靠胸肌向內靠攏而非手腕硬擠。' },
-          { id: 'h1_6', name: '三頭下壓', mainMachine: 'Freemotion Triceps Extension', backups: [makeBackupObj('滑輪繩索下壓', '三頭肌', '3組 × 12-15下', 3, 60)], target: '3組 × 12-15下', sets: 3, rest: 60, part: '三頭肌', seatPinSetting: '', cue: '手肘夾緊肋側當支點，下壓到底收縮三頭，回放不聳肩。' },
-          { id: 'h1_7', name: '滑輪側平舉', mainMachine: '滑輪機', backups: [makeBackupObj('器械側平舉機', '中三角', '3組 × 15下', 3, 60), makeBackupObj('啞鈴側平舉', '中三角', '3組 × 15下', 3, 60)], target: '3組 × 15下', sets: 3, rest: 60, part: '中三角', seatPinSetting: '', cue: '繩索調低，手肘帶動向外抬至肩高，全程維持張力。' }
+          { id: 'h1_5', name: '繩索上斜夾胸', mainMachine: 'Precor FTS Glide（最低格）', backups: [makeBackupObj('Precor 蝴蝶機', '上胸孤立', '3組 × 12-15下', 3, 60, '椅高調稍低，把手略高於乳頭線，停 1 秒慢放 2 秒。')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '上胸孤立', seatPinSetting: '滑輪最低格', cue: '手臂由斜下方往鎖骨高度畫弧夾攏，頂峰停 1 秒、慢放 2 秒。' },
+          { id: 'h1_6', name: '三頭下壓', mainMachine: 'Freemotion Triceps Extension', backups: [makeBackupObj('滑輪繩索下壓', '三頭肌', '3組 × 12-15下', 3, 60)], target: '3組 × 12-15下', sets: 3, rest: 60, part: '三頭肌', seatPinSetting: '', cue: '手肘夾緊肋側當支點，下壓到底收縮三頭，回放不聳肩。' }
         ]},
         { id: 'd2', short: 'D2 下肢A', title: 'Day 2｜下半身（股四主導）', exercises: [
           { id: 'h2_1', name: '腿推機', mainMachine: 'Precor Leg Press', backups: [makeBackupObj('PANATTA Hack Squat', '股四頭', '4組 × 10-12下', 4, 120)], target: '4組 × 10-12下', sets: 4, rest: 120, part: '股四頭', seatPinSetting: '', cue: '下背與臀部貼死椅背，膝蓋對齊腳尖，底部不讓骨盆捲起。' },
-          { id: 'h2_2', name: '羅馬尼亞硬舉', mainMachine: 'Freemotion Smith Machine', backups: [makeBackupObj('啞鈴羅馬尼亞硬舉', '腿後／臀', '3組 × 10-12下', 3, 120)], target: '3組 × 10-12下', sets: 3, rest: 120, part: '腿後／臀', seatPinSetting: '', cue: '髖部往後推到底、微彎膝蓋，脊椎維持中立，靠腿後張力拉起。' },
+          { id: 'h2_2', name: '羅馬尼亞硬舉', mainMachine: 'Freemotion Smith Machine', backups: [makeBackupObj('啞鈴羅馬尼亞硬舉', '腿後／臀', '3組 × 10-12下', 3, 120)], target: '3組 × 10-12下', sets: 3, rest: 120, part: '腿後／臀', seatPinSetting: '', cue: '髖部往後推到底、微彎膝蓋，脊椎維持中立，保留 RIR 1~2。' },
           { id: 'h2_3', name: '腿屈伸', mainMachine: 'Precor Leg Extension', backups: [makeBackupObj('史密斯箭步蹲', '股四孤立', '3組 × 12-15下', 3, 75)], target: '3組 × 12-15下', sets: 3, rest: 75, part: '股四孤立', seatPinSetting: '', cue: '膝關節對齊轉軸，踢直停 1 秒，慢放 2～3 秒。' },
           { id: 'h2_4', name: '俯臥腿後勾', mainMachine: 'Precor 俯臥腿後勾機', backups: [makeBackupObj('坐姿腿後勾機', '腿後肌', '3組 × 12-15下', 3, 75)], target: '3組 × 12-15下', sets: 3, rest: 75, part: '腿後肌', seatPinSetting: '', cue: '髖部壓穩不翹起，腳跟勾向臀部，避免用下背代償。' },
           { id: 'h2_5', name: '站姿提踵', mainMachine: '站姿提踵機', backups: [makeBackupObj('腿推機提踵', '小腿', '4組 × 15下', 4, 60)], target: '4組 × 15下', sets: 4, rest: 60, part: '小腿', seatPinSetting: '', cue: '底部充分拉長，頂峰踮高停 1 秒，控制節奏不彈跳。' },
           { id: 'h2_6', name: '羅馬椅背部伸展', mainMachine: '羅馬椅', backups: [makeBackupObj('核心捲腹機', '下背核心', '3組 × 12-15下', 3, 60)], target: '3組 × 12-15下', sets: 3, rest: 60, part: '下背核心', seatPinSetting: '', cue: '回到與身體一直線即可，不要過度後仰折腰。' }
         ]},
-        { id: 'd3', short: 'D3 上肢B', title: 'Day 3｜上半身（背肩手臂）', exercises: [
+        { id: 'd3', short: 'D3 上肢B', title: 'Day 3｜上半身（肩寬＋後三角＋手臂）', exercises: [
           { id: 'h3_1', name: '坐姿臂屈伸', mainMachine: 'Precor Seated Dip', backups: [makeBackupObj('PANATTA 平板史密斯', '下胸／三頭', '4組 × 10-12下', 4, 90)], target: '4組 × 10-12下', sets: 4, rest: 90, part: '下胸／三頭', seatPinSetting: '', cue: '微前傾練下胸、打直練三頭，肩膀不往前扣死。' },
           { id: 'h3_2', name: '窄握高位下拉', mainMachine: '滑輪機', backups: [makeBackupObj('助力引體向上機', '背闊肌', '4組 × 10-12下', 4, 90)], target: '4組 × 10-12下', sets: 4, rest: 90, part: '背闊肌', seatPinSetting: '', cue: '拉至鎖骨或上胸，感受背闊肌兩側包覆感。' },
           { id: 'h3_3', name: '平板胸推', mainMachine: 'PANATTA Power Smith', backups: [makeBackupObj('坐姿胸推機', '胸肌', '3組 × 8-10下', 3, 120)], target: '3組 × 8-10下', sets: 3, rest: 120, part: '胸肌', seatPinSetting: '', cue: '手肘約 45 度夾角，下放控制、推起穩定。' },
-          { id: 'h3_4', name: '臉拉（Face Pull）', mainMachine: 'Precor FTS Glide', backups: [makeBackupObj('蝴蝶機反向飛鳥', '後三角', '3組 × 15下', 3, 60)], target: '3組 × 15下', sets: 3, rest: 60, part: '後三角', seatPinSetting: '', cue: '拉向眉心並做外旋動作，強化後三角與肩袖穩定。' },
-          { id: 'h3_5', name: '二頭彎舉', mainMachine: '二頭彎舉機', backups: [makeBackupObj('滑輪二頭彎舉', '二頭肌', '3組 × 12下', 3, 60)], target: '3組 × 12下', sets: 3, rest: 60, part: '二頭肌', seatPinSetting: '', cue: '大臂不前後晃動，頂峰收縮後慢放。' },
-          { id: 'h3_6', name: '過頭三頭伸展', mainMachine: '滑輪機', backups: [makeBackupObj('Freemotion 三頭下壓', '三頭長頭', '3組 × 12-15下', 3, 60)], target: '3組 × 12-15下', sets: 3, rest: 60, part: '三頭長頭', seatPinSetting: '', cue: '手肘朝前固定，伸展三頭長頭，避免肋骨外翻。' },
-          { id: 'h3_7', name: '器械捲腹', mainMachine: '捲腹機', backups: [makeBackupObj('滑輪跪姿捲腹', '核心', '3組 × 15下', 3, 60)], target: '3組 × 15下', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '靠腹直肌捲動胸口靠近骨盆，不用脖子硬拉。' }
+          { id: 'h3_4', name: '蝴蝶機反向飛鳥', mainMachine: 'Precor 蝴蝶機', backups: [makeBackupObj('Precor FTS Glide', '後三角／肩袖', '3組 × 15下', 3, 60, '臉拉：手肘高於手腕、拉向眉心並外旋停 1 秒。')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '後三角', seatPinSetting: '胸口貼護墊・椅高平肩', cue: '想著手肘往後外側打開不聳肩，最後幾下可到 RIR 0~1。' },
+          { id: 'h3_5', name: '滑輪側平舉', mainMachine: '滑輪機', backups: [makeBackupObj('器械側平舉機', '中三角', '3組 × 15下', 3, 60), makeBackupObj('啞鈴側平舉', '中三角', '3組 × 15下', 3, 60)], target: '3組 × 15下', sets: 3, rest: 60, part: '中三角', seatPinSetting: '滑輪最低格', cue: '手肘帶動向外抬至肩高，頂峰不甩動、全程維持張力。' },
+          { id: 'h3_6', name: '二頭彎舉', mainMachine: '二頭彎舉機', backups: [makeBackupObj('滑輪二頭彎舉', '二頭肌', '4組 × 12下', 4, 60)], target: '4組 × 12下', sets: 4, rest: 60, part: '二頭肌', seatPinSetting: '', cue: '大臂不前後晃動，頂峰收縮後慢放。' },
+          { id: 'h3_7', name: '過頭三頭伸展', mainMachine: '滑輪機', backups: [makeBackupObj('Freemotion 三頭下壓', '三頭長頭', '3組 × 12-15下', 3, 60)], target: '3組 × 12-15下', sets: 3, rest: 60, part: '三頭長頭', seatPinSetting: '', cue: '手肘朝前固定，伸展三頭長頭，避免肋骨外翻。' },
+          { id: 'h3_8', name: '器械捲腹', mainMachine: '捲腹機', backups: [makeBackupObj('滑輪跪姿捲腹', '核心', '3組 × 15下', 3, 60)], target: '3組 × 15下', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '靠腹直肌捲動胸口靠近骨盆，不用脖子硬拉。' }
         ]},
         { id: 'd4', short: 'D4 下肢B', title: 'Day 4｜下半身（臀腿後側）', exercises: [
           { id: 'h4_1', name: '臀推', mainMachine: 'Freemotion Smith Machine', backups: [makeBackupObj('臀推機', '臀大肌', '4組 × 10-12下', 4, 120)], target: '4組 × 10-12下', sets: 4, rest: 120, part: '臀大肌', seatPinSetting: '', cue: '頂峰做骨盆後傾夾臀，下巴微收避免腰椎超伸。' },
@@ -712,7 +712,7 @@
       name: '老婆課表',
       days: [
         { id: 'd1', short: 'D1 上肢A', title: 'Day 1｜上半身（美背肩線）', exercises: [
-          { id: 'w1_1', name: '坐姿胸推', mainMachine: 'Precor 坐姿胸推機', backups: [makeBackupObj('PANATTA Power Smith', '胸肌', '3組 × 10-12下', 3, 90)], target: '3組 × 10-12下', sets: 3, rest: 90, part: '胸肌', seatPinSetting: '', cue: '背部貼穩靠墊，推起時保留微彎，不聳肩。' },
+          { id: 'w1_1', name: '坐姿胸推', mainMachine: 'Precor 坐姿胸推機', backups: [makeBackupObj('PANATTA Power Smith（上斜）', '上胸', '3組 × 10-12下', 3, 90, '約 30° 上斜，推起來肩膀較不易代償。')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '胸肌', seatPinSetting: '', cue: '背部貼穩靠墊，推起時保留微彎，不聳肩。' },
           { id: 'w1_2', name: '高位下拉', mainMachine: 'Precor Diverging Lat Pulldown', backups: [makeBackupObj('窄握高位下拉', '背闊肌', '4組 × 10-12下', 4, 90)], target: '4組 × 10-12下', sets: 4, rest: 90, part: '背闊肌', seatPinSetting: '', cue: '先沉肩再下拉，手肘往斜下帶出美背線條。' },
           { id: 'w1_3', name: '坐姿划船', mainMachine: 'Precor 坐姿划船機', backups: [makeBackupObj('胸靠划船機', '中背', '3組 × 12下', 3, 90)], target: '3組 × 12下', sets: 3, rest: 90, part: '中背', seatPinSetting: '', cue: '肩胛往後夾緊，保持呼吸順暢不憋氣。' },
           { id: 'w1_4', name: '坐姿推肩', mainMachine: 'Precor 坐姿推肩機', backups: [makeBackupObj('啞鈴推肩', '肩膀', '3組 × 12下', 3, 90)], target: '3組 × 12下', sets: 3, rest: 90, part: '肩膀', seatPinSetting: '', cue: '核心收緊，推起不頂腰、不聳肩。' },

@@ -325,6 +325,9 @@
   .modal-backdrop.open { display: flex; }
   .modal-box { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--border-strong); border-radius: 20px; padding: 20px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6); }
   .modal-title { font-size: 1.06rem; font-weight: 900; margin: 0 0 12px; }
+  .modal-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .modal-head-row .modal-title { margin: 0; }
+  .btn-paste-mini { padding: 6px 10px; border-radius: 9px; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok); font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
   .field-group { margin-bottom: 11px; }
   .field-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
   .field-group input, .field-group textarea { width: 100%; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 0.9rem; }
@@ -451,10 +454,41 @@
 <!-- Add Backup Machine Modal -->
 <div class="modal-backdrop" id="backupMachineModal" onclick="closeModal('backupMachineModal')">
   <div class="modal-box" onclick="event.stopPropagation()">
-    <h3 class="modal-title" id="backupMachineTitle">新增備用器材</h3>
+    <div class="modal-head-row">
+      <h3 class="modal-title" id="backupMachineTitle">新增備用器材</h3>
+      <button type="button" class="btn-paste-mini" onclick="pasteCopiedIntoBackupModal()">📋 貼上已複製</button>
+    </div>
     <div class="field-group">
       <label>備用器材名稱</label>
       <input type="text" id="backupMachineInput" placeholder="例如：Precor 坐姿胸推機">
+    </div>
+    <div class="two-col-fields">
+      <div class="field-group">
+        <label>肌群部位</label>
+        <input type="text" id="backupPartInput" placeholder="例如：上胸">
+      </div>
+      <div class="field-group">
+        <label>目標組數／次數</label>
+        <input type="text" id="backupTargetInput" placeholder="例如：3組 × 12-15下">
+      </div>
+    </div>
+    <div class="two-col-fields">
+      <div class="field-group">
+        <label>組數（1～8）</label>
+        <input type="number" id="backupSetsInput" min="1" max="8" value="3">
+      </div>
+      <div class="field-group">
+        <label>休息秒數</label>
+        <input type="number" id="backupRestInput" min="15" max="300" step="5" value="90">
+      </div>
+    </div>
+    <div class="field-group">
+      <label>座位／插銷設定</label>
+      <input type="text" id="backupSeatInput" placeholder="例如：椅高 4、插銷第 5 格">
+    </div>
+    <div class="field-group">
+      <label>動作重點</label>
+      <textarea id="backupCueInput" placeholder="貼上或輸入動作重點"></textarea>
     </div>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('backupMachineModal')">取消</button>
@@ -681,8 +715,8 @@
   var MAX_HISTORY = 5;
   var CARDIO_TYPES = ['坡度快走', '橢圓機', '登階機', '臥式健身車', '直立式健身車', '飛輪', '慢跑'];
 
-  function makeBackupObj(machine, part, target, sets, rest, cue) {
-    return { machine: machine || '', part: part || '自訂', seatPinSetting: '', cue: cue || '', target: target || '3組 × 12-15下', sets: sets || 3, rest: rest || 90 };
+  function makeBackupObj(machine, part, target, sets, rest, cue, seatPinSetting) {
+    return { machine: machine || '', part: part || '自訂', seatPinSetting: seatPinSetting || '', cue: cue || '', target: target || '3組 × 12-15下', sets: sets || 3, rest: rest || 90 };
   }
 
   var DEFAULT_PROFILES = [
@@ -895,31 +929,31 @@
   /* Single Exercise Copy / Paste */
   window.copySingleExercise = function(exId) {
     var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return;
-    var ex = found.ex;
+    var ex = found.ex, view = getEffectiveView(prof, ex);
     var payload = {
       type: 'jiansen_single_ex_v1',
       exercise: {
         name: ex.name,
-        mainMachine: ex.mainMachine || ex.machine || '',
+        mainMachine: view.machine || ex.mainMachine || ex.machine || '',
         backups: Array.isArray(ex.backups) ? JSON.parse(JSON.stringify(ex.backups)) : [],
-        part: ex.part || '自訂',
-        seatPinSetting: ex.seatPinSetting || '',
-        cue: ex.cue || '',
-        target: ex.target || '3組 × 12-15下',
-        sets: ex.sets || 3,
-        rest: ex.rest || 90
+        part: view.part || ex.part || '自訂',
+        seatPinSetting: view.seatPinSetting || ex.seatPinSetting || '',
+        cue: view.cue || ex.cue || '',
+        target: view.target || ex.target || '3組 × 12-15下',
+        sets: view.sets || ex.sets || 3,
+        rest: view.rest || ex.rest || 90
       }
     };
     copiedExerciseCache = payload;
     var text = JSON.stringify(payload, null, 2);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function() {
-        showToast('已複製動作「' + ex.name + '」');
+        showToast('已複製「' + ex.name + '」');
       }, function() {
-        showToast('已暫存動作「' + ex.name + '」');
+        showToast('已暫存「' + ex.name + '」');
       });
     } else {
-      showToast('已暫存動作「' + ex.name + '」');
+      showToast('已暫存「' + ex.name + '」');
     }
   };
   window.openPasteExerciseModal = function() {
@@ -984,14 +1018,64 @@
     var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return;
     addBackupExId = exId; var count = Array.isArray(found.ex.backups) ? found.ex.backups.length : 0;
     document.getElementById('backupMachineTitle').textContent = found.ex.name + '｜新增備用器材 #' + (count + 1);
-    document.getElementById('backupMachineInput').value = ''; document.getElementById('backupMachineModal').classList.add('open');
+    document.getElementById('backupMachineInput').value = '';
+    document.getElementById('backupPartInput').value = found.ex.part || '';
+    document.getElementById('backupTargetInput').value = found.ex.target || '3組 × 12-15下';
+    document.getElementById('backupSetsInput').value = found.ex.sets || 3;
+    document.getElementById('backupRestInput').value = found.ex.rest || 90;
+    document.getElementById('backupSeatInput').value = '';
+    document.getElementById('backupCueInput').value = '';
+    document.getElementById('backupMachineModal').classList.add('open');
     setTimeout(function() { var inp = document.getElementById('backupMachineInput'); if (inp) inp.focus(); }, 100);
+  };
+  function applyCopiedObjToBackupModal(exObj) {
+    if (!exObj) return;
+    document.getElementById('backupMachineInput').value = exObj.mainMachine || exObj.machine || exObj.name || '';
+    document.getElementById('backupPartInput').value = exObj.part || '';
+    document.getElementById('backupTargetInput').value = exObj.target || '3組 × 12-15下';
+    document.getElementById('backupSetsInput').value = exObj.sets || 3;
+    document.getElementById('backupRestInput').value = exObj.rest || 90;
+    document.getElementById('backupSeatInput').value = exObj.seatPinSetting || '';
+    document.getElementById('backupCueInput').value = exObj.cue || '';
+  }
+  window.pasteCopiedIntoBackupModal = function() {
+    if (copiedExerciseCache && copiedExerciseCache.exercise) {
+      applyCopiedObjToBackupModal(copiedExerciseCache.exercise);
+      showToast('已貼上已複製的器材設定');
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function(txt) {
+        if (!txt) return showToast('目前沒有可貼上的動作');
+        try {
+          var parsed = JSON.parse(txt);
+          var exObj = (parsed && parsed.exercise) ? parsed.exercise : parsed;
+          if (exObj && (exObj.mainMachine || exObj.name)) {
+            applyCopiedObjToBackupModal(exObj);
+            showToast('已從剪貼簿貼上器材設定');
+          } else showToast('剪貼簿內容不是動作設定');
+        } catch (e) { showToast('剪貼簿內容不是動作設定'); }
+      }).catch(function() { showToast('目前沒有可貼上的動作'); });
+    } else {
+      showToast('目前沒有可貼上的動作');
+    }
   };
   window.saveBackupMachineModal = function() {
     if (!addBackupExId) return; var prof = getActiveProfile(), found = findExercise(prof, addBackupExId); if (!found) return;
     var val = document.getElementById('backupMachineInput').value.trim(); if (!val) return showToast('請輸入備用器材名稱');
+    var setsVal = parseInt(document.getElementById('backupSetsInput').value, 10), restVal = parseInt(document.getElementById('backupRestInput').value, 10);
+    var safeSets = (isNaN(setsVal) || setsVal < 1) ? 3 : Math.min(8, setsVal);
+    var safeRest = (isNaN(restVal) || restVal < 15) ? 90 : Math.min(300, restVal);
     pushUndo(); if (!Array.isArray(found.ex.backups)) found.ex.backups = [];
-    found.ex.backups.push(makeBackupObj(val, found.ex.part, found.ex.target, found.ex.sets, found.ex.rest));
+    found.ex.backups.push(makeBackupObj(
+      val,
+      document.getElementById('backupPartInput').value.trim() || found.ex.part || '自訂',
+      document.getElementById('backupTargetInput').value.trim() || found.ex.target || '3組 × 12-15下',
+      safeSets,
+      safeRest,
+      document.getElementById('backupCueInput').value.trim(),
+      document.getElementById('backupSeatInput').value.trim()
+    ));
     if (!prof.activeMachineIdx) prof.activeMachineIdx = {}; prof.activeMachineIdx[addBackupExId] = found.ex.backups.length;
     addBackupExId = null; saveState(); closeModal('backupMachineModal'); render(); showToast('已新增並切換至備用' + found.ex.backups.length);
   };

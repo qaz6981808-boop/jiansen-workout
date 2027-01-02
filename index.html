@@ -677,7 +677,7 @@
 (function() {
   'use strict';
 
-  var STORAGE_KEY = 'jiansen_workout_ab_v2';
+  var STORAGE_KEY = 'jiansen_workout_ab_v3';
   var MAX_HISTORY = 5;
   var CARDIO_TYPES = ['坡度快走', '橢圓機', '登階機', '臥式健身車', '直立式健身車', '飛輪', '慢跑'];
 
@@ -691,33 +691,105 @@
       name: '老婆課表',
       days: [
         { id: 'd1', short: 'D1 Upper A', title: 'D1｜Upper A（美背＋基礎胸型＋中束）', exercises: [
-          { id: 'wa1_1', name: '垂直拉（高位下拉）', mainMachine: 'Precor Diverging Lat Pulldown（雙軌分離式下拉機）', backups: [makeBackupObj('Panatta 槓片式高位下拉機', '背部', '3組 × 10-12下', 3, 90, '沉肩後收，拉至鎖骨或上胸', '', '垂直拉（高位下拉）')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '背部', seatPinSetting: '', cue: '主攻背闊肌線條與肩胛穩定，體力最好時先做' },
-          { id: 'wa1_2', name: '水平推（坐姿胸推）', mainMachine: 'Precor Converging Chest Press（聚攏式坐姿胸推機）', backups: [makeBackupObj('Panatta Super Horizontal Bench Press', '胸肌', '3組 × 10-12下', 3, 90, '維持整體胸肌厚度與防下垂', '', '水平推（坐姿胸推）')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '胸肌', seatPinSetting: '', cue: '維持整體胸肌厚度與支撐，推起保留微彎不鎖死' },
-          { id: 'wa1_3', name: '水平拉（坐姿划船）', mainMachine: 'Precor Diverging Seated Row（雙軌分離式坐姿划船機）', backups: [makeBackupObj('Panatta Low Row（胸靠低划船機）', '背部', '3組 × 10-12下', 3, 90, '夾緊肩胛停 1 秒，減少下背代償', '', '水平拉（坐姿划船）')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '背部', seatPinSetting: '', cue: '強化中背厚度、改善日常圓肩' },
-          { id: 'wa1_4', name: '側平舉（中束孤立）', mainMachine: 'Precor Lateral Raise（坐姿側平舉機）', backups: [makeBackupObj('Freemotion Genesis DS 滑輪側平舉', '肩部', '3組 × 12-15下', 3, 60, '手肘帶動抬至肩高，不甩動', '', '側平舉（中束孤立）')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩部', seatPinSetting: '', cue: '修飾肩膀寬度與頭肩比例' },
-          { id: 'wa1_5', name: '三頭下壓（手臂補強）', mainMachine: 'Freemotion Triceps Extension', backups: [makeBackupObj('Precor Seated Dip（坐姿三頭下壓）', '手臂', '2組 × 12-15下', 2, 60, '手肘夾緊肋側，緊實手臂後側', '', '三頭下壓（手臂補強）')], target: '2組 × 12-15下', sets: 2, rest: 60, part: '手臂', seatPinSetting: '', cue: '緊實手臂後側線條，視體力可加 1 組' }
+          { id: 'wa1_1', name: '垂直拉（高位下拉）', mainMachine: 'Precor Diverging Lat Pulldown（雙軌分離式下拉機）', backups: [
+            makeBackupObj('Panatta 槓片式高位下拉機', '背部', '3組 × 10-12下', 3, 90, '沉肩後收，拉至鎖骨或上胸', '', '垂直拉（高位下拉）'),
+            makeBackupObj('啞鈴｜直臂上拉（補助）', '背部', '3組 × 12-15下', 3, 60, '下拉無完全等價自由重量，此為輔助選項', '', '垂直拉（高位下拉）')
+          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '背部', seatPinSetting: '', cue: '主攻背闊肌線條與肩胛穩定，體力最好時先做' },
+          { id: 'wa1_2', name: '水平推（坐姿胸推）', mainMachine: 'Precor Converging Chest Press（聚攏式坐姿胸推機）', backups: [
+            makeBackupObj('Panatta Super Horizontal Bench Press', '胸肌', '3組 × 10-12下', 3, 90, '維持整體胸肌厚度與防下垂', '', '水平推（坐姿胸推）'),
+            makeBackupObj('啞鈴｜平板臥推', '胸肌', '3組 × 10-12下', 3, 90, '活動度最佳、可修左右肌力差', '', '水平推（坐姿胸推）'),
+            makeBackupObj('槓鈴｜平板臥推', '胸肌', '3組 × 8-10下', 3, 120, '適合穩定推進雙側力量', '', '水平推（坐姿胸推）')
+          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '胸肌', seatPinSetting: '', cue: '維持整體胸肌厚度與支撐，推起保留微彎不鎖死' },
+          { id: 'wa1_3', name: '水平拉（坐姿划船）', mainMachine: 'Precor Diverging Seated Row（雙軌分離式坐姿划船機）', backups: [
+            makeBackupObj('Panatta Low Row（胸靠低划船機）', '背部', '3組 × 10-12下', 3, 90, '夾緊肩胛停 1 秒，減少下背代償', '', '水平拉（坐姿划船）'),
+            makeBackupObj('啞鈴｜單手划船', '背部', '3組 × 10-12下/側', 3, 75, '單側支撐減少下背壓力', '', '水平拉（坐姿划船）'),
+            makeBackupObj('壺鈴｜單手划船', '背部', '3組 × 10-12下/側', 3, 75, '重心穩定，強化握力與核心抗旋轉', '', '水平拉（坐姿划船）')
+          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '背部', seatPinSetting: '', cue: '強化中背厚度、改善日常圓肩' },
+          { id: 'wa1_4', name: '側平舉（中束孤立）', mainMachine: 'Precor Lateral Raise（坐姿側平舉機）', backups: [
+            makeBackupObj('Freemotion Genesis DS 滑輪側平舉', '肩部', '3組 × 12-15下', 3, 60, '手肘帶動抬至肩高，不甩動', '', '側平舉（中束孤立）'),
+            makeBackupObj('啞鈴｜側平舉', '肩部', '3組 × 12-15下', 3, 60, '控制離心、避免聳肩借力', '', '側平舉（中束孤立）')
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩部', seatPinSetting: '', cue: '修飾肩膀寬度與頭肩比例' },
+          { id: 'wa1_5', name: '三頭下壓（手臂補強）', mainMachine: 'Freemotion Triceps Extension', backups: [
+            makeBackupObj('Precor Seated Dip（坐姿三頭下壓）', '手臂', '2組 × 12-15下', 2, 60, '手肘夾緊肋側，緊實手臂後側', '', '三頭下壓（手臂補強）'),
+            makeBackupObj('啞鈴｜過頭三頭伸展', '手臂', '2組 × 12-15下', 2, 60, '雙手或單手控制下放，拉長三頭長頭', '', '三頭下壓（手臂補強）')
+          ], target: '2組 × 12-15下', sets: 2, rest: 60, part: '手臂', seatPinSetting: '', cue: '緊實手臂後側線條，視體力可加 1 組' }
         ]},
         { id: 'd2', short: 'D2 Lower A', title: 'D2｜Lower A（膝主導為主＋臀側／內側＋核心）', exercises: [
-          { id: 'wa2_1', name: '腿推機／深蹲主項', mainMachine: 'Freemotion Squat（機械深蹲機）', backups: [makeBackupObj('Precor Leg Press（水平腿推機）', '臀腿', '3組 × 10-12下', 3, 120, '腳放中低位，膝蓋對齊腳尖', '', '腿推機／深蹲主項')], target: '3組 × 10-12下', sets: 3, rest: 120, part: '臀腿', seatPinSetting: '', cue: '膝主導主動作，建立全腿緊實基礎' },
-          { id: 'wa2_2', name: '腿屈伸（股四孤立）', mainMachine: 'Precor Leg Extension（坐姿腿伸展機）', backups: [makeBackupObj('Freemotion Leg Extension', '股四頭', '3組 × 12-15下', 3, 75, '頂峰停 1 秒、慢放 2～3 秒', '', '腿屈伸（股四孤立）')], target: '3組 × 12-15下', sets: 3, rest: 75, part: '股四頭', seatPinSetting: '', cue: '修飾大腿前側線條' },
-          { id: 'wa2_3', name: '髖外展（臀側雕塑）', mainMachine: 'Freemotion Hip Abduction / Adduction（外展模式）', backups: [makeBackupObj('Precor 滑輪側抬腿', '臀中肌', '3組 × 15-20下', 3, 60, '外展到底停 1 秒，不晃骨盆', '', '髖外展（臀側雕塑）')], target: '3組 × 15-20下', sets: 3, rest: 60, part: '臀中肌', seatPinSetting: '', cue: '雕塑臀側與骨盆穩定' },
-          { id: 'wa2_4', name: '髖內收（大腿內側）', mainMachine: 'Freemotion Hip Abduction / Adduction（內收模式）', backups: [makeBackupObj('Precor Leg Press（窄距輕重量）', '大腿內側', '2組 × 15-20下', 2, 60, '控制合攏速度', '', '髖內收（大腿內側）')], target: '2組 × 15-20下', sets: 2, rest: 60, part: '大腿內側', seatPinSetting: '', cue: '緊實大腿內側線條' },
-          { id: 'wa2_5', name: '死蟲式／核心', mainMachine: '墊上／核心區（死蟲式）', backups: [makeBackupObj('Precor Abdominal Crunch（輕重量）', '核心', '3組 × 12-15下', 3, 60, '下背貼地不拱腰', '', '死蟲式／核心')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '穩定骨盆與深層核心' }
+          { id: 'wa2_1', name: '腿推機／深蹲主項', mainMachine: 'Freemotion Squat（機械深蹲機）', backups: [
+            makeBackupObj('Precor Leg Press（水平腿推機）', '臀腿', '3組 × 10-12下', 3, 120, '腳放中低位，膝蓋對齊腳尖', '', '腿推機／深蹲主項'),
+            makeBackupObj('壺鈴｜高腳杯深蹲', '臀腿', '3組 × 12-15下', 3, 90, '重心穩、對下背友善', '', '腿推機／深蹲主項'),
+            makeBackupObj('啞鈴｜保加利亞分腿蹲', '臀腿', '3組 × 10-12下/側', 3, 90, '強化單腿穩定與臀腿線條', '', '腿推機／深蹲主項'),
+            makeBackupObj('槓鈴｜背槓深蹲', '臀腿', '3組 × 8-10下', 3, 120, '全身張力高，注意核心收緊', '', '腿推機／深蹲主項')
+          ], target: '3組 × 10-12下', sets: 3, rest: 120, part: '臀腿', seatPinSetting: '', cue: '膝主導主動作，建立全腿緊實基礎' },
+          { id: 'wa2_2', name: '腿屈伸（股四孤立）', mainMachine: 'Precor Leg Extension（坐姿腿伸展機）', backups: [
+            makeBackupObj('Freemotion Leg Extension', '股四頭', '3組 × 12-15下', 3, 75, '頂峰停 1 秒、慢放 2～3 秒', '', '腿屈伸（股四孤立）'),
+            makeBackupObj('啞鈴｜靠牆／高腳杯微蹲', '股四頭', '3組 × 12-15下', 3, 60, '機器排隊時的股四維持替代', '', '腿屈伸（股四孤立）')
+          ], target: '3組 × 12-15下', sets: 3, rest: 75, part: '股四頭', seatPinSetting: '', cue: '修飾大腿前側線條' },
+          { id: 'wa2_3', name: '髖外展（臀側雕塑）', mainMachine: 'Freemotion Hip Abduction / Adduction（外展模式）', backups: [
+            makeBackupObj('Precor 滑輪側抬腿', '臀中肌', '3組 × 15-20下', 3, 60, '外展到底停 1 秒，不晃骨盆', '', '髖外展（臀側雕塑）')
+          ], target: '3組 × 15-20下', sets: 3, rest: 60, part: '臀中肌', seatPinSetting: '', cue: '雕塑臀側與骨盆穩定' },
+          { id: 'wa2_4', name: '髖內收（大腿內側）', mainMachine: 'Freemotion Hip Abduction / Adduction（內收模式）', backups: [
+            makeBackupObj('Precor Leg Press（窄距輕重量）', '大腿內側', '2組 × 15-20下', 2, 60, '控制合攏速度', '', '髖內收（大腿內側）'),
+            makeBackupObj('壺鈴｜寬距相撲深蹲', '大腿內側', '2組 × 15下', 2, 60, '雙腳張開微外八，專注內側張力', '', '髖內收（大腿內側）')
+          ], target: '2組 × 15-20下', sets: 2, rest: 60, part: '大腿內側', seatPinSetting: '', cue: '緊實大腿內側線條' },
+          { id: 'wa2_5', name: '死蟲式／核心', mainMachine: '墊上／核心區（死蟲式）', backups: [
+            makeBackupObj('Precor Abdominal Crunch（輕重量）', '核心', '3組 × 12-15下', 3, 60, '下背貼地不拱腰', '', '死蟲式／核心'),
+            makeBackupObj('壺鈴｜農夫走路', '核心／握力', '3組 × 40秒', 3, 60, '肩膀下沉不聳肩，核心收緊直行', '', '死蟲式／核心')
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '穩定骨盆與深層核心' }
         ]},
         { id: 'd3', short: 'D3 Upper B', title: 'D3｜Upper B（紋理雕塑＋上斜胸推＋後束）', exercises: [
-          { id: 'wa3_1', name: '水平拉（胸靠划船）', mainMachine: 'Panatta Super Rowing（槓片式划船機）', backups: [makeBackupObj('Precor Diverging Seated Row', '背部', '3組 × 10-12下', 3, 90, '改善菱形肌與上背厚度', '', '水平拉（胸靠划船）')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '背部', seatPinSetting: '', cue: '先做划船建立背肌張力，改善圓肩' },
-          { id: 'wa3_2', name: '上斜胸推', mainMachine: 'Freemotion Smith Machine（史密斯上斜）', backups: [makeBackupObj('Precor Converging Chest Press', '上胸', '3組 × 10-12下', 3, 90, '30° 微上斜，專注鎖骨下方', '', '上斜胸推')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '上胸', seatPinSetting: '', cue: '強化上胸與鎖骨線條' },
-          { id: 'wa3_3', name: '蝴蝶機夾胸', mainMachine: 'Hoist ROC-IT Pec Fly（蝴蝶機）', backups: [makeBackupObj('Precor FTS Glide（低位夾胸）', '胸肌', '2組 × 12-15下', 2, 60, '頂峰停 1 秒，不硬擠肩關節', '', '蝴蝶機夾胸')], target: '2組 × 12-15下', sets: 2, rest: 60, part: '胸肌', seatPinSetting: '', cue: '補強內胸與胸型收斂' },
-          { id: 'wa3_4', name: '坐姿推肩', mainMachine: 'Precor Converging Shoulder Press', backups: [makeBackupObj('Freemotion Shoulder Press', '肩部', '3組 × 10-12下', 3, 90, '核心收緊、不頂腰', '', '坐姿推肩')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '肩部', seatPinSetting: '', cue: '整體推肩力量與肩線立體度' },
-          { id: 'wa3_5', name: '反向飛鳥（後束）', mainMachine: 'Freemotion Pec Fly / Rear Delt（反向飛鳥）', backups: [makeBackupObj('Precor FTS Glide（臉拉 Face Pull）', '後三角', '3組 × 15下', 3, 60, '拉向眉心外旋，改善圓肩', '', '反向飛鳥（後束）')], target: '3組 × 15下', sets: 3, rest: 60, part: '後三角', seatPinSetting: '', cue: '立體肩部輪廓、平衡推舉代償' },
-          { id: 'wa3_6', name: '二頭彎舉（手臂補強）', mainMachine: 'Precor Biceps Curl', backups: [makeBackupObj('Freemotion Biceps Curl', '手臂', '2組 × 12-15下', 2, 60, '大臂固定不晃動', '', '二頭彎舉（手臂補強）')], target: '2組 × 12-15下', sets: 2, rest: 60, part: '手臂', seatPinSetting: '', cue: '緊實手臂前側線條' }
+          { id: 'wa3_1', name: '水平拉（胸靠划船）', mainMachine: 'Panatta Super Rowing（槓片式划船機）', backups: [
+            makeBackupObj('Precor Diverging Seated Row', '背部', '3組 × 10-12下', 3, 90, '改善菱形肌與上背厚度', '', '水平拉（胸靠划船）'),
+            makeBackupObj('啞鈴｜單手划船', '背部', '3組 × 10-12下/側', 3, 75, '單邊支撐，減少下背疲勞', '', '水平拉（胸靠划船）'),
+            makeBackupObj('槓鈴｜俯身划船', '背部', '3組 × 8-10下', 3, 90, '核心穩定不弓背，感受中背發力', '', '水平拉（胸靠划船）')
+          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '背部', seatPinSetting: '', cue: '先做划船建立背肌張力，改善圓肩' },
+          { id: 'wa3_2', name: '上斜胸推', mainMachine: 'Freemotion Smith Machine（史密斯上斜）', backups: [
+            makeBackupObj('Precor Converging Chest Press', '上胸', '3組 × 10-12下', 3, 90, '30° 微上斜，專注鎖骨下方', '', '上斜胸推'),
+            makeBackupObj('啞鈴｜上斜臥推', '上胸', '3組 × 10-12下', 3, 90, '約 30°，肩膀較不易代償', '', '上斜胸推'),
+            makeBackupObj('槓鈴｜上斜臥推', '上胸', '3組 × 8-10下', 3, 120, '下放至鎖骨中下緣', '', '上斜胸推')
+          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '上胸', seatPinSetting: '', cue: '強化上胸與鎖骨線條' },
+          { id: 'wa3_3', name: '蝴蝶機夾胸', mainMachine: 'Hoist ROC-IT Pec Fly（蝴蝶機）', backups: [
+            makeBackupObj('Precor FTS Glide（低位夾胸）', '胸肌', '2組 × 12-15下', 2, 60, '頂峰停 1 秒，不硬擠肩關節', '', '蝴蝶機夾胸'),
+            makeBackupObj('啞鈴｜上斜飛鳥', '胸肌', '2組 × 12-15下', 2, 60, '大臂微彎、拉開胸肌控制回放', '', '蝴蝶機夾胸')
+          ], target: '2組 × 12-15下', sets: 2, rest: 60, part: '胸肌', seatPinSetting: '', cue: '補強內胸與胸型收斂' },
+          { id: 'wa3_4', name: '坐姿推肩', mainMachine: 'Precor Converging Shoulder Press', backups: [
+            makeBackupObj('Freemotion Shoulder Press', '肩部', '3組 × 10-12下', 3, 90, '核心收緊、不頂腰', '', '坐姿推肩'),
+            makeBackupObj('啞鈴｜坐姿推肩', '肩部', '3組 × 10-12下', 3, 90, '手肘微往前收，保護肩關節', '', '坐姿推肩'),
+            makeBackupObj('壺鈴｜單手推肩（Rack 持鈴）', '肩部／核心', '3組 × 10-12下/側', 3, 75, '同時訓練核心抗側屈與肩穩定', '', '坐姿推肩')
+          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '肩部', seatPinSetting: '', cue: '整體推肩力量與肩線立體度' },
+          { id: 'wa3_5', name: '反向飛鳥（後束）', mainMachine: 'Freemotion Pec Fly / Rear Delt（反向飛鳥）', backups: [
+            makeBackupObj('Precor FTS Glide（臉拉 Face Pull）', '後三角', '3組 × 15下', 3, 60, '拉向眉心外旋，改善圓肩', '', '反向飛鳥（後束）'),
+            makeBackupObj('啞鈴｜俯身反向飛鳥', '後三角', '3組 × 12-15下', 3, 60, '輕重量慢放，不靠慣性甩動', '', '反向飛鳥（後束）')
+          ], target: '3組 × 15下', sets: 3, rest: 60, part: '後三角', seatPinSetting: '', cue: '立體肩部輪廓、平衡推舉代償' },
+          { id: 'wa3_6', name: '二頭彎舉（手臂補強）', mainMachine: 'Precor Biceps Curl', backups: [
+            makeBackupObj('Freemotion Biceps Curl', '手臂', '2組 × 12-15下', 2, 60, '大臂固定不晃動', '', '二頭彎舉（手臂補強）'),
+            makeBackupObj('啞鈴｜二頭彎舉', '手臂', '2組 × 12-15下', 2, 60, '可做錘式或旋外彎舉', '', '二頭彎舉（手臂補強）'),
+            makeBackupObj('槓鈴｜EZ 槓彎舉', '手臂', '2組 × 10-12下', 2, 60, '手腕壓力低', '', '二頭彎舉（手臂補強）')
+          ], target: '2組 × 12-15下', sets: 2, rest: 60, part: '手臂', seatPinSetting: '', cue: '緊實手臂前側線條' }
         ]},
         { id: 'd4', short: 'D4 Lower B', title: 'D4｜Lower B（髖主導為主＋臀腿後側＋核心）', exercises: [
-          { id: 'wa4_1', name: '臀推／RDL 主項', mainMachine: 'Freemotion Smith Machine（史密斯臀推／RDL）', backups: [makeBackupObj('Precor Roman Chair（45 度羅馬椅）', '臀大肌', '4組 × 10-12下', 4, 120, '頂峰夾臀停 1 秒，下巴微收', '', '臀推／RDL 主項')], target: '4組 × 10-12下', sets: 4, rest: 120, part: '臀大肌', seatPinSetting: '', cue: '髖主導主動作，強化臀型飽滿度' },
-          { id: 'wa4_2', name: '高腳位腿推', mainMachine: 'Precor Leg Press（腳放高位）', backups: [makeBackupObj('Freemotion Smith 分腿蹲', '臀腿', '2組 × 10-12下/側', 2, 90, '重心偏腳跟與臀腿後側', '', '高腳位腿推')], target: '2組 × 10-12下', sets: 2, rest: 90, part: '臀腿', seatPinSetting: '', cue: '緊實臀腿交界線條' },
-          { id: 'wa4_3', name: '腿後勾（腿後側）', mainMachine: 'Precor 俯臥腿後勾機', backups: [makeBackupObj('Freemotion Seated Leg Curl', '腿後肌', '3組 × 12-15下', 3, 75, '髖部壓穩不翹起', '', '腿後勾（腿後側）')], target: '3組 × 12-15下', sets: 3, rest: 75, part: '腿後肌', seatPinSetting: '', cue: '主攻大腿後側與腿型修長' },
-          { id: 'wa4_4', name: '站姿提踵（備案分腿蹲）', mainMachine: 'PANATTA Standing Calf', backups: [makeBackupObj('Freemotion Smith Machine', '小腿', '2組 × 15-20下', 2, 60, '底部拉長、頂峰停 1 秒', '', '站姿提踵（備案分腿蹲）')], target: '2組 × 15-20下', sets: 2, rest: 60, part: '小腿', seatPinSetting: '', cue: '輕量高次數修飾小腿' },
-          { id: 'wa4_5', name: '棒式核心', mainMachine: '墊上棒式支撐', backups: [makeBackupObj('Precor Back Extension', '核心', '3組 × 40-50秒', 3, 60, '骨盆微後傾、不塌腰', '', '棒式核心')], target: '3組 × 40-50秒', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '收尾核心耐力' }
+          { id: 'wa4_1', name: '臀推／RDL 主項', mainMachine: 'Freemotion Smith Machine（史密斯臀推／RDL）', backups: [
+            makeBackupObj('Precor Roman Chair（45 度羅馬椅）', '臀大肌', '4組 × 10-12下', 4, 120, '頂峰夾臀停 1 秒，下巴微收', '', '臀推／RDL 主項'),
+            makeBackupObj('槓鈴｜羅馬尼亞硬舉 (RDL)', '臀腿後側', '3組 × 8-10下', 3, 120, '髖部後推到底，脊椎中立', '', '臀推／RDL 主項'),
+            makeBackupObj('啞鈴｜羅馬尼亞硬舉 (RDL)', '臀腿後側', '3組 × 10-12下', 3, 90, '控制離心，對下背更友善', '', '臀推／RDL 主項'),
+            makeBackupObj('壺鈴｜盪壺 (Swing)', '臀腿爆發', '3組 × 15下', 3, 60, '靠髖部發力甩動，兼顧心肺', '', '臀推／RDL 主項')
+          ], target: '4組 × 10-12下', sets: 4, rest: 120, part: '臀大肌', seatPinSetting: '', cue: '髖主導主動作，強化臀型飽滿度' },
+          { id: 'wa4_2', name: '高腳位腿推', mainMachine: 'Precor Leg Press（腳放高位）', backups: [
+            makeBackupObj('Freemotion Smith 分腿蹲', '臀腿', '2組 × 10-12下/側', 2, 90, '重心偏腳跟與臀腿後側', '', '高腳位腿推'),
+            makeBackupObj('啞鈴｜弓箭步／分腿蹲', '臀腿', '2組 × 10-12下/側', 2, 75, '緊實臀腿交界線條', '', '高腳位腿推')
+          ], target: '2組 × 10-12下', sets: 2, rest: 90, part: '臀腿', seatPinSetting: '', cue: '緊實臀腿交界線條' },
+          { id: 'wa4_3', name: '腿後勾（腿後側）', mainMachine: 'Precor 俯臥腿後勾機', backups: [
+            makeBackupObj('Freemotion Seated Leg Curl', '腿後肌', '3組 × 12-15下', 3, 75, '髖部壓穩不翹起', '', '腿後勾（腿後側）'),
+            makeBackupObj('壺鈴｜單手 RDL（輕重量）', '腿後肌', '3組 × 12下/側', 3, 60, '無機器時的單側後側替代', '', '腿後勾（腿後側）')
+          ], target: '3組 × 12-15下', sets: 3, rest: 75, part: '腿後肌', seatPinSetting: '', cue: '主攻大腿後側與腿型修長' },
+          { id: 'wa4_4', name: '站姿提踵（備案分腿蹲）', mainMachine: 'PANATTA Standing Calf', backups: [
+            makeBackupObj('Freemotion Smith Machine', '小腿', '2組 × 15-20下', 2, 60, '底部拉長、頂峰停 1 秒', '', '站姿提踵（備案分腿蹲）'),
+            makeBackupObj('啞鈴｜單腳／雙腳提踵', '小腿', '2組 × 15-20下', 2, 60, '手扶固定物穩定節奏', '', '站姿提踵（備案分腿蹲）')
+          ], target: '2組 × 15-20下', sets: 2, rest: 60, part: '小腿', seatPinSetting: '', cue: '輕量高次數修飾小腿' },
+          { id: 'wa4_5', name: '棒式核心', mainMachine: '墊上棒式支撐', backups: [
+            makeBackupObj('Precor Back Extension', '核心', '3組 × 40-50秒', 3, 60, '骨盆微後傾、不塌腰', '', '棒式核心'),
+            makeBackupObj('壺鈴｜農夫走路', '核心／握力', '3組 × 40秒', 3, 60, '核心繃緊，步伐平穩', '', '棒式核心')
+          ], target: '3組 × 40-50秒', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '收尾核心耐力' }
         ]}
       ],
       done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, history: {}, cardio: {}, order: {},
@@ -728,34 +800,106 @@
       name: '四日課表 (A/B)',
       days: [
         { id: 'd1', short: 'D1 Upper A', title: 'D1｜Upper A（偏大重量、水平推拉為主）', exercises: [
-          { id: 'ab1_1', name: '胸推機', mainMachine: 'Precor Converging Chest Press（聚攏式坐姿胸推機）', backups: [makeBackupObj('Panatta Super Horizontal Bench Press', '水平推（胸整體）', '3組 × 8-10下', 3, 120, '', '', '胸推機')], target: '3組 × 8-10下', sets: 3, rest: 120, part: '水平推（胸整體）', seatPinSetting: '', cue: '主攻整體胸肌厚度與最大肌力' },
-          { id: 'ab1_2', name: '划船機', mainMachine: 'Panatta Low Row', backups: [makeBackupObj('Precor Diverging Seated Row', '水平拉（背厚度）', '3組 × 8-10下', 3, 90, '', '', '划船機')], target: '3組 × 8-10下', sets: 3, rest: 90, part: '水平拉（背厚度）', seatPinSetting: '', cue: '胸靠設計降低下背代償' },
-          { id: 'ab1_3', name: '輔助下拉', mainMachine: 'Precor Diverging Lat Pulldown', backups: [makeBackupObj('Freemotion Lat Pulldown', '輔助垂直拉', '3組 × 10-12下', 3, 90, '', '', '輔助下拉')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '輔助垂直拉', seatPinSetting: '', cue: '輔助刺激背闊肌' },
-          { id: 'ab1_4', name: '肩推機', mainMachine: 'Precor Converging Shoulder Press', backups: [makeBackupObj('Freemotion Shoulder Press', '肩推', '3組 × 8-10下', 3, 90, '', '', '肩推機')], target: '3組 × 8-10下', sets: 3, rest: 90, part: '肩推', seatPinSetting: '', cue: '穿插拉背動作後再推' },
-          { id: 'ab1_5', name: '蝴蝶機', mainMachine: 'Hoist ROC-IT Pec Fly', backups: [makeBackupObj('Freemotion Pec Fly / Rear Delt', '胸肌孤立', '3組 × 12-15下', 3, 60, '', '', '蝴蝶機')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '胸肌孤立', seatPinSetting: '', cue: '補強內胸收縮與夾胸感' },
-          { id: 'ab1_6', name: '二頭彎舉', mainMachine: 'Precor Biceps Curl', backups: [makeBackupObj('Freemotion Biceps Curl', '手臂', '3組 × 10-12下', 3, 60, '', '', '二頭彎舉')], target: '3組 × 10-12下', sets: 3, rest: 60, part: '手臂', seatPinSetting: '', cue: '補 1 個二頭孤立動作' }
+          { id: 'ab1_1', name: '胸推機', mainMachine: 'Precor Converging Chest Press（聚攏式坐姿胸推機）', backups: [
+            makeBackupObj('Panatta Super Horizontal Bench Press', '水平推（胸整體）', '3組 × 8-10下', 3, 120, '', '', '胸推機'),
+            makeBackupObj('啞鈴｜平板臥推', '水平推（胸整體）', '3組 × 8-10下', 3, 120, '活動度最佳、修左右不對稱', '', '胸推機'),
+            makeBackupObj('槓鈴｜平板臥推', '水平推（胸整體）', '3組 × 8-10下', 3, 120, '雙側最大肌力主項替代', '', '胸推機')
+          ], target: '3組 × 8-10下', sets: 3, rest: 120, part: '水平推（胸整體）', seatPinSetting: '', cue: '主攻整體胸肌厚度與最大肌力' },
+          { id: 'ab1_2', name: '划船機', mainMachine: 'Panatta Low Row', backups: [
+            makeBackupObj('Precor Diverging Seated Row', '水平拉（背厚度）', '3組 × 8-10下', 3, 90, '', '', '划船機'),
+            makeBackupObj('啞鈴｜單手划船', '水平拉（背厚度）', '3組 × 10-12下/側', 3, 90, '單手支撐降低下背代償', '', '划船機'),
+            makeBackupObj('槓鈴｜俯身划船', '水平拉（背厚度）', '3組 × 8-10下', 3, 90, '強化中背厚度', '', '划船機'),
+            makeBackupObj('壺鈴｜單手划船', '水平拉（背厚度）', '3組 × 10-12下/側', 3, 75, '強化握力與核心抗旋轉', '', '划船機')
+          ], target: '3組 × 8-10下', sets: 3, rest: 90, part: '水平拉（背厚度）', seatPinSetting: '', cue: '胸靠設計降低下背代償' },
+          { id: 'ab1_3', name: '輔助下拉', mainMachine: 'Precor Diverging Lat Pulldown', backups: [
+            makeBackupObj('Freemotion Lat Pulldown', '輔助垂直拉', '3組 × 10-12下', 3, 90, '', '', '輔助下拉')
+          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '輔助垂直拉', seatPinSetting: '', cue: '輔助刺激背闊肌' },
+          { id: 'ab1_4', name: '肩推機', mainMachine: 'Precor Converging Shoulder Press', backups: [
+            makeBackupObj('Freemotion Shoulder Press', '肩推', '3組 × 8-10下', 3, 90, '', '', '肩推機'),
+            makeBackupObj('啞鈴｜坐姿推肩', '肩推', '3組 × 8-10下', 3, 90, '肩關節軌跡更自然', '', '肩推機'),
+            makeBackupObj('壺鈴｜單手推肩（Rack 持鈴）', '肩推／核心', '3組 × 10下/側', 3, 75, '練肩穩定與核心', '', '肩推機')
+          ], target: '3組 × 8-10下', sets: 3, rest: 90, part: '肩推', seatPinSetting: '', cue: '穿插拉背動作後再推' },
+          { id: 'ab1_5', name: '蝴蝶機', mainMachine: 'Hoist ROC-IT Pec Fly', backups: [
+            makeBackupObj('Freemotion Pec Fly / Rear Delt', '胸肌孤立', '3組 × 12-15下', 3, 60, '', '', '蝴蝶機'),
+            makeBackupObj('啞鈴｜平板胸飛鳥', '胸肌孤立', '3組 × 12-15下', 3, 60, '大臂微彎控制離心', '', '蝴蝶機')
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '胸肌孤立', seatPinSetting: '', cue: '補強內胸收縮與夾胸感' },
+          { id: 'ab1_6', name: '二頭彎舉', mainMachine: 'Precor Biceps Curl', backups: [
+            makeBackupObj('Freemotion Biceps Curl', '手臂', '3組 × 10-12下', 3, 60, '', '', '二頭彎舉'),
+            makeBackupObj('啞鈴｜二頭彎舉', '手臂', '3組 × 10-12下', 3, 60, '', '', '二頭彎舉'),
+            makeBackupObj('槓鈴｜EZ 槓彎舉', '手臂', '3組 × 10-12下', 3, 60, '', '', '二頭彎舉')
+          ], target: '3組 × 10-12下', sets: 3, rest: 60, part: '手臂', seatPinSetting: '', cue: '補 1 個二頭孤立動作' }
         ]},
         { id: 'd2', short: 'D2 Lower A', title: 'D2｜Lower A（膝主導為主、股四頭優先）', exercises: [
-          { id: 'ab2_1', name: '深蹲機', mainMachine: 'Freemotion Squat', backups: [makeBackupObj('Precor Leg Press', '深蹲類主動作', '3組 × 8-10下', 3, 120, '', '', '深蹲機')], target: '3組 × 8-10下', sets: 3, rest: 120, part: '深蹲類主動作', seatPinSetting: '', cue: '膝主導主動作' },
-          { id: 'ab2_2', name: '腿屈伸', mainMachine: 'Precor Leg Extension', backups: [makeBackupObj('Freemotion Leg Extension', '股四頭孤立', '3組 × 10-12下', 3, 75, '', '', '腿屈伸')], target: '3組 × 10-12下', sets: 3, rest: 75, part: '股四頭孤立', seatPinSetting: '', cue: '強化大腿前側線條' },
-          { id: 'ab2_3', name: '腿後勾', mainMachine: 'Freemotion Seated Leg Curl', backups: [makeBackupObj('Precor Prone Leg Curl', '腿後孤立補強', '3組 × 10-12下', 3, 75, '', '', '腿後勾')], target: '3組 × 10-12下', sets: 3, rest: 75, part: '腿後孤立補強', seatPinSetting: '', cue: '坐姿預拉伸腿後側' },
-          { id: 'ab2_4', name: '站姿提踵', mainMachine: 'PANATTA Standing Calf', backups: [makeBackupObj('Freemotion Smith Machine', '小腿', '3組 × 12-15下', 3, 60, '', '', '站姿提踵')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '小腿', seatPinSetting: '', cue: '底部與頂峰各停 1 秒' },
-          { id: 'ab2_5', name: '捲腹機', mainMachine: 'Precor Abdominal Crunch', backups: [makeBackupObj('Freemotion Torso Rotation', '核心', '3組 × 12-15下', 3, 60, '', '', '捲腹機')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '負重捲腹對腹直肌刺激最直接' }
+          { id: 'ab2_1', name: '深蹲機', mainMachine: 'Freemotion Squat', backups: [
+            makeBackupObj('Precor Leg Press', '深蹲類主動作', '3組 × 8-10下', 3, 120, '', '', '深蹲機'),
+            makeBackupObj('槓鈴｜背槓／前槓深蹲', '深蹲類主動作', '3組 × 8-10下', 3, 120, '', '', '深蹲機'),
+            makeBackupObj('壺鈴｜高腳杯深蹲', '深蹲類主動作', '3組 × 12-15下', 3, 90, '', '', '深蹲機'),
+            makeBackupObj('啞鈴｜保加利亞分腿蹲', '深蹲類主動作', '3組 × 10下/側', 3, 90, '', '', '深蹲機')
+          ], target: '3組 × 8-10下', sets: 3, rest: 120, part: '深蹲類主動作', seatPinSetting: '', cue: '膝主導主動作' },
+          { id: 'ab2_2', name: '腿屈伸', mainMachine: 'Precor Leg Extension', backups: [
+            makeBackupObj('Freemotion Leg Extension', '股四頭孤立', '3組 × 10-12下', 3, 75, '', '', '腿屈伸')
+          ], target: '3組 × 10-12下', sets: 3, rest: 75, part: '股四頭孤立', seatPinSetting: '', cue: '強化大腿前側線條' },
+          { id: 'ab2_3', name: '腿後勾', mainMachine: 'Freemotion Seated Leg Curl', backups: [
+            makeBackupObj('Precor Prone Leg Curl', '腿後孤立補強', '3組 × 10-12下', 3, 75, '', '', '腿後勾')
+          ], target: '3組 × 10-12下', sets: 3, rest: 75, part: '腿後孤立補強', seatPinSetting: '', cue: '坐姿預拉伸腿後側' },
+          { id: 'ab2_4', name: '站姿提踵', mainMachine: 'PANATTA Standing Calf', backups: [
+            makeBackupObj('Freemotion Smith Machine', '小腿', '3組 × 12-15下', 3, 60, '', '', '站姿提踵'),
+            makeBackupObj('啞鈴｜站姿提踵', '小腿', '3組 × 15下', 3, 60, '', '', '站姿提踵')
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '小腿', seatPinSetting: '', cue: '底部與頂峰各停 1 秒' },
+          { id: 'ab2_5', name: '捲腹機', mainMachine: 'Precor Abdominal Crunch', backups: [
+            makeBackupObj('Freemotion Torso Rotation', '核心', '3組 × 12-15下', 3, 60, '', '', '捲腹機'),
+            makeBackupObj('壺鈴｜農夫走路', '核心／握力', '3組 × 40秒', 3, 60, '', '', '捲腹機')
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '負重捲腹對腹直肌刺激最直接' }
         ]},
         { id: 'd3', short: 'D3 Upper B', title: 'D3｜Upper B（偏中重量、上斜與垂直推拉為主）', exercises: [
-          { id: 'ab3_1', name: '史密斯上斜胸推', mainMachine: 'Freemotion Smith Machine', backups: [makeBackupObj('Precor FTS Glide', '上斜推', '3組 × 10-12下', 3, 90, '', '', '史密斯上斜胸推')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '上斜推', seatPinSetting: '', cue: '補強上胸鎖骨部' },
-          { id: 'ab3_2', name: '高位下拉', mainMachine: 'Panatta 槓片式高位下拉機', backups: [makeBackupObj('Precor Diverging Lat Pulldown', '垂直拉', '3組 × 10-12下', 3, 90, '', '', '高位下拉')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '垂直拉', seatPinSetting: '', cue: '主攻背闊肌外側' },
-          { id: 'ab3_3', name: '划船機', mainMachine: 'Panatta Super Rowing', backups: [makeBackupObj('Freemotion Seated Row', '輔助水平拉', '3組 × 10-12下', 3, 90, '', '', '划船機')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '輔助水平拉', seatPinSetting: '', cue: '輔助維持背肌中下束厚度' },
-          { id: 'ab3_4', name: '側平舉', mainMachine: 'Precor Lateral Raise', backups: [makeBackupObj('Panatta Standing Multi Flight', '肩中束孤立', '3組 × 12-15下', 3, 60, '', '', '側平舉')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩中束孤立', seatPinSetting: '', cue: '修飾肩膀寬度' },
-          { id: 'ab3_5', name: '反向飛鳥', mainMachine: 'Freemotion Pec Fly / Rear Delt', backups: [makeBackupObj('Precor FTS Glide', '肩後束孤立', '3組 × 12-15下', 3, 60, '', '', '反向飛鳥')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩後束孤立', seatPinSetting: '', cue: '強化後三角' },
-          { id: 'ab3_6', name: '三頭伸展', mainMachine: 'Freemotion Triceps Extension', backups: [makeBackupObj('Precor Seated Dip', '手臂', '3組 × 10-12下', 3, 60, '', '', '三頭伸展')], target: '3組 × 10-12下', sets: 3, rest: 60, part: '手臂', seatPinSetting: '', cue: '補 1 個三頭孤立動作' }
+          { id: 'ab3_1', name: '史密斯上斜胸推', mainMachine: 'Freemotion Smith Machine', backups: [
+            makeBackupObj('Precor FTS Glide', '上斜推', '3組 × 10-12下', 3, 90, '', '', '史密斯上斜胸推'),
+            makeBackupObj('啞鈴｜上斜臥推', '上斜推', '3組 × 10-12下', 3, 90, '', '', '史密斯上斜胸推'),
+            makeBackupObj('槓鈴｜上斜臥推', '上斜推', '3組 × 8-10下', 3, 120, '', '', '史密斯上斜胸推')
+          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '上斜推', seatPinSetting: '', cue: '補強上胸鎖骨部' },
+          { id: 'ab3_2', name: '高位下拉', mainMachine: 'Panatta 槓片式高位下拉機', backups: [
+            makeBackupObj('Precor Diverging Lat Pulldown', '垂直拉', '3組 × 10-12下', 3, 90, '', '', '高位下拉')
+          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '垂直拉', seatPinSetting: '', cue: '主攻背闊肌外側' },
+          { id: 'ab3_3', name: '划船機', mainMachine: 'Panatta Super Rowing', backups: [
+            makeBackupObj('Freemotion Seated Row', '輔助水平拉', '3組 × 10-12下', 3, 90, '', '', '划船機'),
+            makeBackupObj('啞鈴｜單手划船', '輔助水平拉', '3組 × 10-12下/側', 3, 75, '', '', '划船機'),
+            makeBackupObj('壺鈴｜單手划船', '輔助水平拉', '3組 × 10-12下/側', 3, 75, '', '', '划船機')
+          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '輔助水平拉', seatPinSetting: '', cue: '輔助維持背肌中下束厚度' },
+          { id: 'ab3_4', name: '側平舉', mainMachine: 'Precor Lateral Raise', backups: [
+            makeBackupObj('Panatta Standing Multi Flight', '肩中束孤立', '3組 × 12-15下', 3, 60, '', '', '側平舉'),
+            makeBackupObj('啞鈴｜側平舉', '肩中束孤立', '3組 × 12-15下', 3, 60, '', '', '側平舉')
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩中束孤立', seatPinSetting: '', cue: '修飾肩膀寬度' },
+          { id: 'ab3_5', name: '反向飛鳥', mainMachine: 'Freemotion Pec Fly / Rear Delt', backups: [
+            makeBackupObj('Precor FTS Glide', '肩後束孤立', '3組 × 12-15下', 3, 60, '', '', '反向飛鳥'),
+            makeBackupObj('啞鈴｜俯身反向飛鳥', '肩後束孤立', '3組 × 12-15下', 3, 60, '', '', '反向飛鳥')
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩後束孤立', seatPinSetting: '', cue: '強化後三角' },
+          { id: 'ab3_6', name: '三頭伸展', mainMachine: 'Freemotion Triceps Extension', backups: [
+            makeBackupObj('Precor Seated Dip', '手臂', '3組 × 10-12下', 3, 60, '', '', '三頭伸展'),
+            makeBackupObj('啞鈴｜過頭三頭伸展', '手臂', '3組 × 10-12下', 3, 60, '', '', '三頭伸展')
+          ], target: '3組 × 10-12下', sets: 3, rest: 60, part: '手臂', seatPinSetting: '', cue: '補 1 個三頭孤立動作' }
         ]},
         { id: 'd4', short: 'D4 Lower B', title: 'D4｜Lower B（髖主導為主、臀腿後側優先）', exercises: [
-          { id: 'ab4_1', name: '羅馬椅／RDL', mainMachine: 'Precor Roman Chair', backups: [makeBackupObj('Freemotion Smith Machine', '髖主導主動作', '3組 × 8-10下', 3, 120, '', '', '羅馬椅／RDL')], target: '3組 × 8-10下', sets: 3, rest: 120, part: '髖主導主動作', seatPinSetting: '', cue: '專注臀大肌與腿後側拉扯感' },
-          { id: 'ab4_2', name: '腿推機', mainMachine: 'Freemotion Leg Press', backups: [makeBackupObj('Precor Leg Press', '腿推輔助', '3組 × 8-10下', 3, 120, '', '', '腿推機')], target: '3組 × 8-10下', sets: 3, rest: 120, part: '腿推輔助', seatPinSetting: '', cue: '腳位放高帶到臀腿後側' },
-          { id: 'ab4_3', name: '髖外展／內收', mainMachine: 'Freemotion Hip Abduction / Adduction', backups: [makeBackupObj('Panatta Kneeling Leg Curl', '臀部／腿後補強', '3組 × 12-15下', 3, 60, '', '', '髖外展／內收')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '臀部／腿後補強', seatPinSetting: '', cue: '強化臀中肌穩定' },
-          { id: 'ab4_4', name: '站姿提踵', mainMachine: 'PANATTA Standing Calf', backups: [makeBackupObj('Freemotion Smith Machine', '小腿', '3組 × 12-15下', 3, 60, '', '', '站姿提踵')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '小腿', seatPinSetting: '', cue: '站姿或單腳變化' },
-          { id: 'ab4_5', name: '背部伸展', mainMachine: 'Precor Back Extension', backups: [makeBackupObj('Freemotion Genesis DS Biceps / Abdominal', '核心', '3組 × 12-15下', 3, 60, '', '', '背部伸展')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '與 D2 捲腹互補' }
+          { id: 'ab4_1', name: '羅馬椅／RDL', mainMachine: 'Precor Roman Chair', backups: [
+            makeBackupObj('Freemotion Smith Machine', '髖主導主動作', '3組 × 8-10下', 3, 120, '', '', '羅馬椅／RDL'),
+            makeBackupObj('槓鈴｜羅馬尼亞硬舉 (RDL)', '髖主導主動作', '3組 × 8-10下', 3, 120, '', '', '羅馬椅／RDL'),
+            makeBackupObj('壺鈴｜盪壺 (Swing)', '髖主導爆發', '3組 × 15下', 3, 60, '', '', '羅馬椅／RDL'),
+            makeBackupObj('啞鈴｜羅馬尼亞硬舉 (RDL)', '髖主導主動作', '3組 × 10-12下', 3, 90, '', '', '羅馬椅／RDL')
+          ], target: '3組 × 8-10下', sets: 3, rest: 120, part: '髖主導主動作', seatPinSetting: '', cue: '專注臀大肌與腿後側拉扯感' },
+          { id: 'ab4_2', name: '腿推機', mainMachine: 'Freemotion Leg Press', backups: [
+            makeBackupObj('Precor Leg Press', '腿推輔助', '3組 × 8-10下', 3, 120, '', '', '腿推機'),
+            makeBackupObj('啞鈴｜保加利亞分腿蹲', '腿推輔助', '3組 × 10下/側', 3, 90, '', '', '腿推機')
+          ], target: '3組 × 8-10下', sets: 3, rest: 120, part: '腿推輔助', seatPinSetting: '', cue: '腳位放高帶到臀腿後側' },
+          { id: 'ab4_3', name: '髖外展／內收', mainMachine: 'Freemotion Hip Abduction / Adduction', backups: [
+            makeBackupObj('Panatta Kneeling Leg Curl', '臀部／腿後補強', '3組 × 12-15下', 3, 60, '', '', '髖外展／內收')
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '臀部／腿後補強', seatPinSetting: '', cue: '強化臀中肌穩定' },
+          { id: 'ab4_4', name: '站姿提踵', mainMachine: 'PANATTA Standing Calf', backups: [
+            makeBackupObj('Freemotion Smith Machine', '小腿', '3組 × 12-15下', 3, 60, '', '', '站姿提踵'),
+            makeBackupObj('啞鈴｜站姿提踵', '小腿', '3組 × 15下', 3, 60, '', '', '站姿提踵')
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '小腿', seatPinSetting: '', cue: '站姿或單腳變化' },
+          { id: 'ab4_5', name: '背部伸展', mainMachine: 'Precor Back Extension', backups: [
+            makeBackupObj('Freemotion Genesis DS Biceps / Abdominal', '核心', '3組 × 12-15下', 3, 60, '', '', '背部伸展'),
+            makeBackupObj('壺鈴｜農夫走路', '核心／握力', '3組 × 40秒', 3, 60, '', '', '背部伸展')
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '與 D2 捲腹互補' }
         ]}
       ],
       done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, history: {}, cardio: {}, order: {},

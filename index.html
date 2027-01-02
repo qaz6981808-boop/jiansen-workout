@@ -64,15 +64,20 @@
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
-  .header-pills { display: flex; align-items: center; gap: 6px; }
+  .header-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .dur-pill {
+    font-size: 0.72rem; font-weight: 800; color: var(--warn);
+    background: var(--warn-bg); padding: 4px 9px; border-radius: 999px;
+    border: 1px solid rgba(251, 191, 36, 0.32); font-variant-numeric: tabular-nums;
+  }
   .vol-pill {
     font-size: 0.72rem; font-weight: 800; color: var(--accent);
-    background: rgba(56, 189, 248, 0.12); padding: 4px 10px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12); padding: 4px 9px; border-radius: 999px;
     border: 1px solid rgba(56, 189, 248, 0.32); font-variant-numeric: tabular-nums;
   }
   .progress-pill {
     font-size: 0.76rem; font-weight: 800; color: var(--ok);
-    background: var(--ok-bg); padding: 4px 11px; border-radius: 999px;
+    background: var(--ok-bg); padding: 4px 10px; border-radius: 999px;
     border: 1px solid var(--ok-border); font-variant-numeric: tabular-nums;
   }
 
@@ -101,14 +106,17 @@
 
   .container { max-width: 680px; margin: 0 auto; padding: 13px 13px 24px; }
 
-  .util-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 11px; }
+  .util-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 11px; }
   .toggle-chip {
-    padding: 9px 10px; border-radius: 12px;
+    padding: 9px 8px; border-radius: 12px;
     background: var(--card); border: 1px solid var(--border);
-    font-size: 0.79rem; font-weight: 700; color: var(--text-soft); text-align: center;
+    font-size: 0.76rem; font-weight: 700; color: var(--text-soft); text-align: center;
   }
   .toggle-chip.active {
     background: rgba(56, 189, 248, 0.13); border-color: rgba(56, 189, 248, 0.42); color: var(--accent);
+  }
+  .toggle-chip.wake-on {
+    background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok);
   }
 
   .streak-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
@@ -133,7 +141,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
     box-shadow: var(--shadow);
-    scroll-margin-top: 132px;
+    scroll-margin-top: 136px;
   }
   .ex-card.completed {
     border-color: var(--ok-border);
@@ -273,10 +281,14 @@
   .set-btn.checked .set-rir-sub { color: var(--ok); }
 
   .po-section { margin-top: 11px; border-top: 1px solid var(--border); padding-top: 10px; }
-  .po-latest-head { font-size: 0.75rem; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+  .po-head-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .po-latest-head { font-size: 0.75rem; font-weight: 800; color: var(--accent); }
+  .po-expand-btn { font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,0.03); }
+  .history-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
   .history-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 0.78rem; }
   .history-item.latest { border-color: var(--ok-border); background: rgba(52, 211, 153, 0.055); }
   .history-weight { font-weight: 800; color: var(--ok); }
+  .pr-tag { font-size: 0.66rem; font-weight: 900; color: var(--warn); background: var(--warn-bg); border: 1px solid rgba(251,191,36,0.35); padding: 1px 6px; border-radius: 999px; margin-left: 5px; }
   .history-date { color: var(--muted); margin-left: 6px; font-size: 0.71rem; }
   .history-note { color: var(--text-soft); display: block; margin-top: 2px; }
   .del-btn { padding: 4px 9px; border-radius: 7px; background: var(--danger-bg); color: var(--danger); font-size: 0.72rem; font-weight: 700; flex-shrink: 0; }
@@ -349,6 +361,7 @@
   <div class="header-row">
     <div class="brand">健森房<span>課表</span></div>
     <div class="header-pills">
+      <div class="dur-pill" id="sessionDurPill">時長 00:00</div>
       <div class="vol-pill" id="volumePill">容量 0 kg</div>
       <div class="progress-pill" id="progressPill">0 / 0</div>
     </div>
@@ -360,6 +373,7 @@
 <main class="container">
   <div class="util-bar">
     <button type="button" class="toggle-chip" id="hideDoneBtn" onclick="toggleHideDone()">隱藏已完成</button>
+    <button type="button" class="toggle-chip" id="wakeLockBtn" onclick="toggleWakeLock()">螢幕常亮</button>
     <button type="button" class="toggle-chip" onclick="undoLastAction()">撤銷上一動</button>
   </div>
 
@@ -690,8 +704,8 @@
 (function() {
   'use strict';
 
-  var STORAGE_KEY = 'jiansen_workout_ab_v5';
-  var LEGACY_KEYS = ['jiansen_workout_ab_v4', 'jiansen_workout_ab_v3'];
+  var STORAGE_KEY = 'jiansen_workout_ab_v6';
+  var LEGACY_KEYS = ['jiansen_workout_ab_v5', 'jiansen_workout_ab_v4', 'jiansen_workout_ab_v3'];
   var MAX_HISTORY = 5;
   var CARDIO_TYPES = ['坡度快走', '橢圓機', '登階機', '臥式健身車', '直立式健身車', '飛輪', '慢跑'];
 
@@ -797,7 +811,7 @@
           ], target: '3組 × 40-50秒', sets: 3, rest: 60, part: '核心', cue: '收尾核心耐力' }
         ]}
       ],
-      done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, history: {}, cardio: {}, order: {},
+      done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionStart: {}, sessionLogged: {}, history: {}, cardio: {}, order: {},
       completedDays: {}, totalDaysDone: 0, cycles: 0
     },
     {
@@ -880,7 +894,7 @@
           ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', cue: '與 D2 捲腹互補' }
         ]}
       ],
-      done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, history: {}, cardio: {}, order: {},
+      done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionStart: {}, sessionLogged: {}, history: {}, cardio: {}, order: {},
       completedDays: {}, totalDaysDone: 0, cycles: 0
     }
   ];
@@ -922,7 +936,8 @@
             if (!pr.skipped) pr.skipped = {}; if (!pr.activeMachineIdx) pr.activeMachineIdx = {};
             if (!pr.sets) pr.sets = {};
             if (!pr.setWeights) pr.setWeights = {}; if (!pr.setReps) pr.setReps = {};
-            if (!pr.setRirs) pr.setRirs = {}; if (!pr.sessionLogged) pr.sessionLogged = {};
+            if (!pr.setRirs) pr.setRirs = {}; if (!pr.sessionStart) pr.sessionStart = {};
+            if (!pr.sessionLogged) pr.sessionLogged = {};
             if (!pr.history) pr.history = {}; if (!pr.cardio) pr.cardio = {};
             if (!pr.order) pr.order = {};
             if (!pr.completedDays) pr.completedDays = {};
@@ -948,6 +963,7 @@
   var pendingSetCtx = null, pendingSetRir = '', skippingExId = null, addBackupExId = null;
   var profileModalMode = 'edit', dayModalMode = 'edit', editingExId = null, editingBackupIdx = -1, deletingExId = null;
   var timerDuration = 90, timerRemaining = 90, timerRunning = false, timerEndTime = 0, timerLabelText = '組間休息計時器', timerInterval = null;
+  var wakeLockSentinel = null, wakeLockWanted = false;
 
   function getActiveProfile() { for (var i = 0; i < state.profiles.length; i++) if (state.profiles[i].id === state.activeProfileId) return state.profiles[i]; state.activeProfileId = state.profiles[0].id; return state.profiles[0]; }
   function getActiveDay(prof) { for (var i = 0; i < prof.days.length; i++) if (prof.days[i].id === state.activeDayId) return prof.days[i]; state.activeDayId = prof.days[0].id; return prof.days[0]; }
@@ -1005,6 +1021,51 @@
     return Math.round(total);
   }
 
+  function formatDuration(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    if (h > 0) return h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function updateSessionDurationUI() {
+    var prof = getActiveProfile(), day = getActiveDay(prof);
+    var startTs = prof.sessionStart && prof.sessionStart[day.id];
+    var el = document.getElementById('sessionDurPill');
+    if (!startTs) { el.textContent = '時長 00:00'; return; }
+    el.textContent = '時長 ' + formatDuration((Date.now() - startTs) / 1000);
+  }
+
+  function requestWakeLock() {
+    if (!('wakeLock' in navigator) || !navigator.wakeLock.request) return Promise.resolve(false);
+    return navigator.wakeLock.request('screen').then(function(sentinel) {
+      wakeLockSentinel = sentinel;
+      wakeLockWanted = true;
+      sentinel.addEventListener('release', function() { wakeLockSentinel = null; updateWakeLockBtn(); });
+      updateWakeLockBtn();
+      return true;
+    }).catch(function() { return false; });
+  }
+  function releaseWakeLock() {
+    wakeLockWanted = false;
+    if (wakeLockSentinel) { try { wakeLockSentinel.release(); } catch (e) {} wakeLockSentinel = null; }
+    updateWakeLockBtn();
+  }
+  function updateWakeLockBtn() {
+    var btn = document.getElementById('wakeLockBtn');
+    if (!btn) return;
+    var active = !!wakeLockSentinel;
+    btn.classList.toggle('wake-on', active);
+    btn.textContent = active ? '常亮中 ✓' : '螢幕常亮';
+  }
+  window.toggleWakeLock = function() {
+    if (wakeLockSentinel) { releaseWakeLock(); showToast('已解除螢幕常亮'); return; }
+    requestWakeLock().then(function(ok) { showToast(ok ? '已開啟螢幕常亮' : '此瀏覽器不支援螢幕常亮'); });
+  };
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible' && wakeLockWanted && !wakeLockSentinel) requestWakeLock();
+  });
+
   function syncDaysAndCycles(prof, notifyOnComplete) {
     if (!prof.completedDays) prof.completedDays = {}; if (!prof.skipped) prof.skipped = {};
     if (typeof prof.totalDaysDone !== 'number') prof.totalDaysDone = 0; if (typeof prof.cycles !== 'number') prof.cycles = 0;
@@ -1016,7 +1077,7 @@
     }
     var totalDays = prof.days.length, doneDaysCount = 0; for (var j = 0; j < totalDays; j++) if (prof.completedDays[prof.days[j].id]) doneDaysCount++;
     if (totalDays > 0 && doneDaysCount === totalDays) {
-      prof.cycles += 1; prof.completedDays = {}; prof.done = {}; prof.skipped = {}; prof.sets = {}; prof.setWeights = {}; prof.setReps = {}; prof.setRirs = {}; prof.sessionLogged = {};
+      prof.cycles += 1; prof.completedDays = {}; prof.done = {}; prof.skipped = {}; prof.sets = {}; prof.setWeights = {}; prof.setReps = {}; prof.setRirs = {}; prof.sessionStart = {}; prof.sessionLogged = {};
       if (notifyOnComplete) showToast('恭喜完成一整輪（共 ' + prof.cycles + ' 輪）！');
     } else if (notifyOnComplete && newlyCompletedShort) showToast(newlyCompletedShort + ' 全部完成！');
   }
@@ -1029,29 +1090,23 @@
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
   window.syncDefaultsKeepHistory = function() {
-    if (!confirm('將套用最新預設課表（含備用器材與 RIR），但保留你所有的重量歷史、總訓練天數與輪數。確定嗎？')) return;
+    if (!confirm('將套用最新預設課表（含備用器材與 RIR），但保留重量歷史、總訓練天數與輪數。確定嗎？')) return;
     pushUndo();
     var fresh = cloneDefault();
     for (var i = 0; i < fresh.length; i++) {
-      var fp = fresh[i];
-      var old = state.profiles.find(function(p) { return p.id === fp.id; });
+      var fp = fresh[i], old = state.profiles.find(function(p) { return p.id === fp.id; });
       if (old) {
-        fp.history = old.history || {};
-        fp.cardio = old.cardio || {};
-        fp.totalDaysDone = old.totalDaysDone || 0;
-        fp.cycles = old.cycles || 0;
-        fp.done = old.done || {};
-        fp.skipped = old.skipped || {};
-        fp.sets = old.sets || {};
-        fp.setWeights = old.setWeights || {};
-        fp.setReps = old.setReps || {};
-        fp.setRirs = old.setRirs || {};
-        fp.completedDays = old.completedDays || {};
+        fp.history = old.history || {}; fp.cardio = old.cardio || {};
+        fp.totalDaysDone = old.totalDaysDone || 0; fp.cycles = old.cycles || 0;
+        fp.done = old.done || {}; fp.skipped = old.skipped || {};
+        fp.sets = old.sets || {}; fp.setWeights = old.setWeights || {};
+        fp.setReps = old.setReps || {}; fp.setRirs = old.setRirs || {};
+        fp.sessionStart = old.sessionStart || {}; fp.completedDays = old.completedDays || {};
       }
     }
     state.profiles = fresh;
     if (!state.profiles.some(function(p) { return p.id === state.activeProfileId; })) state.activeProfileId = state.profiles[0].id;
-    saveState(); render(); showToast('已同步最新預設課表，紀錄已完整保留');
+    saveState(); render(); showToast('已同步最新預設課表，紀錄已保留');
   };
 
   window.promoteBackupToMain = function(exId) {
@@ -1081,10 +1136,7 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(JSON.stringify(payload, null, 2)).then(function() { showToast('已複製「' + payload.exercise.name + '」'); }, function() { showToast('已暫存「' + payload.exercise.name + '」'); });
     else showToast('已暫存「' + payload.exercise.name + '」');
   };
-  window.copyFromEditModal = function() {
-    if (!editingExId) return;
-    window.copySingleExercise(editingExId);
-  };
+  window.copyFromEditModal = function() { if (editingExId) window.copySingleExercise(editingExId); };
   window.openPasteExerciseModal = function() {
     var prof = getActiveProfile(), day = getActiveDay(prof);
     document.getElementById('pasteExHint').textContent = '目標：' + prof.name + '｜' + day.short + '（含動作名稱與 RIR 一併貼上）';
@@ -1180,7 +1232,7 @@
   window.toggleManageCard = function() { state.manageOpen = !state.manageOpen; saveState(); render(); };
   window.switchProfile = function(id) { state.activeProfileId = id; var prof = getActiveProfile(); if (!prof.days.some(function(d) { return d.id === state.activeDayId; })) state.activeDayId = prof.days[0].id; saveState(); render(); };
   window.openProfileModal = function(mode) { profileModalMode = mode; document.getElementById('profileModalTitle').textContent = mode === 'add' ? '新增課表對象' : '編輯課表對象名稱'; document.getElementById('profileNameInput').value = mode === 'add' ? '' : getActiveProfile().name; document.getElementById('profileModal').classList.add('open'); };
-  window.saveProfileModal = function() { var name = document.getElementById('profileNameInput').value.trim(); if (!name) return showToast('請輸入對象名稱'); pushUndo(); if (profileModalMode === 'add') { var newId = 'p_' + Date.now(); state.profiles.push({ id: newId, name: name, days: [{ id: 'd1', short: 'D1 訓練', title: 'Day 1｜自訂訓練', exercises: [] }], done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, history: {}, cardio: {}, order: {}, completedDays: {}, totalDaysDone: 0, cycles: 0 }); state.activeProfileId = newId; state.activeDayId = 'd1'; } else getActiveProfile().name = name; saveState(); closeModal('profileModal'); render(); showToast('已儲存'); };
+  window.saveProfileModal = function() { var name = document.getElementById('profileNameInput').value.trim(); if (!name) return showToast('請輸入對象名稱'); pushUndo(); if (profileModalMode === 'add') { var newId = 'p_' + Date.now(); state.profiles.push({ id: newId, name: name, days: [{ id: 'd1', short: 'D1 訓練', title: 'Day 1｜自訂訓練', exercises: [] }], done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionStart: {}, sessionLogged: {}, history: {}, cardio: {}, order: {}, completedDays: {}, totalDaysDone: 0, cycles: 0 }); state.activeProfileId = newId; state.activeDayId = 'd1'; } else getActiveProfile().name = name; saveState(); closeModal('profileModal'); render(); showToast('已儲存'); };
   window.deleteCurrentProfile = function() { if (state.profiles.length <= 1) return showToast('至少需保留 1 個對象'); var prof = getActiveProfile(); if (!confirm('確定刪除「' + prof.name + '」？')) return; pushUndo(); state.profiles = state.profiles.filter(function(p) { return p.id !== prof.id; }); state.activeProfileId = state.profiles[0].id; state.activeDayId = state.profiles[0].days[0].id; saveState(); render(); showToast('已刪除對象'); };
   window.switchDay = function(id) { state.activeDayId = id; saveState(); render(); };
   window.openDayModal = function(mode) { dayModalMode = mode; var prof = getActiveProfile(), day = getActiveDay(prof); document.getElementById('dayModalTitle').textContent = mode === 'add' ? '新增分頁' : '編輯分頁'; document.getElementById('dayShortInput').value = mode === 'add' ? ('D' + (prof.days.length + 1)) : day.short; document.getElementById('dayTitleInput').value = mode === 'add' ? '自訂訓練' : day.title; document.getElementById('dayModal').classList.add('open'); };
@@ -1202,16 +1254,8 @@
   window.confirmSkipExercise = function() { if (!skippingExId) return; pushUndo(); var ps = getActiveProfile(); if (!ps.skipped) ps.skipped = {}; ps.skipped[skippingExId] = true; ps.done[skippingExId] = false; skippingExId = null; syncDaysAndCycles(ps, true); saveState(); closeModal('skipExModal'); render(); showToast('已跳過'); };
 
   function renderRirChips() { var chips = document.querySelectorAll('#setModalTags .tag-chip'); for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('active', chips[i].getAttribute('data-rir') === pendingSetRir); }
-  window.nudgeSetWeight = function(delta) {
-    var inp = document.getElementById('setWeightInput');
-    var cur = parseFloat(inp.value);
-    inp.value = isNaN(cur) ? delta : (Math.round((cur + delta) * 2) / 2);
-  };
-  window.nudgeSetReps = function(delta) {
-    var inp = document.getElementById('setRepsInput');
-    var cur = parseInt(inp.value, 10);
-    inp.value = isNaN(cur) ? 10 : Math.max(1, cur + delta);
-  };
+  window.nudgeSetWeight = function(delta) { var inp = document.getElementById('setWeightInput'); var cur = parseFloat(inp.value); inp.value = isNaN(cur) ? delta : (Math.round((cur + delta) * 2) / 2); };
+  window.nudgeSetReps = function(delta) { var inp = document.getElementById('setRepsInput'); var cur = parseInt(inp.value, 10); inp.value = isNaN(cur) ? 10 : Math.max(1, cur + delta); };
   window.toggleSet = function(id, idx, total) {
     var ps = getActiveProfile(), found = findExercise(ps, id);
     if (!Array.isArray(ps.sets[id])) ps.sets[id] = [];
@@ -1236,15 +1280,15 @@
     if (wRaw === '' || isNaN(Number(wRaw))) return showToast('請輸入有效重量');
     var wVal = parseFloat(wRaw), repsRaw = document.getElementById('setRepsInput').value.trim(), repsVal = repsRaw ? parseInt(repsRaw, 10) : '';
     pushUndo();
-    var ps = getActiveProfile(); if (ps.skipped) delete ps.skipped[ctx.id];
+    var ps = getActiveProfile(), foundEx = findExercise(ps, ctx.id), dayId = foundEx ? foundEx.day.id : state.activeDayId;
+    if (!ps.sessionStart[dayId]) ps.sessionStart[dayId] = Date.now();
+    if (!wakeLockSentinel) requestWakeLock();
+    if (ps.skipped) delete ps.skipped[ctx.id];
     if (!Array.isArray(ps.sets[ctx.id])) ps.sets[ctx.id] = [];
     if (!Array.isArray(ps.setWeights[ctx.id])) ps.setWeights[ctx.id] = [];
     if (!Array.isArray(ps.setReps[ctx.id])) ps.setReps[ctx.id] = [];
     if (!Array.isArray(ps.setRirs[ctx.id])) ps.setRirs[ctx.id] = [];
-    ps.sets[ctx.id][ctx.idx] = true;
-    ps.setWeights[ctx.id][ctx.idx] = wVal;
-    ps.setReps[ctx.id][ctx.idx] = repsVal;
-    ps.setRirs[ctx.id][ctx.idx] = pendingSetRir;
+    ps.sets[ctx.id][ctx.idx] = true; ps.setWeights[ctx.id][ctx.idx] = wVal; ps.setReps[ctx.id][ctx.idx] = repsVal; ps.setRirs[ctx.id][ctx.idx] = pendingSetRir;
     var doneCount = 0; for (var i = 0; i < ctx.total; i++) if (ps.sets[ctx.id][i]) doneCount++;
     var whole = false;
     if (doneCount === ctx.total) {
@@ -1253,7 +1297,7 @@
       ps.history[ctx.id].unshift({ w: wVal, reps: repsVal, date: formatDateShort(), note: wVal + 'kg' + (repsVal ? (' × ' + repsVal) : '') + '・' + ctx.total + '組' + (pendingSetRir ? (' (' + pendingSetRir + ')') : '') });
       while (ps.history[ctx.id].length > MAX_HISTORY) ps.history[ctx.id].pop();
     }
-    var foundEx = findExercise(ps, ctx.id), view = foundEx ? getEffectiveView(ps, foundEx.ex) : null, restSec = (view && view.rest) ? view.rest : 90;
+    var view = foundEx ? getEffectiveView(ps, foundEx.ex) : null, restSec = (view && view.rest) ? view.rest : 90;
     var finishedId = ctx.id;
     pendingSetCtx = null; pendingSetRir = '';
     syncDaysAndCycles(ps, whole); saveState(); closeModal('setWeightModal'); render();
@@ -1266,8 +1310,8 @@
     }
   };
 
-  window.togglePO = function(id) { openPO[id] = !openPO[id]; var s = document.getElementById('po_' + id); if (s) s.classList.toggle('open', !!openPO[id]); };
-  window.deletePOEntry = function(id, idx) { pushUndo(); var ps = getActiveProfile(); ps.history[id].splice(idx, 1); openPO[id] = true; saveState(); render(); };
+  window.togglePO = function(id) { openPO[id] = !openPO[id]; render(); };
+  window.deletePOEntry = function(id, idx) { pushUndo(); var ps = getActiveProfile(); ps.history[id].splice(idx, 1); saveState(); render(); };
   window.saveCardio = function(field, val) { var ps = getActiveProfile(), k = state.activeDayId; if (!ps.cardio[k]) ps.cardio[k] = { type: '坡度快走', min: '', incline: '', cal: '' }; ps.cardio[k][field] = val; saveState(); };
 
   function formatTime(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
@@ -1281,18 +1325,19 @@
 
   window.openResetModal = function() { document.getElementById('resetTargetName').textContent = getActiveProfile().name; document.getElementById('resetModal').classList.add('open'); };
   window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
-  window.confirmResetWeek = function() { pushUndo(); var ps = getActiveProfile(); ps.done = {}; ps.skipped = {}; ps.sets = {}; ps.setWeights = {}; ps.setReps = {}; ps.setRirs = {}; ps.sessionLogged = {}; ps.completedDays = {}; saveState(); closeModal('resetModal'); render(); showToast('已重置本輪打勾'); };
+  window.confirmResetWeek = function() { pushUndo(); var ps = getActiveProfile(); ps.done = {}; ps.skipped = {}; ps.sets = {}; ps.setWeights = {}; ps.setReps = {}; ps.setRirs = {}; ps.sessionStart = {}; ps.sessionLogged = {}; ps.completedDays = {}; saveState(); closeModal('resetModal'); render(); showToast('已重置本輪打勾'); };
   window.openResetCyclesModal = function() { var ps = getActiveProfile(); document.getElementById('resetCyclesTargetName').textContent = ps.name; document.getElementById('resetCyclesCountText').textContent = (ps.cycles || 0) + ' 輪'; document.getElementById('resetCyclesModal').classList.add('open'); };
   window.confirmResetCycles = function() { pushUndo(); var ps = getActiveProfile(); ps.cycles = 0; saveState(); closeModal('resetCyclesModal'); render(); showToast('已重置輪數'); };
   window.openExportJSON = function() { var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'jiansen_backup.json'; a.click(); URL.revokeObjectURL(url); };
   window.triggerImportJSON = function() { var i = document.getElementById('jsonFileInput'); i.value = ''; i.click(); };
   window.handleImportFile = function(ev) { var f = ev.target.files && ev.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function(e) { try { var data = JSON.parse(e.target.result); if (!data || !Array.isArray(data.profiles)) return showToast('JSON 格式不符'); pendingImportData = data; document.getElementById('importSummary').innerHTML = '檔案：<strong>' + esc(f.name) + '</strong>'; document.getElementById('importModal').classList.add('open'); } catch (err) { showToast('無法解析 JSON'); } }; r.readAsText(f); };
   window.applyImport = function() { if (!pendingImportData) return; pushUndo(); state = pendingImportData; pendingImportData = null; saveState(); closeModal('importModal'); render(); showToast('還原完成'); };
-  window.copyKeepSummary = function() { var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day); var vol = calcDayVolume(prof, list); var lines = ['【' + prof.name + '｜' + day.title + '】今日容量：' + vol.toLocaleString() + ' kg']; for (var i = 0; i < list.length; i++) { var v = getEffectiveView(prof, list[i]); lines.push((i + 1) + '. ' + v.name + '（' + v.machine + '）' + v.target + '・' + v.setRirs.join('/')); } if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lines.join('\n')).then(function() { showToast('已複製摘要'); }); };
+  window.copyKeepSummary = function() { var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day); var vol = calcDayVolume(prof, list); var lines = ['【' + prof.name + '｜' + day.title + '】容量：' + vol.toLocaleString() + ' kg']; for (var i = 0; i < list.length; i++) { var v = getEffectiveView(prof, list[i]); lines.push((i + 1) + '. ' + v.name + '（' + v.machine + '）' + v.target + '・' + v.setRirs.join('/')); } if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lines.join('\n')).then(function() { showToast('已複製摘要'); }); };
 
   function render() {
     var prof = getActiveProfile(), day = getActiveDay(prof);
     document.getElementById('hideDoneBtn').classList.toggle('active', !!state.hideDone);
+    updateWakeLockBtn();
     var pHtml = ''; for (var p = 0; p < state.profiles.length; p++) { var pr = state.profiles[p]; pHtml += '<button type="button" class="profile-btn ' + (pr.id === prof.id ? 'active' : '') + '" onclick="switchProfile(\'' + pr.id + '\')">' + esc(pr.name) + '</button>'; }
     document.getElementById('profileTabs').innerHTML = pHtml;
     var dHtml = ''; for (var d = 0; d < prof.days.length; d++) { var dy = prof.days[d], cnt = getDayCounts(prof, dy); dHtml += '<button type="button" class="day-tab ' + (dy.id === day.id ? 'active' : '') + '" onclick="switchDay(\'' + dy.id + '\')"><span>' + esc(dy.short) + '</span><span class="day-tab-count">' + cnt.done + '/' + cnt.total + '</span></button>'; }
@@ -1309,19 +1354,18 @@
     document.getElementById('progressPill').textContent = dayDone + ' / ' + list.length;
     document.getElementById('completedDaysVal').textContent = (prof.totalDaysDone || 0) + ' 天';
     document.getElementById('completedCyclesVal').textContent = (prof.cycles || 0) + ' 輪';
+    updateSessionDurationUI();
 
     var listHtml = '';
     for (var k = 0; k < list.length; k++) {
       var ex = list[k], num = k + 1, isDone = !!(prof.done && prof.done[ex.id]), isSkipped = !!(prof.skipped && prof.skipped[ex.id]), isHandled = isDone || isSkipped;
       var view = getEffectiveView(prof, ex), backups = Array.isArray(ex.backups) ? ex.backups : [];
       var hist = prof.history[ex.id] || [], latestItem = hist.length ? hist[0] : null;
-      var setsArr = Array.isArray(prof.sets[ex.id]) ? prof.sets[ex.id] : [];
-      var swArr = Array.isArray(prof.setWeights[ex.id]) ? prof.setWeights[ex.id] : [];
-      var srArr = Array.isArray(prof.setReps[ex.id]) ? prof.setReps[ex.id] : [];
-      var setsHtml = '';
+      var maxPr = 0; for (var hi = 0; hi < hist.length; hi++) if (Number(hist[hi].w) > maxPr) maxPr = Number(hist[hi].w);
+      var setsArr = Array.isArray(prof.sets[ex.id]) ? prof.sets[ex.id] : [], setsHtml = '';
       for (var s = 0; s < view.sets; s++) {
         var sc = !!setsArr[s], sRir = (sc && prof.setRirs[ex.id] && prof.setRirs[ex.id][s]) ? prof.setRirs[ex.id][s] : (view.setRirs[s] || view.rir || 'RIR 1~2');
-        var subText = sc && swArr[s] ? (swArr[s] + 'kg' + (srArr[s] ? ('×' + srArr[s]) : '')) : sRir;
+        var subText = sc && prof.setWeights[ex.id] && prof.setWeights[ex.id][s] ? (prof.setWeights[ex.id][s] + 'kg' + (prof.setReps[ex.id] && prof.setReps[ex.id][s] ? ('×' + prof.setReps[ex.id][s]) : '')) : sRir;
         setsHtml += '<button type="button" class="set-btn ' + (sc ? 'checked' : '') + '" onclick="toggleSet(\'' + ex.id + '\',' + s + ',' + view.sets + ')">組' + (s + 1) + (sc ? ' ✓' : '') + '<span class="set-rir-sub">' + esc(subText) + '</span></button>';
       }
       var chipsHtml = '<button type="button" class="machine-chip' + (view.slot === 0 ? ' active' : '') + '" onclick="selectMachineSlot(\'' + ex.id + '\',0)">主器材</button>';
@@ -1329,6 +1373,19 @@
       if (view.isBackup) chipsHtml += '<button type="button" class="machine-chip promote-main" onclick="promoteBackupToMain(\'' + ex.id + '\')">↑ 設為主器材</button>';
       chipsHtml += '<button type="button" class="machine-chip add-backup" onclick="openAddBackupModal(\'' + ex.id + '\')">＋ 備用</button>';
       var activeBadgeText = view.isBackup ? ('備用' + (view.backupIndex + 1)) : '主器材';
+
+      var histHtml = '';
+      if (!hist.length) {
+        histHtml = '<div style="font-size:0.78rem;color:#7f90ab;">尚無紀錄，點上方組數按鈕即可記錄</div>';
+      } else {
+        var expanded = !!openPO[ex.id];
+        var showCount = expanded ? hist.length : 1;
+        for (var h = 0; h < showCount; h++) {
+          var item = hist[h], isPr = Number(item.w) === maxPr && maxPr > 0;
+          histHtml += '<div class="history-item' + (h === 0 ? ' latest' : '') + '"><div><span class="history-weight">' + esc(item.w) + ' kg</span>' + (isPr ? '<span class="pr-tag">🔥 PR</span>' : '') + '<span class="history-date">' + esc(item.date) + (h === 0 ? '（最新）' : '') + '</span>' + (item.note ? '<span class="history-note">' + esc(item.note) + '</span>' : '') + '</div><button type="button" class="del-btn" onclick="deletePOEntry(\'' + ex.id + '\',' + h + ')">刪除</button></div>';
+        }
+      }
+
       listHtml += '<section class="ex-card' + (isDone ? ' completed' : (isSkipped ? ' skipped' : '')) + (isHandled && state.hideDone ? ' hidden-card' : '') + '">' +
         '<div class="ex-top">' +
           '<div class="order-col"><button type="button" class="move-btn" ' + (k === 0 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',-1)">↑</button><div class="order-num">#' + num + '</div><button type="button" class="move-btn" ' + (k === list.length - 1 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',1)">↓</button></div>' +
@@ -1343,7 +1400,7 @@
         (view.cue ? '<div class="cue-box"><span class="cue-label">重點：</span>' + esc(view.cue) + '</div>' : '') +
         '<div class="card-actions"><button type="button" class="btn-sm rest-btn" onclick="startRestWith(' + view.rest + ',\'' + ex.id + '\')">休息 ' + view.rest + 's</button><button type="button" class="btn-sm edit-btn' + (view.isBackup ? ' backup-mode' : '') + '" onclick="openEditModal(\'' + ex.id + '\')">' + (view.isBackup ? '編輯備用' : '編輯／複製') + '</button></div>' +
         '<div class="sets-row">' + setsHtml + '</div>' +
-        '<div class="po-section' + (openPO[ex.id] ? ' open' : '') + '" id="po_' + ex.id + '"><div class="po-latest-head">最新紀錄（' + hist.length + '/' + MAX_HISTORY + '）</div>' + (hist.length ? '<div class="history-item latest"><div><span class="history-weight">' + esc(hist[0].w) + ' kg</span><span class="history-date">' + esc(hist[0].date) + '</span>' + (hist[0].note ? '<span class="history-note">' + esc(hist[0].note) + '</span>' : '') + '</div><button type="button" class="del-btn" onclick="deletePOEntry(\'' + ex.id + '\',0)">刪除</button></div>' : '<div style="font-size:0.78rem;color:#7f90ab;">尚無紀錄，點上方組數按鈕即可記錄</div>') + '</div>' +
+        '<div class="po-section" id="po_' + ex.id + '"><div class="po-head-row"><span class="po-latest-head">紀錄（' + hist.length + '/' + MAX_HISTORY + '）</span>' + (hist.length > 1 ? '<button type="button" class="po-expand-btn" onclick="togglePO(\'' + ex.id + '\')">' + (openPO[ex.id] ? '收合' : '展開全部') + '</button>' : '') + '</div><div class="history-list">' + histHtml + '</div></div>' +
       '</section>';
     }
     document.getElementById('exerciseList').innerHTML = listHtml;
@@ -1352,6 +1409,7 @@
     document.getElementById('cardioCard').innerHTML = '<div style="font-size:0.9rem;font-weight:800;color:#fbbf24;">練後有氧紀錄（' + esc(day.short) + '）</div><div class="cardio-grid"><div class="cardio-field"><label>項目</label><select onchange="saveCardio(\'type\',this.value)">' + opts + '</select></div><div class="cardio-field"><label>時間（分）</label><input type="number" value="' + esc(c.min) + '" onchange="saveCardio(\'min\',this.value)"></div><div class="cardio-field"><label>坡度／阻力</label><input type="text" value="' + esc(c.incline) + '" onchange="saveCardio(\'incline\',this.value)"></div><div class="cardio-field"><label>消耗（kcal）</label><input type="number" value="' + esc(c.cal) + '" onchange="saveCardio(\'cal\',this.value)"></div></div>';
   }
 
+  setInterval(updateSessionDurationUI, 1000);
   render();
   updateTimerUI();
 })();

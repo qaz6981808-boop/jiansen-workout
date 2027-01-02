@@ -459,42 +459,18 @@
       <h3 class="modal-title" id="backupMachineTitle">新增備用器材</h3>
       <button type="button" class="btn-paste-mini" onclick="pasteCopiedIntoBackupModal()">📋 貼上已複製</button>
     </div>
-    <div class="field-group">
-      <label>動作名稱（貼上時會一併帶入）</label>
-      <input type="text" id="backupNameInput" placeholder="例如：胸推機">
-    </div>
-    <div class="field-group">
-      <label>備用器材名稱</label>
-      <input type="text" id="backupMachineInput" placeholder="例如：Panatta Super Horizontal Bench Press">
+    <div class="field-group"><label>動作名稱（貼上時會一併帶入）</label><input type="text" id="backupNameInput"></div>
+    <div class="field-group"><label>備用器材名稱</label><input type="text" id="backupMachineInput"></div>
+    <div class="two-col-fields">
+      <div class="field-group"><label>肌群部位</label><input type="text" id="backupPartInput"></div>
+      <div class="field-group"><label>目標組數／次數</label><input type="text" id="backupTargetInput"></div>
     </div>
     <div class="two-col-fields">
-      <div class="field-group">
-        <label>肌群部位</label>
-        <input type="text" id="backupPartInput" placeholder="例如：水平推（胸整體）">
-      </div>
-      <div class="field-group">
-        <label>目標組數／次數</label>
-        <input type="text" id="backupTargetInput" placeholder="例如：3組 × 8-10下">
-      </div>
+      <div class="field-group"><label>組數（1～8）</label><input type="number" id="backupSetsInput" min="1" max="8" value="3"></div>
+      <div class="field-group"><label>休息秒數</label><input type="number" id="backupRestInput" min="15" max="300" step="5" value="90"></div>
     </div>
-    <div class="two-col-fields">
-      <div class="field-group">
-        <label>組數（1～8）</label>
-        <input type="number" id="backupSetsInput" min="1" max="8" value="3">
-      </div>
-      <div class="field-group">
-        <label>休息秒數</label>
-        <input type="number" id="backupRestInput" min="15" max="300" step="5" value="90">
-      </div>
-    </div>
-    <div class="field-group">
-      <label>座位／插銷設定</label>
-      <input type="text" id="backupSeatInput" placeholder="例如：椅高 4、插銷第 5 格">
-    </div>
-    <div class="field-group">
-      <label>動作重點</label>
-      <textarea id="backupCueInput" placeholder="貼上或輸入動作重點"></textarea>
-    </div>
+    <div class="field-group"><label>座位／插銷設定</label><input type="text" id="backupSeatInput"></div>
+    <div class="field-group"><label>動作重點</label><textarea id="backupCueInput"></textarea></div>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('backupMachineModal')">取消</button>
       <button type="button" class="btn-confirm" onclick="saveBackupMachineModal()">加入並切換</button>
@@ -506,14 +482,8 @@
 <div class="modal-backdrop" id="editStatsModal" onclick="closeModal('editStatsModal')">
   <div class="modal-box" onclick="event.stopPropagation()">
     <h3 class="modal-title" id="editStatsTitle">手動修改累計數據</h3>
-    <div class="field-group">
-      <label>總訓練天數（天）</label>
-      <input type="number" min="0" step="1" inputmode="numeric" id="editDaysInput" placeholder="例如：12">
-    </div>
-    <div class="field-group">
-      <label>累積完成輪數（輪）</label>
-      <input type="number" min="0" step="1" inputmode="numeric" id="editCyclesInput" placeholder="例如：3">
-    </div>
+    <div class="field-group"><label>總訓練天數（天）</label><input type="number" min="0" step="1" inputmode="numeric" id="editDaysInput"></div>
+    <div class="field-group"><label>累積完成輪數（輪）</label><input type="number" min="0" step="1" inputmode="numeric" id="editCyclesInput"></div>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('editStatsModal')">取消</button>
       <button type="button" class="btn-confirm" onclick="saveEditStats()">儲存</button>
@@ -553,8 +523,8 @@
   <div class="modal-box" onclick="event.stopPropagation()">
     <h3 class="modal-title">貼上課表到目前分頁</h3>
     <div class="field-group">
-      <label id="pasteScheduleHint">貼上複製的課表 JSON（若已按「複製課表」，這裡會自動帶入）</label>
-      <textarea id="pasteScheduleInput" style="min-height:130px;" placeholder="貼上課表內容..."></textarea>
+      <label id="pasteScheduleHint">貼上複製的課表 JSON</label>
+      <textarea id="pasteScheduleInput" style="min-height:130px;"></textarea>
     </div>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('pasteScheduleModal')">取消</button>
@@ -570,14 +540,8 @@
     <h3 class="modal-title" id="setWeightTitle">填寫本組紀錄</h3>
     <div id="setWeightSubLabel" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;"></div>
     <div class="two-col-fields">
-      <div class="field-group">
-        <label>重量（kg）</label>
-        <input type="number" step="0.5" inputmode="decimal" id="setWeightInput" placeholder="例如：50">
-      </div>
-      <div class="field-group">
-        <label>做幾下（reps）</label>
-        <input type="number" min="1" max="100" step="1" inputmode="numeric" id="setRepsInput" placeholder="例如：10">
-      </div>
+      <div class="field-group"><label>重量（kg）</label><input type="number" step="0.5" inputmode="decimal" id="setWeightInput"></div>
+      <div class="field-group"><label>做幾下（reps）</label><input type="number" min="1" max="100" step="1" inputmode="numeric" id="setRepsInput"></div>
     </div>
     <div class="field-group" style="margin-bottom:4px;">
       <label>RIR 強度（選填）</label>
@@ -598,7 +562,7 @@
 <div class="modal-backdrop" id="profileModal" onclick="closeModal('profileModal')">
   <div class="modal-box" onclick="event.stopPropagation()">
     <h3 class="modal-title" id="profileModalTitle">編輯課表對象</h3>
-    <div class="field-group"><label>對象名稱</label><input type="text" id="profileNameInput" placeholder="例如：四日課表 (A/B循環)"></div>
+    <div class="field-group"><label>對象名稱</label><input type="text" id="profileNameInput"></div>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('profileModal')">取消</button>
       <button type="button" class="btn-confirm" onclick="saveProfileModal()">儲存</button>
@@ -610,8 +574,8 @@
 <div class="modal-backdrop" id="dayModal" onclick="closeModal('dayModal')">
   <div class="modal-box" onclick="event.stopPropagation()">
     <h3 class="modal-title" id="dayModalTitle">編輯分頁</h3>
-    <div class="field-group"><label>分頁簡稱（顯示在上方按鈕）</label><input type="text" id="dayShortInput" placeholder="例如：D1 Upper A"></div>
-    <div class="field-group"><label>完整標題（顯示在摘要）</label><input type="text" id="dayTitleInput" placeholder="例如：D1｜Upper A（偏大重量、水平推拉為主）"></div>
+    <div class="field-group"><label>分頁簡稱</label><input type="text" id="dayShortInput"></div>
+    <div class="field-group"><label>完整標題</label><input type="text" id="dayTitleInput"></div>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('dayModal')">取消</button>
       <button type="button" class="btn-confirm" onclick="saveDayModal()">儲存</button>
@@ -623,13 +587,13 @@
 <div class="modal-backdrop" id="addModal" onclick="closeModal('addModal')">
   <div class="modal-box" onclick="event.stopPropagation()">
     <h3 class="modal-title">新增動作</h3>
-    <div class="field-group"><label>動作名稱</label><input type="text" id="addName" placeholder="例如：胸推機"></div>
-    <div class="field-group"><label>主器材名稱</label><input type="text" id="addMainMachine" placeholder="例如：Precor Converging Chest Press"></div>
-    <div class="field-group"><label>備用器材名稱（選填，之後可再加多台）</label><input type="text" id="addBackupMachine" placeholder="例如：Panatta Super Horizontal Bench Press"></div>
-    <div class="field-group"><label>肌群部位標籤</label><input type="text" id="addPart" placeholder="例如：水平推（胸整體）"></div>
-    <div class="big-setting-box"><label>座位／插銷設定</label><textarea id="addSeatPinSetting" placeholder="例如：椅高 4、插銷第 5 格"></textarea></div>
-    <div class="field-group"><label>動作重點</label><textarea id="addCue" placeholder="例如：主攻整體胸肌厚度與最大肌力"></textarea></div>
-    <div class="field-group"><label>目標組數／次數</label><input type="text" id="addTarget" value="3組 × 8-10下"></div>
+    <div class="field-group"><label>動作名稱</label><input type="text" id="addName"></div>
+    <div class="field-group"><label>主器材名稱</label><input type="text" id="addMainMachine"></div>
+    <div class="field-group"><label>備用器材名稱</label><input type="text" id="addBackupMachine"></div>
+    <div class="field-group"><label>肌群部位標籤</label><input type="text" id="addPart"></div>
+    <div class="big-setting-box"><label>座位／插銷設定</label><textarea id="addSeatPinSetting"></textarea></div>
+    <div class="field-group"><label>動作重點</label><textarea id="addCue"></textarea></div>
+    <div class="field-group"><label>目標組數／次數</label><input type="text" id="addTarget" value="3組 × 10-12下"></div>
     <div class="field-group"><label>組數（1～8）</label><input type="number" id="addSets" min="1" max="8" value="3"></div>
     <div class="field-group"><label>建議休息秒數（秒）</label><input type="number" id="addRest" min="15" max="300" step="5" value="90"></div>
     <div class="modal-actions">
@@ -655,9 +619,7 @@
       <button type="button" class="btn-cancel" onclick="closeModal('editModal')">取消</button>
       <button type="button" class="btn-confirm" onclick="saveEditedExercise()">儲存變更</button>
     </div>
-    <div class="danger-zone">
-      <button type="button" class="btn-del-modal" id="editDeleteBtn" onclick="deleteFromEditModal()">刪除此動作</button>
-    </div>
+    <div class="danger-zone"><button type="button" class="btn-del-modal" id="editDeleteBtn" onclick="deleteFromEditModal()">刪除此動作</button></div>
   </div>
 </div>
 
@@ -665,7 +627,7 @@
 <div class="modal-backdrop" id="delExModal" onclick="closeModal('delExModal')">
   <div class="modal-box" onclick="event.stopPropagation()">
     <h3 class="modal-title">刪除這個動作？</h3>
-    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">確定要從目前這一天移除「<strong id="delExName"></strong>」嗎？可隨時按「撤銷上一動」復原。</p>
+    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">確定要從目前這一天移除「<strong id="delExName"></strong>」嗎？</p>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('delExModal')">取消</button>
       <button type="button" class="btn-danger-fill" onclick="confirmDeleteExercise()">確認刪除</button>
@@ -677,7 +639,7 @@
 <div class="modal-backdrop" id="resetModal" onclick="closeModal('resetModal')">
   <div class="modal-box" onclick="event.stopPropagation()">
     <h3 class="modal-title">重置本輪打勾紀錄？</h3>
-    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">清除「<strong id="resetTargetName"></strong>」所有天數打勾與本輪進度，保留總訓練天數、累積輪數、重量歷史、排序與自訂課表。</p>
+    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">清除「<strong id="resetTargetName"></strong>」所有天數打勾與本輪進度。</p>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('resetModal')">取消</button>
       <button type="button" class="btn-danger-fill" onclick="confirmResetWeek()">確認重置</button>
@@ -689,7 +651,7 @@
 <div class="modal-backdrop" id="resetCyclesModal" onclick="closeModal('resetCyclesModal')">
   <div class="modal-box" onclick="event.stopPropagation()">
     <h3 class="modal-title">重置累計完成輪數？</h3>
-    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">確定要將「<strong id="resetCyclesTargetName"></strong>」目前已累積的 <strong id="resetCyclesCountText">0 輪</strong> 歸零嗎？總訓練天數、本輪打勾、重量歷史與課表皆會保留。</p>
+    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">確定要將「<strong id="resetCyclesTargetName"></strong>」的 <strong id="resetCyclesCountText">0 輪</strong> 歸零嗎？</p>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('resetCyclesModal')">取消</button>
       <button type="button" class="btn-danger-fill" onclick="confirmResetCycles()">確認重置輪數</button>
@@ -715,49 +677,85 @@
 (function() {
   'use strict';
 
-  var STORAGE_KEY = 'jiansen_workout_ab_v1';
-  var LEGACY_KEYS = ['jiansen_workout_stable_v3', 'jiansen_workout_stable_v2'];
+  var STORAGE_KEY = 'jiansen_workout_ab_v2';
   var MAX_HISTORY = 5;
   var CARDIO_TYPES = ['坡度快走', '橢圓機', '登階機', '臥式健身車', '直立式健身車', '飛輪', '慢跑'];
 
   function makeBackupObj(machine, part, target, sets, rest, cue, seatPinSetting, name) {
-    return { name: name || '', machine: machine || '', part: part || '自訂', seatPinSetting: seatPinSetting || '', cue: cue || '', target: target || '3組 × 8-10下', sets: sets || 3, rest: rest || 90 };
+    return { name: name || '', machine: machine || '', part: part || '自訂', seatPinSetting: seatPinSetting || '', cue: cue || '', target: target || '3組 × 10-12下', sets: sets || 3, rest: rest || 90 };
   }
 
   var DEFAULT_PROFILES = [
+    {
+      id: 'wife_ab',
+      name: '老婆課表',
+      days: [
+        { id: 'd1', short: 'D1 Upper A', title: 'D1｜Upper A（美背＋基礎胸型＋中束）', exercises: [
+          { id: 'wa1_1', name: '垂直拉（高位下拉）', mainMachine: 'Precor Diverging Lat Pulldown（雙軌分離式下拉機）', backups: [makeBackupObj('Panatta 槓片式高位下拉機', '背部', '3組 × 10-12下', 3, 90, '沉肩後收，拉至鎖骨或上胸', '', '垂直拉（高位下拉）')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '背部', seatPinSetting: '', cue: '主攻背闊肌線條與肩胛穩定，體力最好時先做' },
+          { id: 'wa1_2', name: '水平推（坐姿胸推）', mainMachine: 'Precor Converging Chest Press（聚攏式坐姿胸推機）', backups: [makeBackupObj('Panatta Super Horizontal Bench Press', '胸肌', '3組 × 10-12下', 3, 90, '維持整體胸肌厚度與防下垂', '', '水平推（坐姿胸推）')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '胸肌', seatPinSetting: '', cue: '維持整體胸肌厚度與支撐，推起保留微彎不鎖死' },
+          { id: 'wa1_3', name: '水平拉（坐姿划船）', mainMachine: 'Precor Diverging Seated Row（雙軌分離式坐姿划船機）', backups: [makeBackupObj('Panatta Low Row（胸靠低划船機）', '背部', '3組 × 10-12下', 3, 90, '夾緊肩胛停 1 秒，減少下背代償', '', '水平拉（坐姿划船）')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '背部', seatPinSetting: '', cue: '強化中背厚度、改善日常圓肩' },
+          { id: 'wa1_4', name: '側平舉（中束孤立）', mainMachine: 'Precor Lateral Raise（坐姿側平舉機）', backups: [makeBackupObj('Freemotion Genesis DS 滑輪側平舉', '肩部', '3組 × 12-15下', 3, 60, '手肘帶動抬至肩高，不甩動', '', '側平舉（中束孤立）')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩部', seatPinSetting: '', cue: '修飾肩膀寬度與頭肩比例' },
+          { id: 'wa1_5', name: '三頭下壓（手臂補強）', mainMachine: 'Freemotion Triceps Extension', backups: [makeBackupObj('Precor Seated Dip（坐姿三頭下壓）', '手臂', '2組 × 12-15下', 2, 60, '手肘夾緊肋側，緊實手臂後側', '', '三頭下壓（手臂補強）')], target: '2組 × 12-15下', sets: 2, rest: 60, part: '手臂', seatPinSetting: '', cue: '緊實手臂後側線條，視體力可加 1 組' }
+        ]},
+        { id: 'd2', short: 'D2 Lower A', title: 'D2｜Lower A（膝主導為主＋臀側／內側＋核心）', exercises: [
+          { id: 'wa2_1', name: '腿推機／深蹲主項', mainMachine: 'Freemotion Squat（機械深蹲機）', backups: [makeBackupObj('Precor Leg Press（水平腿推機）', '臀腿', '3組 × 10-12下', 3, 120, '腳放中低位，膝蓋對齊腳尖', '', '腿推機／深蹲主項')], target: '3組 × 10-12下', sets: 3, rest: 120, part: '臀腿', seatPinSetting: '', cue: '膝主導主動作，建立全腿緊實基礎' },
+          { id: 'wa2_2', name: '腿屈伸（股四孤立）', mainMachine: 'Precor Leg Extension（坐姿腿伸展機）', backups: [makeBackupObj('Freemotion Leg Extension', '股四頭', '3組 × 12-15下', 3, 75, '頂峰停 1 秒、慢放 2～3 秒', '', '腿屈伸（股四孤立）')], target: '3組 × 12-15下', sets: 3, rest: 75, part: '股四頭', seatPinSetting: '', cue: '修飾大腿前側線條' },
+          { id: 'wa2_3', name: '髖外展（臀側雕塑）', mainMachine: 'Freemotion Hip Abduction / Adduction（外展模式）', backups: [makeBackupObj('Precor 滑輪側抬腿', '臀中肌', '3組 × 15-20下', 3, 60, '外展到底停 1 秒，不晃骨盆', '', '髖外展（臀側雕塑）')], target: '3組 × 15-20下', sets: 3, rest: 60, part: '臀中肌', seatPinSetting: '', cue: '雕塑臀側與骨盆穩定' },
+          { id: 'wa2_4', name: '髖內收（大腿內側）', mainMachine: 'Freemotion Hip Abduction / Adduction（內收模式）', backups: [makeBackupObj('Precor Leg Press（窄距輕重量）', '大腿內側', '2組 × 15-20下', 2, 60, '控制合攏速度', '', '髖內收（大腿內側）')], target: '2組 × 15-20下', sets: 2, rest: 60, part: '大腿內側', seatPinSetting: '', cue: '緊實大腿內側線條' },
+          { id: 'wa2_5', name: '死蟲式／核心', mainMachine: '墊上／核心區（死蟲式）', backups: [makeBackupObj('Precor Abdominal Crunch（輕重量）', '核心', '3組 × 12-15下', 3, 60, '下背貼地不拱腰', '', '死蟲式／核心')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '穩定骨盆與深層核心' }
+        ]},
+        { id: 'd3', short: 'D3 Upper B', title: 'D3｜Upper B（紋理雕塑＋上斜胸推＋後束）', exercises: [
+          { id: 'wa3_1', name: '水平拉（胸靠划船）', mainMachine: 'Panatta Super Rowing（槓片式划船機）', backups: [makeBackupObj('Precor Diverging Seated Row', '背部', '3組 × 10-12下', 3, 90, '改善菱形肌與上背厚度', '', '水平拉（胸靠划船）')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '背部', seatPinSetting: '', cue: '先做划船建立背肌張力，改善圓肩' },
+          { id: 'wa3_2', name: '上斜胸推', mainMachine: 'Freemotion Smith Machine（史密斯上斜）', backups: [makeBackupObj('Precor Converging Chest Press', '上胸', '3組 × 10-12下', 3, 90, '30° 微上斜，專注鎖骨下方', '', '上斜胸推')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '上胸', seatPinSetting: '', cue: '強化上胸與鎖骨線條' },
+          { id: 'wa3_3', name: '蝴蝶機夾胸', mainMachine: 'Hoist ROC-IT Pec Fly（蝴蝶機）', backups: [makeBackupObj('Precor FTS Glide（低位夾胸）', '胸肌', '2組 × 12-15下', 2, 60, '頂峰停 1 秒，不硬擠肩關節', '', '蝴蝶機夾胸')], target: '2組 × 12-15下', sets: 2, rest: 60, part: '胸肌', seatPinSetting: '', cue: '補強內胸與胸型收斂' },
+          { id: 'wa3_4', name: '坐姿推肩', mainMachine: 'Precor Converging Shoulder Press', backups: [makeBackupObj('Freemotion Shoulder Press', '肩部', '3組 × 10-12下', 3, 90, '核心收緊、不頂腰', '', '坐姿推肩')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '肩部', seatPinSetting: '', cue: '整體推肩力量與肩線立體度' },
+          { id: 'wa3_5', name: '反向飛鳥（後束）', mainMachine: 'Freemotion Pec Fly / Rear Delt（反向飛鳥）', backups: [makeBackupObj('Precor FTS Glide（臉拉 Face Pull）', '後三角', '3組 × 15下', 3, 60, '拉向眉心外旋，改善圓肩', '', '反向飛鳥（後束）')], target: '3組 × 15下', sets: 3, rest: 60, part: '後三角', seatPinSetting: '', cue: '立體肩部輪廓、平衡推舉代償' },
+          { id: 'wa3_6', name: '二頭彎舉（手臂補強）', mainMachine: 'Precor Biceps Curl', backups: [makeBackupObj('Freemotion Biceps Curl', '手臂', '2組 × 12-15下', 2, 60, '大臂固定不晃動', '', '二頭彎舉（手臂補強）')], target: '2組 × 12-15下', sets: 2, rest: 60, part: '手臂', seatPinSetting: '', cue: '緊實手臂前側線條' }
+        ]},
+        { id: 'd4', short: 'D4 Lower B', title: 'D4｜Lower B（髖主導為主＋臀腿後側＋核心）', exercises: [
+          { id: 'wa4_1', name: '臀推／RDL 主項', mainMachine: 'Freemotion Smith Machine（史密斯臀推／RDL）', backups: [makeBackupObj('Precor Roman Chair（45 度羅馬椅）', '臀大肌', '4組 × 10-12下', 4, 120, '頂峰夾臀停 1 秒，下巴微收', '', '臀推／RDL 主項')], target: '4組 × 10-12下', sets: 4, rest: 120, part: '臀大肌', seatPinSetting: '', cue: '髖主導主動作，強化臀型飽滿度' },
+          { id: 'wa4_2', name: '高腳位腿推', mainMachine: 'Precor Leg Press（腳放高位）', backups: [makeBackupObj('Freemotion Smith 分腿蹲', '臀腿', '2組 × 10-12下/側', 2, 90, '重心偏腳跟與臀腿後側', '', '高腳位腿推')], target: '2組 × 10-12下', sets: 2, rest: 90, part: '臀腿', seatPinSetting: '', cue: '緊實臀腿交界線條' },
+          { id: 'wa4_3', name: '腿後勾（腿後側）', mainMachine: 'Precor 俯臥腿後勾機', backups: [makeBackupObj('Freemotion Seated Leg Curl', '腿後肌', '3組 × 12-15下', 3, 75, '髖部壓穩不翹起', '', '腿後勾（腿後側）')], target: '3組 × 12-15下', sets: 3, rest: 75, part: '腿後肌', seatPinSetting: '', cue: '主攻大腿後側與腿型修長' },
+          { id: 'wa4_4', name: '站姿提踵（備案分腿蹲）', mainMachine: 'PANATTA Standing Calf', backups: [makeBackupObj('Freemotion Smith Machine', '小腿', '2組 × 15-20下', 2, 60, '底部拉長、頂峰停 1 秒', '', '站姿提踵（備案分腿蹲）')], target: '2組 × 15-20下', sets: 2, rest: 60, part: '小腿', seatPinSetting: '', cue: '輕量高次數修飾小腿' },
+          { id: 'wa4_5', name: '棒式核心', mainMachine: '墊上棒式支撐', backups: [makeBackupObj('Precor Back Extension', '核心', '3組 × 40-50秒', 3, 60, '骨盆微後傾、不塌腰', '', '棒式核心')], target: '3組 × 40-50秒', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '收尾核心耐力' }
+        ]}
+      ],
+      done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, history: {}, cardio: {}, order: {},
+      completedDays: {}, totalDaysDone: 0, cycles: 0
+    },
     {
       id: 'ab_cycle',
       name: '四日課表 (A/B)',
       days: [
         { id: 'd1', short: 'D1 Upper A', title: 'D1｜Upper A（偏大重量、水平推拉為主）', exercises: [
-          { id: 'ab1_1', name: '胸推機', mainMachine: 'Precor Converging Chest Press（聚攏式坐姿胸推機）', backups: [makeBackupObj('Panatta Super Horizontal Bench Press（槓片式水平臥推機）', '水平推（胸整體）', '3組 × 8-10下', 3, 120, '主攻整體胸肌厚度與最大肌力', '', '胸推機'), makeBackupObj('Freemotion Chest Press', '水平推（胸整體）', '3組 × 8-10下', 3, 120, '主攻整體胸肌厚度與最大肌力', '', '胸推機')], target: '3組 × 8-10下', sets: 3, rest: 120, part: '水平推（胸整體）', seatPinSetting: '', cue: '主攻整體胸肌厚度與最大肌力（胸推 → 划船 → 輔助下拉 → 肩推 → 二頭）' },
-          { id: 'ab1_2', name: '划船機', mainMachine: 'Panatta Low Row（槓片式胸靠低划船機）', backups: [makeBackupObj('Precor Diverging Seated Row（雙軌分離式坐姿划船機）', '水平拉（背厚度）', '3組 × 8-10下', 3, 90, '胸靠設計降低下背代償，集中吃中下斜方與菱形肌', '', '划船機'), makeBackupObj('Freemotion Seated Row（胸靠式）', '水平拉（背厚度）', '3組 × 8-10下', 3, 90, '胸靠設計降低下背代償，集中吃中下斜方與菱形肌', '', '划船機')], target: '3組 × 8-10下', sets: 3, rest: 90, part: '水平拉（背厚度）', seatPinSetting: '', cue: '胸靠設計降低下背代償，集中吃中下斜方與菱形肌' },
-          { id: 'ab1_3', name: '輔助下拉', mainMachine: 'Precor Diverging Lat Pulldown（雙軌分離式下拉機）', backups: [makeBackupObj('Freemotion Lat Pulldown / High Row', '輔助垂直拉（背寬度）', '3組 × 10-12下', 3, 90, '輔助刺激背闊肌，維持訓練量並讓前三角休息', '', '輔助下拉'), makeBackupObj('Panatta 槓片式高位下拉機', '輔助垂直拉（背寬度）', '3組 × 10-12下', 3, 90, '輔助刺激背闊肌，維持訓練量並讓前三角休息', '', '輔助下拉')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '輔助垂直拉（背寬度）', seatPinSetting: '', cue: '輔助刺激背闊肌，維持訓練量並讓前三角休息' },
-          { id: 'ab1_4', name: '肩推機', mainMachine: 'Precor Converging Shoulder Press（聚攏式坐姿推肩機）', backups: [makeBackupObj('Freemotion Shoulder Press（獨立臂平衡兩側）', '肩推（前束／整體）', '3組 × 8-10下', 3, 90, '穿插拉背動作後再推，肩推力量更穩定', '', '肩推機'), makeBackupObj('Genesis DS Shoulder', '肩推（前束／整體）', '3組 × 8-10下', 3, 90, '穿插拉背動作後再推，肩推力量更穩定', '', '肩推機')], target: '3組 × 8-10下', sets: 3, rest: 90, part: '肩推（前束／整體）', seatPinSetting: '', cue: '穿插拉背動作後再推，肩推力量更穩定' },
-          { id: 'ab1_5', name: '蝴蝶機', mainMachine: 'Hoist ROC-IT Pec Fly（蝴蝶機）', backups: [makeBackupObj('Freemotion Pec Fly / Rear Delt（反向飛鳥機／胸飛鳥模式）', '胸肌孤立（胸飛鳥）', '3組 × 12-15下', 3, 60, '補強內胸收縮與夾胸感，關節壓力低；放在肩推之後、二頭彎舉之前', '', '蝴蝶機'), makeBackupObj('Panatta 槓片式蝴蝶機', '胸肌孤立（胸飛鳥）', '3組 × 12-15下', 3, 60, '補強內胸收縮與夾胸感，關節壓力低；放在肩推之後、二頭彎舉之前', '', '蝴蝶機')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '胸肌孤立', seatPinSetting: '', cue: '補強內胸收縮與夾胸感，關節壓力低；放在肩推之後、二頭彎舉之前' },
-          { id: 'ab1_6', name: '二頭彎舉', mainMachine: 'Precor Biceps Curl（坐姿二頭彎舉機）', backups: [makeBackupObj('Freemotion Biceps Curl（繩索持續張力）', '手臂（二頭孤立）', '3組 × 10-12下', 3, 60, '補 1 個二頭孤立動作', '', '二頭彎舉')], target: '3組 × 10-12下', sets: 3, rest: 60, part: '手臂（二頭孤立）', seatPinSetting: '', cue: '補 1 個二頭孤立動作' }
+          { id: 'ab1_1', name: '胸推機', mainMachine: 'Precor Converging Chest Press（聚攏式坐姿胸推機）', backups: [makeBackupObj('Panatta Super Horizontal Bench Press', '水平推（胸整體）', '3組 × 8-10下', 3, 120, '', '', '胸推機')], target: '3組 × 8-10下', sets: 3, rest: 120, part: '水平推（胸整體）', seatPinSetting: '', cue: '主攻整體胸肌厚度與最大肌力' },
+          { id: 'ab1_2', name: '划船機', mainMachine: 'Panatta Low Row', backups: [makeBackupObj('Precor Diverging Seated Row', '水平拉（背厚度）', '3組 × 8-10下', 3, 90, '', '', '划船機')], target: '3組 × 8-10下', sets: 3, rest: 90, part: '水平拉（背厚度）', seatPinSetting: '', cue: '胸靠設計降低下背代償' },
+          { id: 'ab1_3', name: '輔助下拉', mainMachine: 'Precor Diverging Lat Pulldown', backups: [makeBackupObj('Freemotion Lat Pulldown', '輔助垂直拉', '3組 × 10-12下', 3, 90, '', '', '輔助下拉')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '輔助垂直拉', seatPinSetting: '', cue: '輔助刺激背闊肌' },
+          { id: 'ab1_4', name: '肩推機', mainMachine: 'Precor Converging Shoulder Press', backups: [makeBackupObj('Freemotion Shoulder Press', '肩推', '3組 × 8-10下', 3, 90, '', '', '肩推機')], target: '3組 × 8-10下', sets: 3, rest: 90, part: '肩推', seatPinSetting: '', cue: '穿插拉背動作後再推' },
+          { id: 'ab1_5', name: '蝴蝶機', mainMachine: 'Hoist ROC-IT Pec Fly', backups: [makeBackupObj('Freemotion Pec Fly / Rear Delt', '胸肌孤立', '3組 × 12-15下', 3, 60, '', '', '蝴蝶機')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '胸肌孤立', seatPinSetting: '', cue: '補強內胸收縮與夾胸感' },
+          { id: 'ab1_6', name: '二頭彎舉', mainMachine: 'Precor Biceps Curl', backups: [makeBackupObj('Freemotion Biceps Curl', '手臂', '3組 × 10-12下', 3, 60, '', '', '二頭彎舉')], target: '3組 × 10-12下', sets: 3, rest: 60, part: '手臂', seatPinSetting: '', cue: '補 1 個二頭孤立動作' }
         ]},
         { id: 'd2', short: 'D2 Lower A', title: 'D2｜Lower A（膝主導為主、股四頭優先）', exercises: [
-          { id: 'ab2_1', name: '深蹲機', mainMachine: 'Freemotion Squat（機械深蹲機）', backups: [makeBackupObj('Panatta Power Smith Dual System（史密斯深蹲）', '深蹲類主動作', '3組 × 8-10下', 3, 120, '膝主導主動作，專注股四頭與臀大肌', '', '深蹲機'), makeBackupObj('Precor Angled Leg Press（槓片式角度腿推，腳放低）', '深蹲類主動作', '3組 × 8-10下', 3, 120, '膝主導主動作，專注股四頭與臀大肌', '', '深蹲機')], target: '3組 × 8-10下', sets: 3, rest: 120, part: '深蹲類主動作', seatPinSetting: '', cue: '膝主導主動作，專注股四頭與臀大肌' },
-          { id: 'ab2_2', name: '腿屈伸', mainMachine: 'Precor Leg Extension（坐姿腿伸展機）', backups: [makeBackupObj('Freemotion Leg Extension', '股四頭孤立', '3組 × 10-12下', 3, 75, '強化大腿前側線條與頂峰收縮', '', '腿屈伸'), makeBackupObj('Genesis DS Quad', '股四頭孤立', '3組 × 10-12下', 3, 75, '強化大腿前側線條與頂峰收縮', '', '腿屈伸')], target: '3組 × 10-12下', sets: 3, rest: 75, part: '股四頭孤立', seatPinSetting: '', cue: '強化大腿前側線條與頂峰收縮' },
-          { id: 'ab2_3', name: '腿後勾', mainMachine: 'Freemotion Seated Leg Curl（坐姿腿後勾機）', backups: [makeBackupObj('Precor Prone Leg Curl（俯臥式）', '腿後孤立補強', '3組 × 10-12下', 3, 75, '坐姿預拉伸腿後側，孤立補強', '', '腿後勾'), makeBackupObj('Panatta Kneeling Leg Curl（跪姿單側）', '腿後孤立補強', '3組 × 10-12下', 3, 75, '坐姿預拉伸腿後側，孤立補強', '', '腿後勾')], target: '3組 × 10-12下', sets: 3, rest: 75, part: '腿後孤立補強', seatPinSetting: '', cue: '坐姿預拉伸腿後側，孤立補強' },
-          { id: 'ab2_4', name: '站姿提踵', mainMachine: 'PANATTA Standing Calf（槓片式站姿提踵機）', backups: [makeBackupObj('Freemotion Smith Machine（史密斯墊高站姿提踵）', '小腿', '3組 × 12-15下', 3, 60, '底部與頂峰各停 1 秒', '', '站姿提踵')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '小腿', seatPinSetting: '', cue: '底部與頂峰各停 1 秒' },
-          { id: 'ab2_5', name: '捲腹機', mainMachine: 'Precor Abdominal Crunch（負重捲腹機）', backups: [makeBackupObj('Freemotion Torso Rotation（軀幹旋轉）', '核心', '3組 × 12-15下', 3, 60, '負重捲腹對腹直肌刺激最直接', '', '捲腹機')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '負重捲腹對腹直肌刺激最直接' }
+          { id: 'ab2_1', name: '深蹲機', mainMachine: 'Freemotion Squat', backups: [makeBackupObj('Precor Leg Press', '深蹲類主動作', '3組 × 8-10下', 3, 120, '', '', '深蹲機')], target: '3組 × 8-10下', sets: 3, rest: 120, part: '深蹲類主動作', seatPinSetting: '', cue: '膝主導主動作' },
+          { id: 'ab2_2', name: '腿屈伸', mainMachine: 'Precor Leg Extension', backups: [makeBackupObj('Freemotion Leg Extension', '股四頭孤立', '3組 × 10-12下', 3, 75, '', '', '腿屈伸')], target: '3組 × 10-12下', sets: 3, rest: 75, part: '股四頭孤立', seatPinSetting: '', cue: '強化大腿前側線條' },
+          { id: 'ab2_3', name: '腿後勾', mainMachine: 'Freemotion Seated Leg Curl', backups: [makeBackupObj('Precor Prone Leg Curl', '腿後孤立補強', '3組 × 10-12下', 3, 75, '', '', '腿後勾')], target: '3組 × 10-12下', sets: 3, rest: 75, part: '腿後孤立補強', seatPinSetting: '', cue: '坐姿預拉伸腿後側' },
+          { id: 'ab2_4', name: '站姿提踵', mainMachine: 'PANATTA Standing Calf', backups: [makeBackupObj('Freemotion Smith Machine', '小腿', '3組 × 12-15下', 3, 60, '', '', '站姿提踵')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '小腿', seatPinSetting: '', cue: '底部與頂峰各停 1 秒' },
+          { id: 'ab2_5', name: '捲腹機', mainMachine: 'Precor Abdominal Crunch', backups: [makeBackupObj('Freemotion Torso Rotation', '核心', '3組 × 12-15下', 3, 60, '', '', '捲腹機')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '負重捲腹對腹直肌刺激最直接' }
         ]},
         { id: 'd3', short: 'D3 Upper B', title: 'D3｜Upper B（偏中重量、上斜與垂直推拉為主）', exercises: [
-          { id: 'ab3_1', name: '史密斯上斜胸推', mainMachine: 'Freemotion Smith Machine（史密斯架＋可調式臥推凳調上斜）', backups: [makeBackupObj('Panatta 槓片式坐姿推胸／肩推複合台（調椅背角度）', '上斜推（上胸）', '3組 × 10-12下', 3, 90, '補強上胸鎖骨部，避開水平推重複疲勞', '', '史密斯上斜胸推'), makeBackupObj('Precor FTS Glide（低位夾胸＝上胸）', '上斜推（上胸）', '3組 × 10-12下', 3, 90, '補強上胸鎖骨部，避開水平推重複疲勞', '', '史密斯上斜胸推')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '上斜推（上胸）', seatPinSetting: '', cue: '補強上胸鎖骨部，避開水平推重複疲勞' },
-          { id: 'ab3_2', name: '高位下拉', mainMachine: 'Panatta 槓片式高位下拉機（雙握把／寬握）', backups: [makeBackupObj('Precor Diverging Lat Pulldown', '垂直拉（背闊寬度）', '3組 × 10-12下', 3, 90, '主攻背闊肌外側與大圓肌', '', '高位下拉'), makeBackupObj('Freemotion Genesis DS Lat Pulldown（單邊獨立）', '垂直拉（背闊寬度）', '3組 × 10-12下', 3, 90, '主攻背闊肌外側與大圓肌', '', '高位下拉')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '垂直拉（背闊寬度）', seatPinSetting: '', cue: '主攻背闊肌外側與大圓肌' },
-          { id: 'ab3_3', name: '划船機', mainMachine: 'Panatta Super Rowing（槓片式划船機）', backups: [makeBackupObj('Hoist Lat Pulldown / Mid Row（複合式下拉／划船）', '輔助水平拉', '3組 × 10-12下', 3, 90, '輔助維持背肌中下束厚度', '', '划船機'), makeBackupObj('Freemotion Seated Row', '輔助水平拉', '3組 × 10-12下', 3, 90, '輔助維持背肌中下束厚度', '', '划船機')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '輔助水平拉', seatPinSetting: '', cue: '輔助維持背肌中下束厚度' },
-          { id: 'ab3_4', name: '側平舉', mainMachine: 'Precor Lateral Raise（坐姿側平舉機）', backups: [makeBackupObj('Panatta Standing Multi Flight（站姿多功能飛鳥／側平舉）', '肩中束孤立', '3組 × 12-15下', 3, 60, '修飾肩膀寬度', '', '側平舉')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩中束孤立', seatPinSetting: '', cue: '修飾肩膀寬度' },
-          { id: 'ab3_5', name: '反向飛鳥', mainMachine: 'Freemotion Pec Fly / Rear Delt（反向飛鳥模式）', backups: [makeBackupObj('Freemotion Genesis DS Multi-Pull Press（臉拉／後三角飛鳥）', '肩後束孤立', '3組 × 12-15下', 3, 60, '強化後三角、平衡肩關節壓力', '', '反向飛鳥'), makeBackupObj('Precor FTS Glide（臉拉）', '肩後束孤立', '3組 × 12-15下', 3, 60, '強化後三角、平衡肩關節壓力', '', '反向飛鳥')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩後束孤立', seatPinSetting: '', cue: '強化後三角、平衡肩關節壓力' },
-          { id: 'ab3_6', name: '三頭伸展', mainMachine: 'Freemotion Triceps Extension（坐姿三頭肌伸展機）', backups: [makeBackupObj('Precor Seated Dip（坐姿三頭下壓）', '手臂（三頭孤立）', '3組 × 10-12下', 3, 60, '補 1 個三頭孤立動作', '', '三頭伸展'), makeBackupObj('Precor FTS Glide（繩索三頭下壓）', '手臂（三頭孤立）', '3組 × 10-12下', 3, 60, '補 1 個三頭孤立動作', '', '三頭伸展')], target: '3組 × 10-12下', sets: 3, rest: 60, part: '手臂（三頭孤立）', seatPinSetting: '', cue: '補 1 個三頭孤立動作' }
+          { id: 'ab3_1', name: '史密斯上斜胸推', mainMachine: 'Freemotion Smith Machine', backups: [makeBackupObj('Precor FTS Glide', '上斜推', '3組 × 10-12下', 3, 90, '', '', '史密斯上斜胸推')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '上斜推', seatPinSetting: '', cue: '補強上胸鎖骨部' },
+          { id: 'ab3_2', name: '高位下拉', mainMachine: 'Panatta 槓片式高位下拉機', backups: [makeBackupObj('Precor Diverging Lat Pulldown', '垂直拉', '3組 × 10-12下', 3, 90, '', '', '高位下拉')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '垂直拉', seatPinSetting: '', cue: '主攻背闊肌外側' },
+          { id: 'ab3_3', name: '划船機', mainMachine: 'Panatta Super Rowing', backups: [makeBackupObj('Freemotion Seated Row', '輔助水平拉', '3組 × 10-12下', 3, 90, '', '', '划船機')], target: '3組 × 10-12下', sets: 3, rest: 90, part: '輔助水平拉', seatPinSetting: '', cue: '輔助維持背肌中下束厚度' },
+          { id: 'ab3_4', name: '側平舉', mainMachine: 'Precor Lateral Raise', backups: [makeBackupObj('Panatta Standing Multi Flight', '肩中束孤立', '3組 × 12-15下', 3, 60, '', '', '側平舉')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩中束孤立', seatPinSetting: '', cue: '修飾肩膀寬度' },
+          { id: 'ab3_5', name: '反向飛鳥', mainMachine: 'Freemotion Pec Fly / Rear Delt', backups: [makeBackupObj('Precor FTS Glide', '肩後束孤立', '3組 × 12-15下', 3, 60, '', '', '反向飛鳥')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩後束孤立', seatPinSetting: '', cue: '強化後三角' },
+          { id: 'ab3_6', name: '三頭伸展', mainMachine: 'Freemotion Triceps Extension', backups: [makeBackupObj('Precor Seated Dip', '手臂', '3組 × 10-12下', 3, 60, '', '', '三頭伸展')], target: '3組 × 10-12下', sets: 3, rest: 60, part: '手臂', seatPinSetting: '', cue: '補 1 個三頭孤立動作' }
         ]},
         { id: 'd4', short: 'D4 Lower B', title: 'D4｜Lower B（髖主導為主、臀腿後側優先）', exercises: [
-          { id: 'ab4_1', name: '羅馬椅／RDL', mainMachine: 'Precor Roman Chair（45 度羅馬椅／背伸展架，可抱槓片）', backups: [makeBackupObj('Freemotion Smith Machine（史密斯 RDL）', '髖主導主動作', '3組 × 8-10下', 3, 120, '專注臀大肌與腿後側拉扯感，保護下背', '', '羅馬椅／RDL'), makeBackupObj('Freemotion Genesis DS Lift / Step（下肢單舉）', '髖主導主動作', '3組 × 8-10下', 3, 120, '專注臀大肌與腿後側拉扯感，保護下背', '', '羅馬椅／RDL')], target: '3組 × 8-10下', sets: 3, rest: 120, part: '髖主導主動作', seatPinSetting: '', cue: '專注臀大肌與腿後側拉扯感，保護下背' },
-          { id: 'ab4_2', name: '腿推機', mainMachine: 'Freemotion Leg Press（坐姿斜板腿推機，腳放高位）', backups: [makeBackupObj('Panatta Vertical Leg Press（垂直角度）', '腿推輔助', '3組 × 8-10下', 3, 120, '腳位放高可把臀力重心帶到臀大肌與腿後側', '', '腿推機'), makeBackupObj('Precor Leg Press（水平）', '腿推輔助', '3組 × 8-10下', 3, 120, '腳位放高可把臀力重心帶到臀大肌與腿後側', '', '腿推機')], target: '3組 × 8-10下', sets: 3, rest: 120, part: '腿推輔助', seatPinSetting: '', cue: '腳位放高可把臀力重心帶到臀大肌與腿後側' },
-          { id: 'ab4_3', name: '髖外展／內收', mainMachine: 'Freemotion Hip Abduction / Adduction（外展／內收二合一機）', backups: [makeBackupObj('Panatta Kneeling Leg Curl（跪姿單側腿後勾）', '臀部／腿後補強', '3組 × 12-15下', 3, 60, '強化臀中肌穩定或單側腿後孤立', '', '髖外展／內收'), makeBackupObj('Precor Back Extension', '臀部／腿後補強', '3組 × 12-15下', 3, 60, '強化臀中肌穩定或單側腿後孤立', '', '髖外展／內收')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '臀部／腿後補強', seatPinSetting: '', cue: '強化臀中肌穩定或單側腿後孤立' },
-          { id: 'ab4_4', name: '站姿提踵', mainMachine: 'PANATTA Standing Calf（槓片式站姿提踵機）', backups: [makeBackupObj('Freemotion Smith Machine', '小腿', '3組 × 12-15下', 3, 60, '站姿或單腳變化', '', '站姿提踵')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '小腿', seatPinSetting: '', cue: '站姿或單腳變化' },
-          { id: 'ab4_5', name: '背部伸展', mainMachine: 'Precor Back Extension（坐姿背部伸展機）', backups: [makeBackupObj('Freemotion Genesis DS Biceps / Abdominal（雙邊繩索抗伸展）或 棒式', '核心', '3組 × 12-15下', 3, 60, '與 D2 捲腹互補，強化後側核心與下背穩定', '', '背部伸展')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '與 D2 捲腹互補，強化後側核心與下背穩定' }
+          { id: 'ab4_1', name: '羅馬椅／RDL', mainMachine: 'Precor Roman Chair', backups: [makeBackupObj('Freemotion Smith Machine', '髖主導主動作', '3組 × 8-10下', 3, 120, '', '', '羅馬椅／RDL')], target: '3組 × 8-10下', sets: 3, rest: 120, part: '髖主導主動作', seatPinSetting: '', cue: '專注臀大肌與腿後側拉扯感' },
+          { id: 'ab4_2', name: '腿推機', mainMachine: 'Freemotion Leg Press', backups: [makeBackupObj('Precor Leg Press', '腿推輔助', '3組 × 8-10下', 3, 120, '', '', '腿推機')], target: '3組 × 8-10下', sets: 3, rest: 120, part: '腿推輔助', seatPinSetting: '', cue: '腳位放高帶到臀腿後側' },
+          { id: 'ab4_3', name: '髖外展／內收', mainMachine: 'Freemotion Hip Abduction / Adduction', backups: [makeBackupObj('Panatta Kneeling Leg Curl', '臀部／腿後補強', '3組 × 12-15下', 3, 60, '', '', '髖外展／內收')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '臀部／腿後補強', seatPinSetting: '', cue: '強化臀中肌穩定' },
+          { id: 'ab4_4', name: '站姿提踵', mainMachine: 'PANATTA Standing Calf', backups: [makeBackupObj('Freemotion Smith Machine', '小腿', '3組 × 12-15下', 3, 60, '', '', '站姿提踵')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '小腿', seatPinSetting: '', cue: '站姿或單腳變化' },
+          { id: 'ab4_5', name: '背部伸展', mainMachine: 'Precor Back Extension', backups: [makeBackupObj('Freemotion Genesis DS Biceps / Abdominal', '核心', '3組 × 12-15下', 3, 60, '', '', '背部伸展')], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', seatPinSetting: '', cue: '與 D2 捲腹互補' }
         ]}
       ],
       done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, history: {}, cardio: {}, order: {},
@@ -769,19 +767,7 @@
 
   function migrateExerciseBackups(ex, pr) {
     if (typeof ex.mainMachine !== 'string') ex.mainMachine = ex.machine || '';
-    if (!Array.isArray(ex.backups)) {
-      ex.backups = [];
-      var legacyB = (ex.backupMachine || '').trim();
-      if (legacyB) {
-        var bc = (ex.backupConfig && typeof ex.backupConfig === 'object') ? ex.backupConfig : {};
-        ex.backups.push({
-          name: ex.name || '', machine: bc.machine || legacyB, part: bc.part || ex.part || '自訂',
-          seatPinSetting: typeof bc.seatPinSetting === 'string' ? bc.seatPinSetting : '',
-          cue: typeof bc.cue === 'string' ? bc.cue : '', target: bc.target || ex.target || '3組 × 8-10下',
-          sets: bc.sets || ex.sets || 3, rest: bc.rest || ex.rest || 90
-        });
-      }
-    }
+    if (!Array.isArray(ex.backups)) ex.backups = [];
     if (pr && pr.useBackup && pr.useBackup[ex.id] && ex.backups.length > 0) {
       if (!pr.activeMachineIdx) pr.activeMachineIdx = {};
       pr.activeMachineIdx[ex.id] = 1;
@@ -796,7 +782,6 @@
         if (s && Array.isArray(s.profiles) && s.profiles.length > 0) {
           for (var i = 0; i < s.profiles.length; i++) {
             var pr = s.profiles[i];
-            delete pr.eqSlots; delete pr.altMode;
             if (!pr.skipped) pr.skipped = {}; if (!pr.activeMachineIdx) pr.activeMachineIdx = {};
             if (!pr.setWeights) pr.setWeights = {}; if (!pr.setReps) pr.setReps = {};
             if (!pr.setRirs) pr.setRirs = {}; if (!pr.sessionLogged) pr.sessionLogged = {};
@@ -809,14 +794,13 @@
                 for (var e = 0; e < exs.length; e++) migrateExerciseBackups(exs[e], pr);
               }
             }
-            delete pr.useBackup;
           }
           if (typeof s.manageOpen !== 'boolean') s.manageOpen = false;
           return s;
         }
       }
     } catch (e) {}
-    return { activeProfileId: 'ab_cycle', activeDayId: 'd1', hideDone: false, manageOpen: false, profiles: cloneDefault() };
+    return { activeProfileId: 'wife_ab', activeDayId: 'd1', hideDone: false, manageOpen: false, profiles: cloneDefault() };
   }
 
   var state = loadState();
@@ -874,8 +858,8 @@
     var totalDays = prof.days.length, doneDaysCount = 0; for (var j = 0; j < totalDays; j++) if (prof.completedDays[prof.days[j].id]) doneDaysCount++;
     if (totalDays > 0 && doneDaysCount === totalDays) {
       prof.cycles += 1; prof.completedDays = {}; prof.done = {}; prof.skipped = {}; prof.sets = {}; prof.setWeights = {}; prof.setReps = {}; prof.setRirs = {}; prof.sessionLogged = {};
-      if (notifyOnComplete) showToast('恭喜完成一整輪（共 ' + prof.cycles + ' 輪，總訓練 ' + prof.totalDaysDone + ' 天）！');
-    } else if (notifyOnComplete && newlyCompletedShort) showToast(newlyCompletedShort + ' 全部完成！總訓練天數已達 ' + prof.totalDaysDone + ' 天');
+      if (notifyOnComplete) showToast('恭喜完成一整輪（共 ' + prof.cycles + ' 輪）！');
+    } else if (notifyOnComplete && newlyCompletedShort) showToast(newlyCompletedShort + ' 全部完成！');
   }
 
   function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { showToast('儲存空間已滿'); } }
@@ -892,11 +876,10 @@
     if (!Array.isArray(ex.backups)) ex.backups = [];
     var chosen = ex.backups[view.backupIndex];
     pushUndo();
-    var oldMainObj = makeBackupObj(ex.mainMachine || ex.machine || '', ex.part || '自訂', ex.target || '3組 × 8-10下', ex.sets || 3, ex.rest || 90, ex.cue || '', ex.seatPinSetting || '', ex.name || '');
+    var oldMainObj = makeBackupObj(ex.mainMachine || ex.machine || '', ex.part || '自訂', ex.target || '3組 × 10-12下', ex.sets || 3, ex.rest || 90, ex.cue || '', ex.seatPinSetting || '', ex.name || '');
     ex.backups.splice(view.backupIndex, 1);
     if (oldMainObj.machine) ex.backups.unshift(oldMainObj);
-    ex.mainMachine = chosen.machine || '';
-    if (chosen.name) ex.name = chosen.name;
+    ex.mainMachine = chosen.machine || ''; if (chosen.name) ex.name = chosen.name;
     ex.part = chosen.part || ex.part; ex.seatPinSetting = chosen.seatPinSetting || '';
     ex.cue = chosen.cue || ''; ex.target = chosen.target || ex.target;
     ex.sets = chosen.sets || ex.sets; ex.rest = chosen.rest || ex.rest;
@@ -907,7 +890,7 @@
   window.copySingleExercise = function(exId) {
     var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return;
     var ex = found.ex, view = getEffectiveView(prof, ex);
-    var payload = { type: 'jiansen_single_ex_v1', exercise: { name: view.name || ex.name, mainMachine: view.machine || ex.mainMachine || ex.machine || '', backups: Array.isArray(ex.backups) ? JSON.parse(JSON.stringify(ex.backups)) : [], part: view.part || ex.part || '自訂', seatPinSetting: view.seatPinSetting || ex.seatPinSetting || '', cue: view.cue || ex.cue || '', target: view.target || ex.target || '3組 × 8-10下', sets: view.sets || ex.sets || 3, rest: view.rest || ex.rest || 90 } };
+    var payload = { type: 'jiansen_single_ex_v1', exercise: { name: view.name || ex.name, mainMachine: view.machine || ex.mainMachine || ex.machine || '', backups: Array.isArray(ex.backups) ? JSON.parse(JSON.stringify(ex.backups)) : [], part: view.part || ex.part || '自訂', seatPinSetting: view.seatPinSetting || ex.seatPinSetting || '', cue: view.cue || ex.cue || '', target: view.target || ex.target || '3組 × 10-12下', sets: view.sets || ex.sets || 3, rest: view.rest || ex.rest || 90 } };
     copiedExerciseCache = payload; var text = JSON.stringify(payload, null, 2);
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function() { showToast('已複製「' + payload.exercise.name + '」'); }, function() { showToast('已暫存「' + payload.exercise.name + '」'); });
     else showToast('已暫存「' + payload.exercise.name + '」');
@@ -917,7 +900,6 @@
     document.getElementById('pasteExHint').textContent = '目標：' + prof.name + '｜' + day.short + '（含動作名稱一併貼上）';
     var inp = document.getElementById('pasteExInput'); inp.value = copiedExerciseCache ? JSON.stringify(copiedExerciseCache, null, 2) : '';
     document.getElementById('pasteExModal').classList.add('open');
-    if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function(txt) { if (txt && txt.indexOf('jiansen_single_ex_v1') >= 0) inp.value = txt; }).catch(function() {});
   };
   window.applyPasteExercise = function() {
     var raw = document.getElementById('pasteExInput').value.trim(), exObj = null;
@@ -925,10 +907,8 @@
     else if (copiedExerciseCache && copiedExerciseCache.exercise) exObj = copiedExerciseCache.exercise;
     if (!exObj || !exObj.name) return showToast('沒有可貼上的動作');
     pushUndo(); var prof = getActiveProfile(), day = getActiveDay(prof);
-    var cloned = { id: 'ex_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: exObj.name, mainMachine: exObj.mainMachine || exObj.machine || '', backups: Array.isArray(exObj.backups) ? JSON.parse(JSON.stringify(exObj.backups)) : [], part: exObj.part || '自訂', seatPinSetting: exObj.seatPinSetting || '', cue: exObj.cue || '', target: exObj.target || '3組 × 8-10下', sets: exObj.sets || 3, rest: exObj.rest || 90 };
-    migrateExerciseBackups(cloned, null); day.exercises.push(cloned);
-    if (prof.order && Array.isArray(prof.order[day.id])) prof.order[day.id].push(cloned.id);
-    syncDaysAndCycles(prof, false); saveState(); closeModal('pasteExModal'); render(); showToast('已貼上「' + cloned.name + '」到 ' + day.short);
+    var cloned = { id: 'ex_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: exObj.name, mainMachine: exObj.mainMachine || exObj.machine || '', backups: Array.isArray(exObj.backups) ? JSON.parse(JSON.stringify(exObj.backups)) : [], part: exObj.part || '自訂', seatPinSetting: exObj.seatPinSetting || '', cue: exObj.cue || '', target: exObj.target || '3組 × 10-12下', sets: exObj.sets || 3, rest: exObj.rest || 90 };
+    day.exercises.push(cloned); syncDaysAndCycles(prof, false); saveState(); closeModal('pasteExModal'); render(); showToast('已貼上「' + cloned.name + '」');
   };
 
   window.selectMachineSlot = function(exId, slotIdx) {
@@ -946,19 +926,18 @@
     document.getElementById('backupNameInput').value = found.ex.name || '';
     document.getElementById('backupMachineInput').value = '';
     document.getElementById('backupPartInput').value = found.ex.part || '';
-    document.getElementById('backupTargetInput').value = found.ex.target || '3組 × 8-10下';
+    document.getElementById('backupTargetInput').value = found.ex.target || '3組 × 10-12下';
     document.getElementById('backupSetsInput').value = found.ex.sets || 3;
     document.getElementById('backupRestInput').value = found.ex.rest || 90;
     document.getElementById('backupSeatInput').value = ''; document.getElementById('backupCueInput').value = '';
     document.getElementById('backupMachineModal').classList.add('open');
-    setTimeout(function() { var inp = document.getElementById('backupMachineInput'); if (inp) inp.focus(); }, 100);
   };
   function applyCopiedObjToBackupModal(exObj) {
     if (!exObj) return;
     document.getElementById('backupNameInput').value = exObj.name || '';
     document.getElementById('backupMachineInput').value = exObj.mainMachine || exObj.machine || '';
     document.getElementById('backupPartInput').value = exObj.part || '';
-    document.getElementById('backupTargetInput').value = exObj.target || '3組 × 8-10下';
+    document.getElementById('backupTargetInput').value = exObj.target || '3組 × 10-12下';
     document.getElementById('backupSetsInput').value = exObj.sets || 3;
     document.getElementById('backupRestInput').value = exObj.rest || 90;
     document.getElementById('backupSeatInput').value = exObj.seatPinSetting || '';
@@ -966,22 +945,15 @@
   }
   window.pasteCopiedIntoBackupModal = function() {
     if (copiedExerciseCache && copiedExerciseCache.exercise) { applyCopiedObjToBackupModal(copiedExerciseCache.exercise); showToast('已貼上動作名稱與器材設定'); return; }
-    if (navigator.clipboard && navigator.clipboard.readText) {
-      navigator.clipboard.readText().then(function(txt) {
-        if (!txt) return showToast('目前沒有可貼上的動作');
-        try { var parsed = JSON.parse(txt); var exObj = (parsed && parsed.exercise) ? parsed.exercise : parsed; if (exObj && (exObj.mainMachine || exObj.name)) { applyCopiedObjToBackupModal(exObj); showToast('已從剪貼簿貼上動作名稱與器材設定'); } else showToast('剪貼簿內容不是動作設定'); }
-        catch (e) { showToast('剪貼簿內容不是動作設定'); }
-      }).catch(function() { showToast('目前沒有可貼上的動作'); });
-    } else showToast('目前沒有可貼上的動作');
+    showToast('目前沒有可貼上的動作');
   };
   window.saveBackupMachineModal = function() {
     if (!addBackupExId) return; var prof = getActiveProfile(), found = findExercise(prof, addBackupExId); if (!found) return;
     var val = document.getElementById('backupMachineInput').value.trim(); if (!val) return showToast('請輸入備用器材名稱');
     var nameVal = document.getElementById('backupNameInput').value.trim() || found.ex.name;
     var setsVal = parseInt(document.getElementById('backupSetsInput').value, 10), restVal = parseInt(document.getElementById('backupRestInput').value, 10);
-    var safeSets = (isNaN(setsVal) || setsVal < 1) ? 3 : Math.min(8, setsVal), safeRest = (isNaN(restVal) || restVal < 15) ? 90 : Math.min(300, restVal);
     pushUndo(); if (!Array.isArray(found.ex.backups)) found.ex.backups = [];
-    found.ex.backups.push(makeBackupObj(val, document.getElementById('backupPartInput').value.trim() || found.ex.part || '自訂', document.getElementById('backupTargetInput').value.trim() || found.ex.target || '3組 × 8-10下', safeSets, safeRest, document.getElementById('backupCueInput').value.trim(), document.getElementById('backupSeatInput').value.trim(), nameVal));
+    found.ex.backups.push(makeBackupObj(val, document.getElementById('backupPartInput').value.trim() || found.ex.part || '自訂', document.getElementById('backupTargetInput').value.trim() || found.ex.target || '3組 × 10-12下', (isNaN(setsVal) || setsVal < 1) ? 3 : Math.min(8, setsVal), (isNaN(restVal) || restVal < 15) ? 90 : Math.min(300, restVal), document.getElementById('backupCueInput').value.trim(), document.getElementById('backupSeatInput').value.trim(), nameVal));
     if (!prof.activeMachineIdx) prof.activeMachineIdx = {}; prof.activeMachineIdx[addBackupExId] = found.ex.backups.length;
     addBackupExId = null; saveState(); closeModal('backupMachineModal'); render(); showToast('已新增並切換至備用' + found.ex.backups.length);
   };
@@ -1002,15 +974,14 @@
   window.openEditStatsModal = function(focusField) {
     var prof = getActiveProfile();
     document.getElementById('editStatsTitle').textContent = '修改累計數據（' + prof.name + '）';
-    document.getElementById('editDaysInput').value = typeof prof.totalDaysDone === 'number' ? prof.totalDaysDone : 0;
-    document.getElementById('editCyclesInput').value = typeof prof.cycles === 'number' ? prof.cycles : 0;
+    document.getElementById('editDaysInput').value = prof.totalDaysDone || 0;
+    document.getElementById('editCyclesInput').value = prof.cycles || 0;
     document.getElementById('editStatsModal').classList.add('open');
-    setTimeout(function() { var target = document.getElementById(focusField === 'cycles' ? 'editCyclesInput' : 'editDaysInput'); if (target) { target.focus(); target.select(); } }, 100);
   };
   window.saveEditStats = function() {
     var daysVal = parseInt(document.getElementById('editDaysInput').value.trim(), 10), cyclesVal = parseInt(document.getElementById('editCyclesInput').value.trim(), 10);
     if (isNaN(daysVal) || daysVal < 0 || isNaN(cyclesVal) || cyclesVal < 0) return showToast('請輸入 0 以上的整數');
-    pushUndo(); var prof = getActiveProfile(); prof.totalDaysDone = daysVal; prof.cycles = cyclesVal; saveState(); closeModal('editStatsModal'); render(); showToast('已更新：總訓練 ' + daysVal + ' 天、累積 ' + cyclesVal + ' 輪');
+    pushUndo(); var prof = getActiveProfile(); prof.totalDaysDone = daysVal; prof.cycles = cyclesVal; saveState(); closeModal('editStatsModal'); render(); showToast('已更新累計數據');
   };
 
   function ensureNotificationPermission() { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(function() {}); }
@@ -1028,283 +999,137 @@
   }
   function notifyTimerDone(detail) {
     playTimerAlert(); if (!('Notification' in window) || Notification.permission !== 'granted') return;
-    var title = '休息時間到', body = (detail || '組間休息計時器') + '｜準備下一組';
-    if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(function(reg) { if (reg && reg.showNotification) reg.showNotification(title, { body: body, vibrate: [220, 110, 220, 110, 340], tag: 'jiansen-timer', renotify: true }); }).catch(function() {});
-    else { try { new Notification(title, { body: body }); } catch (e) {} }
+    try { new Notification('休息時間到', { body: (detail || '組間休息計時器') + '｜準備下一組' }); } catch (e) {}
   }
 
   window.copyCurrentDaySchedule = function() {
     var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day);
-    var payload = { type: 'jiansen_day_schedule_v1', sourceProfile: prof.name, sourceDay: day.short, exercises: list.map(function(ex) { return { name: ex.name, mainMachine: ex.mainMachine || ex.machine || '', backups: Array.isArray(ex.backups) ? ex.backups : [], part: ex.part || '自訂', seatPinSetting: ex.seatPinSetting || '', cue: ex.cue || '', target: ex.target || '3組 × 8-10下', sets: ex.sets || 3, rest: ex.rest || 90 }; }) };
-    copiedScheduleCache = payload; var text = JSON.stringify(payload, null, 2);
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function() { showToast('已複製「' + day.short + '」（' + list.length + ' 項）'); }, function() { showToast('已暫存「' + day.short + '」課表'); });
-    else showToast('已暫存「' + day.short + '」課表');
+    copiedScheduleCache = { type: 'jiansen_day_schedule_v1', exercises: list.map(function(ex) { return { name: ex.name, mainMachine: ex.mainMachine, backups: ex.backups || [], part: ex.part, seatPinSetting: ex.seatPinSetting, cue: ex.cue, target: ex.target, sets: ex.sets, rest: ex.rest }; }) };
+    showToast('已複製「' + day.short + '」課表');
   };
   window.openPasteScheduleModal = function() {
-    var inp = document.getElementById('pasteScheduleInput'), hint = document.getElementById('pasteScheduleHint'), prof = getActiveProfile(), day = getActiveDay(prof);
-    hint.textContent = '目標：' + prof.name + '｜' + day.short + '（可貼上複製的課表 JSON）'; inp.value = copiedScheduleCache ? JSON.stringify(copiedScheduleCache, null, 2) : '';
+    document.getElementById('pasteScheduleInput').value = copiedScheduleCache ? JSON.stringify(copiedScheduleCache, null, 2) : '';
     document.getElementById('pasteScheduleModal').classList.add('open');
-    if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function(txt) { if (txt && txt.indexOf('jiansen_day_schedule_v1') >= 0) inp.value = txt; }).catch(function() {});
   };
   window.applyPasteSchedule = function(mode) {
     var raw = document.getElementById('pasteScheduleInput').value.trim(), exList = null;
-    if (raw) { try { var parsed = JSON.parse(raw); if (parsed && Array.isArray(parsed.exercises)) exList = parsed.exercises; else if (Array.isArray(parsed)) exList = parsed; } catch (e) { return showToast('貼上格式不是有效的課表 JSON'); } }
-    else if (copiedScheduleCache && Array.isArray(copiedScheduleCache.exercises)) exList = copiedScheduleCache.exercises;
+    if (raw) { try { var parsed = JSON.parse(raw); exList = Array.isArray(parsed.exercises) ? parsed.exercises : (Array.isArray(parsed) ? parsed : null); } catch (e) { return showToast('JSON 格式錯誤'); } }
+    else if (copiedScheduleCache) exList = copiedScheduleCache.exercises;
     if (!exList || !exList.length) return showToast('沒有可貼上的動作');
     pushUndo(); var prof = getActiveProfile(), day = getActiveDay(prof);
-    var cloned = exList.map(function(ex, idx) {
-      var item = { id: 'ex_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000), name: ex.name || '未命名動作', mainMachine: ex.mainMachine || ex.machine || '', backups: Array.isArray(ex.backups) ? JSON.parse(JSON.stringify(ex.backups)) : [], part: ex.part || '自訂', seatPinSetting: ex.seatPinSetting || '', cue: ex.cue || '', target: ex.target || '3組 × 8-10下', sets: ex.sets || 3, rest: ex.rest || 90 };
-      migrateExerciseBackups(item, null); return item;
-    });
-    if (mode === 'replace') { day.exercises = cloned; if (prof.order) delete prof.order[day.id]; showToast('已覆蓋「' + day.short + '」（' + cloned.length + ' 項）'); }
-    else { day.exercises = (day.exercises || []).concat(cloned); if (prof.order) delete prof.order[day.id]; showToast('已附加 ' + cloned.length + ' 項到「' + day.short + '」'); }
-    syncDaysAndCycles(prof, false); saveState(); closeModal('pasteScheduleModal'); render();
+    var cloned = exList.map(function(ex, idx) { return { id: 'ex_' + Date.now() + '_' + idx, name: ex.name || '未命名動作', mainMachine: ex.mainMachine || '', backups: ex.backups || [], part: ex.part || '自訂', seatPinSetting: ex.seatPinSetting || '', cue: ex.cue || '', target: ex.target || '3組 × 10-12下', sets: ex.sets || 3, rest: ex.rest || 90 }; });
+    day.exercises = (mode === 'replace') ? cloned : (day.exercises || []).concat(cloned);
+    if (prof.order) delete prof.order[day.id];
+    syncDaysAndCycles(prof, false); saveState(); closeModal('pasteScheduleModal'); render(); showToast('已貼上課表');
   };
 
   window.toggleManageCard = function() { state.manageOpen = !state.manageOpen; saveState(); render(); };
   window.switchProfile = function(id) { state.activeProfileId = id; var prof = getActiveProfile(); if (!prof.days.some(function(d) { return d.id === state.activeDayId; })) state.activeDayId = prof.days[0].id; saveState(); render(); };
-  window.openProfileModal = function(mode) { profileModalMode = mode; var prof = getActiveProfile(); document.getElementById('profileModalTitle').textContent = mode === 'add' ? '新增課表對象' : '編輯課表對象名稱'; document.getElementById('profileNameInput').value = mode === 'add' ? '' : prof.name; document.getElementById('profileModal').classList.add('open'); };
+  window.openProfileModal = function(mode) { profileModalMode = mode; document.getElementById('profileModalTitle').textContent = mode === 'add' ? '新增課表對象' : '編輯課表對象名稱'; document.getElementById('profileNameInput').value = mode === 'add' ? '' : getActiveProfile().name; document.getElementById('profileModal').classList.add('open'); };
   window.saveProfileModal = function() { var name = document.getElementById('profileNameInput').value.trim(); if (!name) return showToast('請輸入對象名稱'); pushUndo(); if (profileModalMode === 'add') { var newId = 'p_' + Date.now(); state.profiles.push({ id: newId, name: name, days: [{ id: 'd1', short: 'D1 訓練', title: 'Day 1｜自訂訓練', exercises: [] }], done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionLogged: {}, history: {}, cardio: {}, order: {}, completedDays: {}, totalDaysDone: 0, cycles: 0 }); state.activeProfileId = newId; state.activeDayId = 'd1'; } else getActiveProfile().name = name; saveState(); closeModal('profileModal'); render(); showToast('已儲存'); };
-  window.deleteCurrentProfile = function() { if (state.profiles.length <= 1) return showToast('至少需保留 1 個課表對象'); var prof = getActiveProfile(); if (!confirm('確定要刪除「' + prof.name + '」嗎？')) return; pushUndo(); state.profiles = state.profiles.filter(function(p) { return p.id !== prof.id; }); state.activeProfileId = state.profiles[0].id; state.activeDayId = state.profiles[0].days[0].id; saveState(); render(); showToast('已刪除對象'); };
+  window.deleteCurrentProfile = function() { if (state.profiles.length <= 1) return showToast('至少需保留 1 個對象'); var prof = getActiveProfile(); if (!confirm('確定刪除「' + prof.name + '」？')) return; pushUndo(); state.profiles = state.profiles.filter(function(p) { return p.id !== prof.id; }); state.activeProfileId = state.profiles[0].id; state.activeDayId = state.profiles[0].days[0].id; saveState(); render(); showToast('已刪除對象'); };
   window.switchDay = function(id) { state.activeDayId = id; saveState(); render(); };
-  window.openDayModal = function(mode) { dayModalMode = mode; var prof = getActiveProfile(), day = getActiveDay(prof); document.getElementById('dayModalTitle').textContent = mode === 'add' ? '新增訓練分頁' : '編輯訓練分頁'; document.getElementById('dayShortInput').value = mode === 'add' ? ('D' + (prof.days.length + 1) + ' 訓練') : day.short; document.getElementById('dayTitleInput').value = mode === 'add' ? ('Day ' + (prof.days.length + 1) + '｜自訂訓練') : day.title; document.getElementById('dayModal').classList.add('open'); };
-  window.saveDayModal = function() { var shortN = document.getElementById('dayShortInput').value.trim(), titleN = document.getElementById('dayTitleInput').value.trim(); if (!shortN) return showToast('請輸入分頁簡稱'); pushUndo(); var prof = getActiveProfile(); if (dayModalMode === 'add') { var newDayId = 'd_' + Date.now(); prof.days.push({ id: newDayId, short: shortN, title: titleN || shortN, exercises: [] }); state.activeDayId = newDayId; } else { var day = getActiveDay(prof); day.short = shortN; day.title = titleN || shortN; } syncDaysAndCycles(prof, false); saveState(); closeModal('dayModal'); render(); showToast('已儲存分頁'); };
-  window.deleteCurrentDay = function() { var prof = getActiveProfile(); if (prof.days.length <= 1) return showToast('至少需保留 1 個分頁'); var day = getActiveDay(prof); if (!confirm('確定要刪除分頁「' + day.short + '」嗎？')) return; pushUndo(); prof.days = prof.days.filter(function(d) { return d.id !== day.id; }); if (prof.completedDays) delete prof.completedDays[day.id]; state.activeDayId = prof.days[0].id; syncDaysAndCycles(prof, false); saveState(); render(); showToast('已刪除分頁'); };
-  window.moveExerciseStep = function(fromIdx, delta) { var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day), toIdx = fromIdx + delta; if (fromIdx < 0 || toIdx < 0 || fromIdx >= list.length || toIdx >= list.length) return; pushUndo(); var ids = list.map(function(x) { return x.id; }); var moved = ids.splice(fromIdx, 1)[0]; ids.splice(toIdx, 0, moved); prof.order[day.id] = ids; saveState(); render(); showToast('已更新順序'); };
+  window.openDayModal = function(mode) { dayModalMode = mode; var prof = getActiveProfile(), day = getActiveDay(prof); document.getElementById('dayModalTitle').textContent = mode === 'add' ? '新增分頁' : '編輯分頁'; document.getElementById('dayShortInput').value = mode === 'add' ? ('D' + (prof.days.length + 1)) : day.short; document.getElementById('dayTitleInput').value = mode === 'add' ? '自訂訓練' : day.title; document.getElementById('dayModal').classList.add('open'); };
+  window.saveDayModal = function() { var s = document.getElementById('dayShortInput').value.trim(), t = document.getElementById('dayTitleInput').value.trim(); if (!s) return showToast('請輸入簡稱'); pushUndo(); var prof = getActiveProfile(); if (dayModalMode === 'add') { var id = 'd_' + Date.now(); prof.days.push({ id: id, short: s, title: t || s, exercises: [] }); state.activeDayId = id; } else { var day = getActiveDay(prof); day.short = s; day.title = t || s; } syncDaysAndCycles(prof, false); saveState(); closeModal('dayModal'); render(); showToast('已儲存分頁'); };
+  window.deleteCurrentDay = function() { var prof = getActiveProfile(); if (prof.days.length <= 1) return showToast('至少保留 1 個分頁'); var day = getActiveDay(prof); if (!confirm('確定刪除「' + day.short + '」？')) return; pushUndo(); prof.days = prof.days.filter(function(d) { return d.id !== day.id; }); state.activeDayId = prof.days[0].id; syncDaysAndCycles(prof, false); saveState(); render(); showToast('已刪除分頁'); };
+  window.moveExerciseStep = function(fromIdx, delta) { var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day), toIdx = fromIdx + delta; if (toIdx < 0 || toIdx >= list.length) return; pushUndo(); var ids = list.map(function(x) { return x.id; }); var m = ids.splice(fromIdx, 1)[0]; ids.splice(toIdx, 0, m); prof.order[day.id] = ids; saveState(); render(); };
 
-  window.openAddModal = function() {
-    document.getElementById('addName').value = ''; document.getElementById('addMainMachine').value = ''; document.getElementById('addBackupMachine').value = '';
-    document.getElementById('addPart').value = ''; document.getElementById('addSeatPinSetting').value = ''; document.getElementById('addCue').value = '';
-    document.getElementById('addTarget').value = '3組 × 8-10下'; document.getElementById('addSets').value = '3'; document.getElementById('addRest').value = '90';
-    document.getElementById('addModal').classList.add('open');
-  };
-  window.saveNewExercise = function() {
-    var name = document.getElementById('addName').value.trim(); if (!name) return showToast('請輸入動作名稱');
-    pushUndo(); var prof = getActiveProfile(), day = getActiveDay(prof);
-    var setsVal = parseInt(document.getElementById('addSets').value, 10), restVal = parseInt(document.getElementById('addRest').value, 10);
-    var safeSets = (isNaN(setsVal) || setsVal < 1) ? 3 : Math.min(8, setsVal), safeRest = (isNaN(restVal) || restVal < 15) ? 90 : Math.min(300, restVal);
-    var partVal = document.getElementById('addPart').value.trim() || '自訂', targetVal = document.getElementById('addTarget').value.trim() || '3組 × 8-10下', backupM = document.getElementById('addBackupMachine').value.trim();
-    day.exercises.push({ id: 'ex_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: name, mainMachine: document.getElementById('addMainMachine').value.trim(), backups: backupM ? [makeBackupObj(backupM, partVal, targetVal, safeSets, safeRest, '', '', name)] : [], part: partVal, seatPinSetting: document.getElementById('addSeatPinSetting').value.trim(), cue: document.getElementById('addCue').value.trim() || '維持核心穩定與控制節奏。', target: targetVal, sets: safeSets, rest: safeRest });
-    syncDaysAndCycles(prof, false); saveState(); closeModal('addModal'); render(); showToast('已新增動作');
-  };
+  window.openAddModal = function() { document.getElementById('addName').value = ''; document.getElementById('addMainMachine').value = ''; document.getElementById('addBackupMachine').value = ''; document.getElementById('addPart').value = ''; document.getElementById('addSeatPinSetting').value = ''; document.getElementById('addCue').value = ''; document.getElementById('addTarget').value = '3組 × 10-12下'; document.getElementById('addSets').value = '3'; document.getElementById('addRest').value = '90'; document.getElementById('addModal').classList.add('open'); };
+  window.saveNewExercise = function() { var name = document.getElementById('addName').value.trim(); if (!name) return showToast('請輸入動作名稱'); pushUndo(); var prof = getActiveProfile(), day = getActiveDay(prof); var sets = Math.min(8, Math.max(1, parseInt(document.getElementById('addSets').value, 10) || 3)); var rest = Math.min(300, Math.max(15, parseInt(document.getElementById('addRest').value, 10) || 90)); var part = document.getElementById('addPart').value.trim() || '自訂'; var target = document.getElementById('addTarget').value.trim() || '3組 × 10-12下'; var b = document.getElementById('addBackupMachine').value.trim(); day.exercises.push({ id: 'ex_' + Date.now(), name: name, mainMachine: document.getElementById('addMainMachine').value.trim(), backups: b ? [makeBackupObj(b, part, target, sets, rest, '', '', name)] : [], part: part, seatPinSetting: document.getElementById('addSeatPinSetting').value.trim(), cue: document.getElementById('addCue').value.trim(), target: target, sets: sets, rest: rest }); syncDaysAndCycles(prof, false); saveState(); closeModal('addModal'); render(); showToast('已新增動作'); };
 
-  window.openEditModal = function(exId) {
-    var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return;
-    editingExId = exId; var ex = found.ex, view = getEffectiveView(prof, ex); editingBackupIdx = view.backupIndex;
-    document.getElementById('editModalTitle').textContent = editingBackupIdx >= 0 ? ('編輯備用' + (editingBackupIdx + 1) + '設定') : '編輯主器材設定';
-    document.getElementById('editMachineLabel').textContent = editingBackupIdx >= 0 ? ('備用' + (editingBackupIdx + 1) + ' 器材名稱') : '主器材名稱';
-    document.getElementById('editDeleteBtn').textContent = editingBackupIdx >= 0 ? ('刪除此備用器材（備用' + (editingBackupIdx + 1) + '）') : '刪除此動作';
-    document.getElementById('editName').value = view.name || ex.name; document.getElementById('editMainMachine').value = view.machine || '';
-    document.getElementById('editPart').value = view.part || ''; document.getElementById('editSeatPinSetting').value = view.seatPinSetting || '';
-    document.getElementById('editCue').value = view.cue || ''; document.getElementById('editTarget').value = view.target || '3組 × 8-10下';
-    document.getElementById('editSets').value = view.sets || 3; document.getElementById('editRest').value = view.rest || 90; document.getElementById('editModal').classList.add('open');
-  };
-  window.saveEditedExercise = function() {
-    if (!editingExId) return; var prof = getActiveProfile(), found = findExercise(prof, editingExId); if (!found) return;
-    pushUndo(); var ex = found.ex;
-    var setsVal = parseInt(document.getElementById('editSets').value, 10), restVal = parseInt(document.getElementById('editRest').value, 10);
-    var safeSets = (isNaN(setsVal) || setsVal < 1) ? (ex.sets || 3) : Math.min(8, setsVal), safeRest = (isNaN(restVal) || restVal < 15) ? (ex.rest || 90) : Math.min(300, restVal);
-    var nameVal = document.getElementById('editName').value.trim() || ex.name, machVal = document.getElementById('editMainMachine').value.trim();
-    var partVal = document.getElementById('editPart').value.trim() || ex.part, seatVal = document.getElementById('editSeatPinSetting').value.trim();
-    var cueVal = document.getElementById('editCue').value.trim(), targetVal = document.getElementById('editTarget').value.trim() || ex.target;
-    if (editingBackupIdx >= 0 && Array.isArray(ex.backups) && ex.backups[editingBackupIdx]) {
-      var curB = ex.backups[editingBackupIdx];
-      ex.backups[editingBackupIdx] = { name: nameVal, machine: machVal || curB.machine || '', part: partVal, seatPinSetting: seatVal, cue: cueVal, target: targetVal, sets: safeSets, rest: safeRest };
-      showToast('已儲存備用' + (editingBackupIdx + 1) + '設定');
-    } else {
-      ex.name = nameVal; ex.mainMachine = machVal; ex.part = partVal; ex.seatPinSetting = seatVal; ex.cue = cueVal; ex.target = targetVal; ex.sets = safeSets; ex.rest = safeRest;
-      showToast('已儲存主器材設定');
-    }
-    syncDaysAndCycles(prof, true); saveState(); closeModal('editModal'); render();
-  };
-  window.deleteFromEditModal = function() {
-    if (!editingExId) return; var prof = getActiveProfile(), found = findExercise(prof, editingExId); if (!found) return;
-    if (editingBackupIdx >= 0 && Array.isArray(found.ex.backups)) {
-      pushUndo(); found.ex.backups.splice(editingBackupIdx, 1); if (prof.activeMachineIdx) delete prof.activeMachineIdx[editingExId];
-      editingExId = null; editingBackupIdx = -1; saveState(); closeModal('editModal'); render(); showToast('已刪除此備用器材'); return;
-    }
-    var t = editingExId; closeModal('editModal'); openDeleteExModal(t);
-  };
+  window.openEditModal = function(exId) { var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return; editingExId = exId; var view = getEffectiveView(prof, found.ex); editingBackupIdx = view.backupIndex; document.getElementById('editModalTitle').textContent = editingBackupIdx >= 0 ? ('編輯備用' + (editingBackupIdx + 1) + '設定') : '編輯主器材設定'; document.getElementById('editMachineLabel').textContent = editingBackupIdx >= 0 ? '備用器材名稱' : '主器材名稱'; document.getElementById('editDeleteBtn').textContent = editingBackupIdx >= 0 ? '刪除此備用器材' : '刪除此動作'; document.getElementById('editName').value = view.name; document.getElementById('editMainMachine').value = view.machine; document.getElementById('editPart').value = view.part; document.getElementById('editSeatPinSetting').value = view.seatPinSetting; document.getElementById('editCue').value = view.cue; document.getElementById('editTarget').value = view.target; document.getElementById('editSets').value = view.sets; document.getElementById('editRest').value = view.rest; document.getElementById('editModal').classList.add('open'); };
+  window.saveEditedExercise = function() { if (!editingExId) return; var prof = getActiveProfile(), found = findExercise(prof, editingExId); if (!found) return; pushUndo(); var ex = found.ex; var sets = Math.min(8, Math.max(1, parseInt(document.getElementById('editSets').value, 10) || ex.sets || 3)); var rest = Math.min(300, Math.max(15, parseInt(document.getElementById('editRest').value, 10) || ex.rest || 90)); var name = document.getElementById('editName').value.trim() || ex.name; var mach = document.getElementById('editMainMachine').value.trim(); var part = document.getElementById('editPart').value.trim() || ex.part; var seat = document.getElementById('editSeatPinSetting').value.trim(); var cue = document.getElementById('editCue').value.trim(); var target = document.getElementById('editTarget').value.trim() || ex.target; if (editingBackupIdx >= 0 && ex.backups[editingBackupIdx]) ex.backups[editingBackupIdx] = { name: name, machine: mach, part: part, seatPinSetting: seat, cue: cue, target: target, sets: sets, rest: rest }; else { ex.name = name; ex.mainMachine = mach; ex.part = part; ex.seatPinSetting = seat; ex.cue = cue; ex.target = target; ex.sets = sets; ex.rest = rest; } syncDaysAndCycles(prof, true); saveState(); closeModal('editModal'); render(); showToast('已儲存變更'); };
+  window.deleteFromEditModal = function() { if (!editingExId) return; var prof = getActiveProfile(), found = findExercise(prof, editingExId); if (!found) return; if (editingBackupIdx >= 0 && found.ex.backups[editingBackupIdx]) { pushUndo(); found.ex.backups.splice(editingBackupIdx, 1); if (prof.activeMachineIdx) delete prof.activeMachineIdx[editingExId]; editingExId = null; editingBackupIdx = -1; saveState(); closeModal('editModal'); render(); showToast('已刪除備用器材'); return; } var t = editingExId; closeModal('editModal'); openDeleteExModal(t); };
   window.openDeleteExModal = function(exId) { var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return; deletingExId = exId; document.getElementById('delExName').textContent = found.ex.name; document.getElementById('delExModal').classList.add('open'); };
   window.confirmDeleteExercise = function() { if (!deletingExId) return; pushUndo(); var prof = getActiveProfile(), found = findExercise(prof, deletingExId); if (found) found.day.exercises.splice(found.idx, 1); deletingExId = null; syncDaysAndCycles(prof, true); saveState(); closeModal('delExModal'); render(); showToast('已刪除動作'); };
   window.toggleHideDone = function() { state.hideDone = !state.hideDone; saveState(); render(); };
-  window.toggleExDone = function(id) { pushUndo(); var ps = getActiveProfile(); if (!ps.skipped) ps.skipped = {}; var nextDone = !ps.done[id]; ps.done[id] = nextDone; if (nextDone) delete ps.skipped[id]; syncDaysAndCycles(ps, true); saveState(); render(); };
+  window.toggleExDone = function(id) { pushUndo(); var ps = getActiveProfile(); if (!ps.skipped) ps.skipped = {}; var nd = !ps.done[id]; ps.done[id] = nd; if (nd) delete ps.skipped[id]; syncDaysAndCycles(ps, true); saveState(); render(); };
   window.toggleSkipExercise = function(id) { var ps = getActiveProfile(); if (!ps.skipped) ps.skipped = {}; if (ps.skipped[id]) { pushUndo(); delete ps.skipped[id]; syncDaysAndCycles(ps, true); saveState(); render(); showToast('已取消跳過'); return; } var found = findExercise(ps, id); skippingExId = id; document.getElementById('skipExName').textContent = found ? found.ex.name : '此動作'; document.getElementById('skipExModal').classList.add('open'); };
-  window.confirmSkipExercise = function() { if (!skippingExId) return; pushUndo(); var ps = getActiveProfile(); if (!ps.skipped) ps.skipped = {}; ps.skipped[skippingExId] = true; ps.done[skippingExId] = false; skippingExId = null; syncDaysAndCycles(ps, true); saveState(); closeModal('skipExModal'); render(); showToast('已跳過此動作'); };
+  window.confirmSkipExercise = function() { if (!skippingExId) return; pushUndo(); var ps = getActiveProfile(); if (!ps.skipped) ps.skipped = {}; ps.skipped[skippingExId] = true; ps.done[skippingExId] = false; skippingExId = null; syncDaysAndCycles(ps, true); saveState(); closeModal('skipExModal'); render(); showToast('已跳過'); };
 
   function renderRirChips() { var chips = document.querySelectorAll('#setModalTags .tag-chip'); for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('active', chips[i].getAttribute('data-rir') === pendingSetRir); }
-  window.toggleSet = function(id, idx, total) {
-    var ps = getActiveProfile(), found = findExercise(ps, id), name = found ? found.ex.name : '動作';
-    if (!Array.isArray(ps.sets[id])) ps.sets[id] = [];
-    if (ps.sets[id][idx]) {
-      pushUndo(); ps.sets[id][idx] = false; ps.done[id] = false;
-      if (ps.sessionLogged && ps.sessionLogged[id] && Array.isArray(ps.history[id])) { var logIdx = ps.history[id].findIndex(function(h) { return h && h.sessionKey === ps.sessionLogged[id]; }); if (logIdx >= 0) ps.history[id].splice(logIdx, 1); delete ps.sessionLogged[id]; }
-      syncDaysAndCycles(ps, false); saveState(); render(); showToast('已取消組' + (idx + 1)); return;
-    }
-    var swArr = (ps.setWeights && Array.isArray(ps.setWeights[id])) ? ps.setWeights[id] : [], srArr = (ps.setReps && Array.isArray(ps.setReps[id])) ? ps.setReps[id] : [], hist = (ps.history && ps.history[id]) || [];
-    var defaultW = (idx > 0 && swArr[idx - 1] !== undefined && swArr[idx - 1] !== '') ? swArr[idx - 1] : ((swArr[idx] !== undefined && swArr[idx] !== '') ? swArr[idx] : (hist.length ? hist[0].w : ''));
-    var defaultR = (srArr[idx] !== undefined && srArr[idx] !== '') ? srArr[idx] : ((idx > 0 && srArr[idx - 1] !== undefined && srArr[idx - 1] !== '') ? srArr[idx - 1] : '');
-    pendingSetCtx = { id: id, idx: idx, total: total, name: name }; pendingSetRir = (ps.setRirs && ps.setRirs[id] && ps.setRirs[id][idx]) || '';
-    document.getElementById('setWeightTitle').textContent = '組' + (idx + 1) + ' 紀錄'; document.getElementById('setWeightSubLabel').textContent = name;
-    document.getElementById('setWeightInput').value = defaultW; document.getElementById('setRepsInput').value = defaultR;
-    renderRirChips(); document.getElementById('setWeightModal').classList.add('open'); setTimeout(function() { var inp = document.getElementById('setWeightInput'); if (inp) { inp.focus(); inp.select(); } }, 120);
-  };
+  window.toggleSet = function(id, idx, total) { var ps = getActiveProfile(), found = findExercise(ps, id); if (!Array.isArray(ps.sets[id])) ps.sets[id] = []; if (ps.sets[id][idx]) { pushUndo(); ps.sets[id][idx] = false; ps.done[id] = false; syncDaysAndCycles(ps, false); saveState(); render(); return; } var hist = ps.history[id] || []; pendingSetCtx = { id: id, idx: idx, total: total, name: found ? found.ex.name : '動作' }; pendingSetRir = ''; document.getElementById('setWeightTitle').textContent = '組' + (idx + 1) + ' 紀錄'; document.getElementById('setWeightSubLabel').textContent = pendingSetCtx.name; document.getElementById('setWeightInput').value = hist.length ? hist[0].w : ''; document.getElementById('setRepsInput').value = ''; renderRirChips(); document.getElementById('setWeightModal').classList.add('open'); };
   window.setQuickRir = function(rir) { pendingSetRir = (pendingSetRir === rir) ? '' : rir; renderRirChips(); };
-  window.confirmSetWeight = function() {
-    if (!pendingSetCtx) return; var ctx = pendingSetCtx, wRaw = document.getElementById('setWeightInput').value.trim();
-    if (wRaw === '' || isNaN(Number(wRaw))) return showToast('請輸入有效重量');
-    var wVal = parseFloat(wRaw), repsRaw = document.getElementById('setRepsInput').value.trim(), repsVal = repsRaw !== '' && !isNaN(Number(repsRaw)) ? parseInt(repsRaw, 10) : '';
-    pushUndo(); var ps = getActiveProfile(); if (ps.skipped) delete ps.skipped[ctx.id];
-    if (!Array.isArray(ps.sets[ctx.id])) ps.sets[ctx.id] = []; if (!ps.setWeights) ps.setWeights = {}; if (!Array.isArray(ps.setWeights[ctx.id])) ps.setWeights[ctx.id] = [];
-    if (!ps.setReps) ps.setReps = {}; if (!Array.isArray(ps.setReps[ctx.id])) ps.setReps[ctx.id] = []; if (!ps.setRirs) ps.setRirs = {}; if (!Array.isArray(ps.setRirs[ctx.id])) ps.setRirs[ctx.id] = [];
-    ps.sets[ctx.id][ctx.idx] = true; ps.setWeights[ctx.id][ctx.idx] = wVal; ps.setReps[ctx.id][ctx.idx] = repsVal; ps.setRirs[ctx.id][ctx.idx] = pendingSetRir;
-    for (var nextIdx = ctx.idx + 1; nextIdx < ctx.total; nextIdx++) { if (!ps.sets[ctx.id][nextIdx]) { ps.setWeights[ctx.id][nextIdx] = wVal; if (repsVal !== '' && !ps.setReps[ctx.id][nextIdx]) ps.setReps[ctx.id][nextIdx] = repsVal; } }
-    var doneCount = 0; for (var i = 0; i < ctx.total; i++) if (ps.sets[ctx.id][i]) doneCount++;
-    var completedWholeExercise = false;
-    if (doneCount === ctx.total) {
-      ps.done[ctx.id] = true; completedWholeExercise = true; var parts = [], maxW = wVal;
-      for (var s = 0; s < ctx.total; s++) { var sw = ps.setWeights[ctx.id][s], sr = ps.setReps[ctx.id][s], sm = ps.setRirs[ctx.id][s]; if (sw !== undefined && sw !== '') { var numSw = parseFloat(sw); if (!isNaN(numSw) && numSw > maxW) maxW = numSw; var seg = '組' + (s + 1) + ':' + sw + 'kg'; if (sr !== undefined && sr !== '') seg += '×' + sr; if (sm) seg += '(' + sm + ')'; parts.push(seg); } }
-      if (!Array.isArray(ps.history[ctx.id])) ps.history[ctx.id] = []; if (!ps.sessionLogged) ps.sessionLogged = {};
-      var sessionKey = ps.sessionLogged[ctx.id] || ('sess_' + Date.now()); ps.sessionLogged[ctx.id] = sessionKey;
-      var existingIdx = ps.history[ctx.id].findIndex(function(h) { return h && h.sessionKey === sessionKey; }); if (existingIdx >= 0) ps.history[ctx.id].splice(existingIdx, 1);
-      ps.history[ctx.id].unshift({ w: maxW, date: formatDateShort(), note: parts.join(' / '), sessionKey: sessionKey }); while (ps.history[ctx.id].length > MAX_HISTORY) ps.history[ctx.id].pop();
-    }
-    var foundEx = findExercise(ps, ctx.id), view = foundEx ? getEffectiveView(ps, foundEx.ex) : null, restSec = (view && view.rest) ? view.rest : 90, isLastSet = ctx.idx >= ctx.total - 1;
-    pendingSetCtx = null; pendingSetRir = ''; syncDaysAndCycles(ps, completedWholeExercise); saveState(); closeModal('setWeightModal'); render();
-    if (!isLastSet) startRestWith(restSec, ctx.id, '組' + (ctx.idx + 1) + ' 完成'); else if (!completedWholeExercise) showToast('已記錄組' + (ctx.idx + 1) + ' ' + wVal + 'kg（最後一組免倒數）');
-  };
+  window.confirmSetWeight = function() { if (!pendingSetCtx) return; var ctx = pendingSetCtx, wRaw = document.getElementById('setWeightInput').value.trim(); if (wRaw === '' || isNaN(Number(wRaw))) return showToast('請輸入有效重量'); var wVal = parseFloat(wRaw), repsVal = document.getElementById('setRepsInput').value.trim(); pushUndo(); var ps = getActiveProfile(); if (ps.skipped) delete ps.skipped[ctx.id]; if (!Array.isArray(ps.sets[ctx.id])) ps.sets[ctx.id] = []; if (!Array.isArray(ps.setWeights[ctx.id])) ps.setWeights[ctx.id] = []; if (!Array.isArray(ps.setReps[ctx.id])) ps.setReps[ctx.id] = []; ps.sets[ctx.id][ctx.idx] = true; ps.setWeights[ctx.id][ctx.idx] = wVal; ps.setReps[ctx.id][ctx.idx] = repsVal; var doneCount = 0; for (var i = 0; i < ctx.total; i++) if (ps.sets[ctx.id][i]) doneCount++; var whole = false; if (doneCount === ctx.total) { ps.done[ctx.id] = true; whole = true; if (!Array.isArray(ps.history[ctx.id])) ps.history[ctx.id] = []; ps.history[ctx.id].unshift({ w: wVal, date: formatDateShort(), note: wVal + 'kg × ' + ctx.total + '組' + (pendingSetRir ? (' (' + pendingSetRir + ')') : '') }); while (ps.history[ctx.id].length > MAX_HISTORY) ps.history[ctx.id].pop(); } var foundEx = findExercise(ps, ctx.id), view = foundEx ? getEffectiveView(ps, foundEx.ex) : null, restSec = (view && view.rest) ? view.rest : 90; pendingSetCtx = null; pendingSetRir = ''; syncDaysAndCycles(ps, whole); saveState(); closeModal('setWeightModal'); render(); if (ctx.idx < ctx.total - 1) startRestWith(restSec, ctx.id, '組' + (ctx.idx + 1) + ' 完成'); };
 
   window.togglePO = function(id) { openPO[id] = !openPO[id]; var s = document.getElementById('po_' + id); if (s) s.classList.toggle('open', !!openPO[id]); };
-  window.fillLastWeight = function(id, w) { var inp = document.getElementById('w_' + id); if (!inp) return; inp.value = w; showToast('已帶入上次重量 ' + w + ' kg'); };
+  window.fillLastWeight = function(id, w) { var inp = document.getElementById('w_' + id); if (inp) inp.value = w; };
   window.savePOEntry = function(id) { var inp = document.getElementById('w_' + id); if (!inp || inp.value.trim() === '' || isNaN(Number(inp.value))) return showToast('請輸入有效重量'); pushUndo(); var ps = getActiveProfile(); if (!Array.isArray(ps.history[id])) ps.history[id] = []; var wVal = parseFloat(inp.value); ps.history[id].unshift({ w: wVal, date: formatDateShort(), note: '手動單筆 ' + wVal + ' kg' }); while (ps.history[id].length > MAX_HISTORY) ps.history[id].pop(); saveState(); render(); showToast('已記錄重量'); };
-  window.deletePOEntry = function(id, idx) { pushUndo(); var ps = getActiveProfile(); if (!Array.isArray(ps.history[id])) return; ps.history[id].splice(idx, 1); openPO[id] = true; saveState(); render(); showToast('已刪除紀錄'); };
+  window.deletePOEntry = function(id, idx) { pushUndo(); var ps = getActiveProfile(); ps.history[id].splice(idx, 1); openPO[id] = true; saveState(); render(); };
   window.saveCardio = function(field, val) { var ps = getActiveProfile(), k = state.activeDayId; if (!ps.cardio[k]) ps.cardio[k] = { type: '坡度快走', min: '', incline: '', cal: '' }; ps.cardio[k][field] = val; saveState(); };
 
   function formatTime(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
   function updateTimerUI() { document.getElementById('timerLabel').textContent = timerLabelText; document.getElementById('timerDisplay').textContent = formatTime(timerRemaining); document.getElementById('timerStartBtn').textContent = timerRunning ? '暫停' : '開始'; }
   function tickTimer() { if (!timerRunning) return; var left = (timerEndTime - Date.now()) / 1000; if (left <= 0) { timerRemaining = 0; timerRunning = false; clearInterval(timerInterval); updateTimerUI(); notifyTimerDone(timerLabelText); document.getElementById('timerDoneDetail').textContent = timerLabelText; document.getElementById('timerDoneModal').classList.add('open'); } else { timerRemaining = left; updateTimerUI(); } }
-  window.startRestWith = function(sec, exId, suffix) { ensureNotificationPermission(); var ps = getActiveProfile(), found = findExercise(ps, exId), name = found ? found.ex.name : '休息'; timerDuration = timerRemaining = sec; timerLabelText = name + (suffix ? '・' + suffix : '') + ' 休息 ' + sec + 's'; timerEndTime = Date.now() + sec * 1000; timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250); updateTimerUI(); showToast('已開始 ' + sec + ' 秒休息倒數'); };
-  window.restartLastTimer = function() { ensureNotificationPermission(); closeModal('timerDoneModal'); timerRemaining = timerDuration; timerEndTime = Date.now() + timerDuration * 1000; timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250); updateTimerUI(); showToast('已重新開始休息倒數'); };
+  window.startRestWith = function(sec, exId, suffix) { ensureNotificationPermission(); var ps = getActiveProfile(), found = findExercise(ps, exId); timerDuration = timerRemaining = sec; timerLabelText = (found ? found.ex.name : '休息') + (suffix ? '・' + suffix : '') + ' ' + sec + 's'; timerEndTime = Date.now() + sec * 1000; timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250); updateTimerUI(); };
+  window.restartLastTimer = function() { closeModal('timerDoneModal'); startRestWith(timerDuration, '', '再休一次'); };
   window.toggleTimerStart = function() { if (timerRunning) { timerRunning = false; clearInterval(timerInterval); timerRemaining = Math.max(0, (timerEndTime - Date.now()) / 1000); } else { ensureNotificationPermission(); if (timerRemaining <= 0) timerRemaining = timerDuration; timerEndTime = Date.now() + timerRemaining * 1000; timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250); } updateTimerUI(); };
-  window.adjustTimer = function(d) { if (timerRunning) { timerEndTime += d * 1000; timerRemaining = Math.max(0, (timerEndTime - Date.now()) / 1000); } else { timerDuration = Math.max(15, timerDuration + d); timerRemaining = Math.max(0, timerRemaining + d); } updateTimerUI(); };
+  window.adjustTimer = function(d) { if (timerRunning) timerEndTime += d * 1000; else timerDuration = timerRemaining = Math.max(15, timerRemaining + d); updateTimerUI(); };
   window.resetTimer = function() { timerRunning = false; clearInterval(timerInterval); timerRemaining = timerDuration; updateTimerUI(); };
 
   window.openResetModal = function() { document.getElementById('resetTargetName').textContent = getActiveProfile().name; document.getElementById('resetModal').classList.add('open'); };
   window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
   window.confirmResetWeek = function() { pushUndo(); var ps = getActiveProfile(); ps.done = {}; ps.skipped = {}; ps.sets = {}; ps.setWeights = {}; ps.setReps = {}; ps.setRirs = {}; ps.sessionLogged = {}; ps.completedDays = {}; saveState(); closeModal('resetModal'); render(); showToast('已重置本輪打勾'); };
   window.openResetCyclesModal = function() { var ps = getActiveProfile(); document.getElementById('resetCyclesTargetName').textContent = ps.name; document.getElementById('resetCyclesCountText').textContent = (ps.cycles || 0) + ' 輪'; document.getElementById('resetCyclesModal').classList.add('open'); };
-  window.confirmResetCycles = function() { pushUndo(); var ps = getActiveProfile(); ps.cycles = 0; saveState(); closeModal('resetCyclesModal'); render(); showToast('已重置累計完成輪數'); };
-  window.openExportJSON = function() { var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'jiansen_ab_backup_' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('已匯出 JSON 備份'); };
+  window.confirmResetCycles = function() { pushUndo(); var ps = getActiveProfile(); ps.cycles = 0; saveState(); closeModal('resetCyclesModal'); render(); showToast('已重置輪數'); };
+  window.openExportJSON = function() { var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'jiansen_backup.json'; a.click(); URL.revokeObjectURL(url); };
   window.triggerImportJSON = function() { var i = document.getElementById('jsonFileInput'); i.value = ''; i.click(); };
-  window.handleImportFile = function(ev) { var f = ev.target.files && ev.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function(e) { try { var data = JSON.parse(e.target.result); if (!data || !Array.isArray(data.profiles)) return showToast('JSON 格式不符'); pendingImportData = data; document.getElementById('importSummary').innerHTML = '檔案：<strong>' + esc(f.name) + '</strong><br>包含對象數：<strong>' + data.profiles.length + '</strong>'; document.getElementById('importModal').classList.add('open'); } catch (err) { showToast('無法解析 JSON'); } }; r.readAsText(f); };
+  window.handleImportFile = function(ev) { var f = ev.target.files && ev.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function(e) { try { var data = JSON.parse(e.target.result); if (!data || !Array.isArray(data.profiles)) return showToast('JSON 格式不符'); pendingImportData = data; document.getElementById('importSummary').innerHTML = '檔案：<strong>' + esc(f.name) + '</strong>'; document.getElementById('importModal').classList.add('open'); } catch (err) { showToast('無法解析 JSON'); } }; r.readAsText(f); };
   window.applyImport = function() { if (!pendingImportData) return; pushUndo(); state = pendingImportData; pendingImportData = null; saveState(); closeModal('importModal'); render(); showToast('還原完成'); };
-  window.copyKeepSummary = function() {
-    var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day);
-    var lines = ['【健森房課表｜' + prof.name + '】' + day.title + '（總訓練 ' + (prof.totalDaysDone || 0) + ' 天｜已累積 ' + (prof.cycles || 0) + ' 輪）'];
-    for (var i = 0; i < list.length; i++) {
-      var ex = list[i], hist = (prof.history && prof.history[ex.id]) || [], isSkipped = !!(prof.skipped && prof.skipped[ex.id]), view = getEffectiveView(prof, ex);
-      lines.push((i + 1) + '. ' + (isSkipped ? '⏭️[已跳過]' : (prof.done[ex.id] ? '✅' : '⬜')) + ' ' + view.name + ' ' + view.target + (hist.length ? '｜最新:' + (hist[0].note || (hist[0].w + 'kg')) : ''));
-      if (view.machine) lines.push('   🏋️ ' + (view.isBackup ? ('備用' + (view.backupIndex + 1)) : '主器材') + '：' + view.machine);
-      if (view.seatPinSetting) lines.push('   🪑 座位/插銷：' + view.seatPinSetting);
-      if (view.cue) lines.push('   💡 ' + view.cue);
-    }
-    var c = prof.cardio && prof.cardio[day.id]; if (c && (c.min || c.cal)) lines.push('🔥 練後有氧：' + (c.type || '有氧') + ' ' + (c.min || 0) + '分 / 坡度' + (c.incline || '-') + ' / ' + (c.cal || 0) + 'kcal');
-    var text = lines.join('\n'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function() { showToast('已複製 Keep 摘要'); });
-  };
-
-  function formatTargetLatest(item) { if (!item) return ''; return (item.note ? item.note : (item.w + ' kg')) + ' (' + item.date + ')'; }
+  window.copyKeepSummary = function() { var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day); var lines = ['【' + prof.name + '｜' + day.title + '】']; for (var i = 0; i < list.length; i++) { var v = getEffectiveView(prof, list[i]); lines.push((i + 1) + '. ' + v.name + '（' + v.machine + '）' + v.target); } if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lines.join('\n')).then(function() { showToast('已複製摘要'); }); };
 
   function render() {
     var prof = getActiveProfile(), day = getActiveDay(prof);
     document.getElementById('hideDoneBtn').classList.toggle('active', !!state.hideDone);
-
     var pHtml = ''; for (var p = 0; p < state.profiles.length; p++) { var pr = state.profiles[p]; pHtml += '<button type="button" class="profile-btn ' + (pr.id === prof.id ? 'active' : '') + '" onclick="switchProfile(\'' + pr.id + '\')">' + esc(pr.name) + '</button>'; }
     document.getElementById('profileTabs').innerHTML = pHtml;
-
     var dHtml = ''; for (var d = 0; d < prof.days.length; d++) { var dy = prof.days[d], cnt = getDayCounts(prof, dy); dHtml += '<button type="button" class="day-tab ' + (dy.id === day.id ? 'active' : '') + '" onclick="switchDay(\'' + dy.id + '\')"><span>' + esc(dy.short) + '</span><span class="day-tab-count">' + cnt.done + '/' + cnt.total + '</span></button>'; }
     document.getElementById('dayTabs').innerHTML = dHtml;
-
-    var mCard = document.getElementById('manageCard'); mCard.classList.toggle('open', !!state.manageOpen);
+    document.getElementById('manageCard').classList.toggle('open', !!state.manageOpen);
     document.getElementById('manageArrow').textContent = state.manageOpen ? '▲' : '▼';
     document.getElementById('manageProfLabel').textContent = '對象管理（目前：' + prof.name + '）';
     document.getElementById('manageDayLabel').textContent = '分頁管理（目前：' + day.short + '）';
 
-    var list = getOrderedExercises(prof, day), dayTotal = list.length, dayDone = 0;
-    for (var j = 0; j < dayTotal; j++) if (isExerciseHandled(prof, list[j].id)) dayDone++;
-
-    document.getElementById('progressPill').textContent = dayDone + ' / ' + dayTotal;
-    document.getElementById('completedDaysVal').textContent = (typeof prof.totalDaysDone === 'number' ? prof.totalDaysDone : 0) + ' 天';
+    var list = getOrderedExercises(prof, day), dayDone = 0;
+    for (var j = 0; j < list.length; j++) if (isExerciseHandled(prof, list[j].id)) dayDone++;
+    document.getElementById('progressPill').textContent = dayDone + ' / ' + list.length;
+    document.getElementById('completedDaysVal').textContent = (prof.totalDaysDone || 0) + ' 天';
     document.getElementById('completedCyclesVal').textContent = (prof.cycles || 0) + ' 輪';
 
     var listHtml = '';
     for (var k = 0; k < list.length; k++) {
-      var ex = list[k], num = k + 1, isDone = !!(prof.done && prof.done[ex.id]), isSkipped = !!(prof.skipped && prof.skipped[ex.id]);
-      var isHandled = isDone || isSkipped;
+      var ex = list[k], num = k + 1, isDone = !!(prof.done && prof.done[ex.id]), isSkipped = !!(prof.skipped && prof.skipped[ex.id]), isHandled = isDone || isSkipped;
       var view = getEffectiveView(prof, ex), backups = Array.isArray(ex.backups) ? ex.backups : [];
-      var hist = (prof.history && prof.history[ex.id]) || [], latestItem = hist.length ? hist[0] : null, latestW = latestItem ? latestItem.w : '';
-      var setsArr = (prof.sets && Array.isArray(prof.sets[ex.id])) ? prof.sets[ex.id] : [];
-      var swArr = (prof.setWeights && Array.isArray(prof.setWeights[ex.id])) ? prof.setWeights[ex.id] : [];
-      var srArr = (prof.setReps && Array.isArray(prof.setReps[ex.id])) ? prof.setReps[ex.id] : [];
-      var setsHtml = '';
-      for (var s = 0; s < view.sets; s++) {
-        var sc = !!setsArr[s], subParts = [];
-        if (sc && swArr[s] !== undefined && swArr[s] !== '') subParts.push(swArr[s] + 'kg');
-        if (sc && srArr[s] !== undefined && srArr[s] !== '') subParts.push(srArr[s] + '下');
-        setsHtml += '<button type="button" class="set-btn ' + (sc ? 'checked' : '') + '" onclick="toggleSet(\'' + ex.id + '\',' + s + ',' + view.sets + ')">組' + (s + 1) + (sc ? ' ✓' : '') + (subParts.length ? '<span class="set-weight-sub">' + esc(subParts.join('·')) + '</span>' : '') + '</button>';
-      }
-
-      var poHtml = !hist.length
-        ? '<div class="po-section"><div class="po-latest-head">漸進式超負荷紀錄（上限 5 筆）</div><div style="font-size:0.78rem; color:#7f90ab;">尚無重量紀錄</div></div>'
-        : (function() {
-            var latestBlock = '<div class="history-item latest"><div><span class="history-weight">' + esc(latestItem.w) + ' kg</span><span class="history-date">' + esc(latestItem.date) + '（最新）</span>' + (latestItem.note ? '<span class="history-note">' + esc(latestItem.note) + '</span>' : '') + '</div><button type="button" class="del-btn" onclick="deletePOEntry(\'' + ex.id + '\',0)">刪除</button></div>';
-            var olderBlock = '';
-            if (hist.length > 1) {
-              var olderItems = '';
-              for (var h = 1; h < hist.length; h++) { var item = hist[h]; olderItems += '<div class="history-item"><div><span class="history-weight">' + esc(item.w) + ' kg</span><span class="history-date">' + esc(item.date) + '</span>' + (item.note ? '<span class="history-note">' + esc(item.note) + '</span>' : '') + '</div><button type="button" class="del-btn" onclick="deletePOEntry(\'' + ex.id + '\',' + h + ')">刪除</button></div>'; }
-              olderBlock = '<button type="button" class="po-toggle" onclick="togglePO(\'' + ex.id + '\')"><span>舊紀錄（' + (hist.length - 1) + ' 筆）</span><span>展開 / 閉合</span></button><div class="po-body"><div class="history-list">' + olderItems + '</div></div>';
-            }
-            return '<div class="po-section' + (openPO[ex.id] ? ' open' : '') + '" id="po_' + ex.id + '"><div class="po-latest-head">漸進式超負荷紀錄（' + hist.length + ' / ' + MAX_HISTORY + ' 筆）</div>' + latestBlock + olderBlock + '</div>';
-          })();
-
+      var hist = prof.history[ex.id] || [], latestItem = hist.length ? hist[0] : null, latestW = latestItem ? latestItem.w : '';
+      var setsArr = Array.isArray(prof.sets[ex.id]) ? prof.sets[ex.id] : [], setsHtml = '';
+      for (var s = 0; s < view.sets; s++) { var sc = !!setsArr[s]; setsHtml += '<button type="button" class="set-btn ' + (sc ? 'checked' : '') + '" onclick="toggleSet(\'' + ex.id + '\',' + s + ',' + view.sets + ')">組' + (s + 1) + (sc ? ' ✓' : '') + '</button>'; }
       var chipsHtml = '<button type="button" class="machine-chip' + (view.slot === 0 ? ' active' : '') + '" onclick="selectMachineSlot(\'' + ex.id + '\',0)">主器材</button>';
-      for (var b = 0; b < backups.length; b++) {
-        var bSlot = b + 1, bLabel = backups.length > 1 ? ('備用' + bSlot) : '備用器材';
-        chipsHtml += '<button type="button" class="machine-chip' + (view.slot === bSlot ? ' backup-on' : '') + '" onclick="selectMachineSlot(\'' + ex.id + '\',' + bSlot + ')">' + esc(bLabel) + '</button>';
-      }
-      if (view.isBackup) {
-        chipsHtml += '<button type="button" class="machine-chip promote-main" onclick="promoteBackupToMain(\'' + ex.id + '\')">↑ 設為主器材</button>';
-      }
+      for (var b = 0; b < backups.length; b++) chipsHtml += '<button type="button" class="machine-chip' + (view.slot === (b + 1) ? ' backup-on' : '') + '" onclick="selectMachineSlot(\'' + ex.id + '\',' + (b + 1) + ')">備用' + (b + 1) + '</button>';
+      if (view.isBackup) chipsHtml += '<button type="button" class="machine-chip promote-main" onclick="promoteBackupToMain(\'' + ex.id + '\')">↑ 設為主器材</button>';
       chipsHtml += '<button type="button" class="machine-chip add-backup" onclick="openAddBackupModal(\'' + ex.id + '\')">＋ 備用</button>';
-
-      var activeBadgeText = view.isBackup ? (backups.length > 1 ? ('備用' + (view.backupIndex + 1)) : '備用器材') : '主器材';
-      var machineHtml = '<div class="ex-machine-stack">' + (view.machine ? '<div class="ex-machine-main' + (view.isBackup ? ' backup-active' : '') + '"><span class="machine-tag">' + esc(activeBadgeText) + '</span><span>' + esc(view.machine) + '</span></div>' : '') + '<div class="machine-switcher">' + chipsHtml + '</div></div>';
-
-      var setupHtml = view.seatPinSetting ? '<div class="setup-box"><span class="setup-label">座位／插銷設定</span><span class="setup-val">' + esc(view.seatPinSetting) + '</span></div>' : '';
-      var cueHtml = view.cue ? '<div class="cue-box"><span class="cue-label">重點：</span>' + esc(view.cue) + '</div>' : '';
-      var lastBtnHtml = latestItem ? '<button type="button" class="nudge-btn last-btn" onclick="fillLastWeight(\'' + ex.id + '\',' + Number(latestW) + ')">上次</button>' : '';
-      var editBtnText = view.isBackup ? (backups.length > 1 ? ('編輯備用' + (view.backupIndex + 1)) : '編輯備用') : '編輯';
-
+      var activeBadgeText = view.isBackup ? ('備用' + (view.backupIndex + 1)) : '主器材';
       listHtml += '<section class="ex-card' + (isDone ? ' completed' : (isSkipped ? ' skipped' : '')) + (isHandled && state.hideDone ? ' hidden-card' : '') + '">' +
         '<div class="ex-top">' +
-          '<div class="order-col"><button type="button" class="move-btn" ' + (k === 0 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',-1)" aria-label="上移">↑</button><div class="order-num">#' + num + '</div><button type="button" class="move-btn" ' + (k === list.length - 1 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',1)" aria-label="下移">↓</button></div>' +
+          '<div class="order-col"><button type="button" class="move-btn" ' + (k === 0 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',-1)">↑</button><div class="order-num">#' + num + '</div><button type="button" class="move-btn" ' + (k === list.length - 1 ? 'disabled' : '') + ' onclick="moveExerciseStep(' + k + ',1)">↓</button></div>' +
           '<div class="ex-title-wrap" ontouchstart="onExTouchStart(event,\'' + ex.id + '\')" ontouchend="onExTouchEnd(event,\'' + ex.id + '\')">' +
-            '<div class="ex-badge-row"><span class="badge num">' + num + '</span><span class="badge ' + (view.isBackup ? 'warn' : 'accent') + '">' + esc(view.part) + '</span>' + (view.isBackup ? '<span class="badge warn">' + esc(activeBadgeText) + '</span>' : '') + (isSkipped ? '<span class="badge skip">已跳過</span>' : '') + '</div>' +
-            '<div class="ex-name">' + esc(view.name) + '</div>' + machineHtml +
+            '<div class="ex-badge-row"><span class="badge num">' + num + '</span><span class="badge ' + (view.isBackup ? 'warn' : 'accent') + '">' + esc(view.part) + '</span>' + (isSkipped ? '<span class="badge skip">已跳過</span>' : '') + '</div>' +
+            '<div class="ex-name">' + esc(view.name) + '</div>' +
+            '<div class="ex-machine-stack"><div class="ex-machine-main' + (view.isBackup ? ' backup-active' : '') + '"><span class="machine-tag">' + esc(activeBadgeText) + '</span><span>' + esc(view.machine) + '</span></div><div class="machine-switcher">' + chipsHtml + '</div></div>' +
           '</div>' +
-          '<div class="right-controls"><button type="button" class="done-btn" onclick="toggleExDone(\'' + ex.id + '\')">' + (isDone ? '✓' : (isSkipped ? '↷' : '✓')) + '</button><button type="button" class="skip-mini-btn' + (isSkipped ? ' active' : '') + '" onclick="toggleSkipExercise(\'' + ex.id + '\')">' + (isSkipped ? '已跳過' : '跳過') + '</button></div>' +
+          '<div class="right-controls"><button type="button" class="done-btn" onclick="toggleExDone(\'' + ex.id + '\')">✓</button><button type="button" class="skip-mini-btn' + (isSkipped ? ' active' : '') + '" onclick="toggleSkipExercise(\'' + ex.id + '\')">' + (isSkipped ? '已跳過' : '跳過') + '</button></div>' +
         '</div>' +
-        '<div class="target-bar"><span>目標：' + esc(view.target) + '</span>' + (latestItem ? '<span class="latest-inline">' + esc(formatTargetLatest(latestItem)) + '</span>' : '') + '</div>' +
-        setupHtml + cueHtml +
-        '<div class="card-actions"><button type="button" class="btn-sm rest-btn" onclick="startRestWith(' + view.rest + ',\'' + ex.id + '\')">休息 ' + view.rest + 's</button><button type="button" class="btn-sm edit-btn' + (view.isBackup ? ' backup-mode' : '') + '" onclick="openEditModal(\'' + ex.id + '\')">' + esc(editBtnText) + '</button><button type="button" class="btn-sm copy-btn" onclick="copySingleExercise(\'' + ex.id + '\')">複製</button></div>' +
-        '<div class="quick-weight-box"><div class="weight-input-row"><input type="number" step="0.5" class="weight-input" id="w_' + ex.id + '" value="' + esc(latestW) + '" placeholder="kg">' + lastBtnHtml + '<button type="button" class="save-po-btn" onclick="savePOEntry(\'' + ex.id + '\')">記錄</button></div></div>' +
-        '<div class="sets-row">' + setsHtml + '</div>' + poHtml +
+        '<div class="target-bar"><span>目標：' + esc(view.target) + '</span>' + (latestItem ? '<span class="latest-inline">' + esc(latestItem.w + 'kg (' + latestItem.date + ')') + '</span>' : '') + '</div>' +
+        (view.cue ? '<div class="cue-box"><span class="cue-label">重點：</span>' + esc(view.cue) + '</div>' : '') +
+        '<div class="card-actions"><button type="button" class="btn-sm rest-btn" onclick="startRestWith(' + view.rest + ',\'' + ex.id + '\')">休息 ' + view.rest + 's</button><button type="button" class="btn-sm edit-btn' + (view.isBackup ? ' backup-mode' : '') + '" onclick="openEditModal(\'' + ex.id + '\')">' + (view.isBackup ? '編輯備用' : '編輯') + '</button><button type="button" class="btn-sm copy-btn" onclick="copySingleExercise(\'' + ex.id + '\')">複製</button></div>' +
+        '<div class="quick-weight-box"><div class="weight-input-row"><input type="number" step="0.5" class="weight-input" id="w_' + ex.id + '" value="' + esc(latestW) + '" placeholder="kg">' + (latestItem ? '<button type="button" class="nudge-btn last-btn" onclick="fillLastWeight(\'' + ex.id + '\',' + Number(latestW) + ')">上次</button>' : '') + '<button type="button" class="save-po-btn" onclick="savePOEntry(\'' + ex.id + '\')">記錄</button></div></div>' +
+        '<div class="sets-row">' + setsHtml + '</div>' +
+        '<div class="po-section' + (openPO[ex.id] ? ' open' : '') + '" id="po_' + ex.id + '"><div class="po-latest-head">紀錄（' + hist.length + '/' + MAX_HISTORY + '）</div>' + (hist.length ? '<div class="history-item latest"><div><span class="history-weight">' + esc(hist[0].w) + ' kg</span><span class="history-date">' + esc(hist[0].date) + '</span>' + (hist[0].note ? '<span class="history-note">' + esc(hist[0].note) + '</span>' : '') + '</div><button type="button" class="del-btn" onclick="deletePOEntry(\'' + ex.id + '\',0)">刪除</button></div>' : '<div style="font-size:0.78rem;color:#7f90ab;">尚無紀錄</div>') + '</div>' +
       '</section>';
     }
     document.getElementById('exerciseList').innerHTML = listHtml;
-
-    var c = (prof.cardio && prof.cardio[day.id]) || { type: '坡度快走', min: '', incline: '', cal: '' }, cardioOpts = '';
-    for (var ct = 0; ct < CARDIO_TYPES.length; ct++) { var opt = CARDIO_TYPES[ct]; cardioOpts += '<option value="' + esc(opt) + '"' + (c.type === opt ? ' selected' : '') + '>' + esc(opt) + '</option>'; }
-    document.getElementById('cardioCard').innerHTML = '<div style="font-size:0.9rem; font-weight:800; color:#fbbf24;">練後有氧紀錄（' + esc(day.short) + '）</div><div class="cardio-grid"><div class="cardio-field"><label>項目</label><select onchange="saveCardio(\'type\', this.value)">' + cardioOpts + '</select></div><div class="cardio-field"><label>時間（分鐘）</label><input type="number" value="' + esc(c.min) + '" placeholder="例如 20" onchange="saveCardio(\'min\', this.value)"></div><div class="cardio-field"><label>坡度／阻力</label><input type="text" value="' + esc(c.incline) + '" placeholder="例如 坡度10 / 速度4.5" onchange="saveCardio(\'incline\', this.value)"></div><div class="cardio-field"><label>消耗（kcal）</label><input type="number" value="' + esc(c.cal) + '" placeholder="例如 180" onchange="saveCardio(\'cal\', this.value)"></div></div>';
+    var c = (prof.cardio && prof.cardio[day.id]) || { type: '坡度快走', min: '', incline: '', cal: '' }, opts = '';
+    for (var ct = 0; ct < CARDIO_TYPES.length; ct++) opts += '<option value="' + esc(CARDIO_TYPES[ct]) + '"' + (c.type === CARDIO_TYPES[ct] ? ' selected' : '') + '>' + esc(CARDIO_TYPES[ct]) + '</option>';
+    document.getElementById('cardioCard').innerHTML = '<div style="font-size:0.9rem;font-weight:800;color:#fbbf24;">練後有氧紀錄（' + esc(day.short) + '）</div><div class="cardio-grid"><div class="cardio-field"><label>項目</label><select onchange="saveCardio(\'type\',this.value)">' + opts + '</select></div><div class="cardio-field"><label>時間（分）</label><input type="number" value="' + esc(c.min) + '" onchange="saveCardio(\'min\',this.value)"></div><div class="cardio-field"><label>坡度／阻力</label><input type="text" value="' + esc(c.incline) + '" onchange="saveCardio(\'incline\',this.value)"></div><div class="cardio-field"><label>消耗（kcal）</label><input type="number" value="' + esc(c.cal) + '" onchange="saveCardio(\'cal\',this.value)"></div></div>';
   }
 
   render();

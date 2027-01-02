@@ -46,7 +46,7 @@
     letter-spacing: 0.01em;
     overflow-x: hidden;
   }
-  body { padding-bottom: calc(154px + var(--safe-bottom)); }
+  body { padding-bottom: calc(158px + var(--safe-bottom)); }
   button, input, select, textarea { font-family: inherit; color: inherit; }
   button { cursor: pointer; border: none; background: none; touch-action: manipulation; transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease; }
   button:active:not(:disabled) { transform: scale(0.975); }
@@ -66,6 +66,7 @@
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
+  .ver-tag { font-size: 0.65rem; font-weight: 800; color: var(--muted); background: var(--card-2); padding: 2px 6px; border-radius: 999px; }
   .header-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .dur-pill {
     font-size: 0.72rem; font-weight: 800; color: var(--warn);
@@ -251,16 +252,15 @@
   .timer-display { font-size: 1.42rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); min-width: 78px; letter-spacing: 0.04em; }
   .timer-label { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .timer-controls { display: flex; gap: 6px; align-items: center; }
-  .timer-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .timer-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .preset-btn { padding: 5px; border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 0.72rem; font-weight: 700; color: var(--text-soft); }
+  .preset-btn.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent); }
   .t-btn { padding: 8px 10px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 700; }
   .t-btn.primary { background: var(--accent-grad); border-color: transparent; color: #fff; }
 
-  .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
-  .tool-btn { padding: 11px 10px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); font-size: 0.81rem; font-weight: 700; text-align: center; }
-  .tool-btn.danger { color: var(--danger); border-color: rgba(248, 113, 113, 0.34); }
+  .tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .tool-btn { padding: 11px 8px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); font-size: 0.79rem; font-weight: 700; text-align: center; }
   .sync-defaults-btn { width: 100%; margin-top: 8px; padding: 12px; border-radius: 12px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.36); color: var(--accent); font-size: 0.83rem; font-weight: 800; text-align: center; }
-  .reset-cycles-btn { width: 100%; margin-top: 8px; padding: 12px; border-radius: 12px; background: var(--danger-bg); border: 1px solid rgba(248, 113, 113, 0.38); color: var(--danger); font-size: 0.83rem; font-weight: 800; text-align: center; }
 
   .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(3, 7, 18, 0.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; }
   .modal-backdrop.open { display: flex; }
@@ -293,7 +293,7 @@
 
 <header class="top-header">
   <div class="header-row">
-    <div class="brand">健森房<span>課表</span></div>
+    <div class="brand">健森房<span>課表</span> <span class="ver-tag">v10</span></div>
     <div class="header-pills">
       <button type="button" class="dur-pill" id="sessionDurPill" onclick="openResetDurationModal()" title="點擊歸零訓練時長">時長 00:00</button>
       <div class="vol-pill" id="volumePill">容量 0 kg</div>
@@ -356,15 +356,11 @@
   </section>
 
   <div class="tools-grid">
-    <button type="button" class="tool-btn" onclick="copyTrainingReport()">複製訓練日報（LINE/Keep）</button>
-    <button type="button" class="tool-btn" onclick="openWebhookModal()">雲端同步設定</button>
+    <button type="button" class="tool-btn" onclick="copyTrainingReport()">複製訓練日報</button>
     <button type="button" class="tool-btn" onclick="openExportJSON()">匯出 JSON 備份</button>
     <button type="button" class="tool-btn" onclick="triggerImportJSON()">匯入 JSON 備份</button>
-    <button type="button" class="tool-btn" onclick="uploadTodayWebhook()">↑ 上傳今日紀錄</button>
-    <button type="button" class="tool-btn danger" onclick="openResetModal()">重置本輪打勾</button>
   </div>
   <button type="button" class="sync-defaults-btn" onclick="syncDefaultsKeepHistory()">↻ 同步最新預設課表（保留重量與天數紀錄）</button>
-  <button type="button" class="reset-cycles-btn" onclick="openResetCyclesModal()">重置累計完成輪數</button>
   <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" onchange="handleImportFile(event)">
 </main>
 
@@ -386,21 +382,7 @@
       <button type="button" class="preset-btn" onclick="setTimerPreset(60)">60s</button>
       <button type="button" class="preset-btn" onclick="setTimerPreset(90)">90s</button>
       <button type="button" class="preset-btn" onclick="setTimerPreset(120)">120s</button>
-    </div>
-  </div>
-</div>
-
-<!-- Webhook Modal -->
-<div class="modal-backdrop" id="webhookModal" onclick="closeModal('webhookModal')">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <h3 class="modal-title">Google Apps Script 雲端同步</h3>
-    <div class="field-group">
-      <label>Web App Webhook URL</label>
-      <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
-    </div>
-    <div class="modal-actions">
-      <button type="button" class="btn-cancel" onclick="closeModal('webhookModal')">取消</button>
-      <button type="button" class="btn-confirm" onclick="saveWebhookUrl()">儲存</button>
+      <button type="button" class="preset-btn active" id="autoAlertBtn" onclick="toggleAutoAlert()">提醒開</button>
     </div>
   </div>
 </div>
@@ -449,10 +431,7 @@
       <div class="field-group"><label>目標 RIR</label><input type="text" id="backupRirInput"></div>
       <div class="field-group"><label>組數（1～8）</label><input type="number" id="backupSetsInput" min="1" max="8" value="3"></div>
     </div>
-    <div class="two-col-fields">
-      <div class="field-group"><label>休息秒數</label><input type="number" id="backupRestInput" min="15" max="300" step="5" value="90"></div>
-      <div class="field-group"><label>座位／插銷設定</label><input type="text" id="backupSeatInput"></div>
-    </div>
+    <div class="field-group"><label>休息秒數</label><input type="number" id="backupRestInput" min="15" max="300" step="5" value="90"></div>
     <div class="field-group"><label>動作重點</label><textarea id="backupCueInput"></textarea></div>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" onclick="closeModal('backupMachineModal')">取消</button>
@@ -633,30 +612,6 @@
   </div>
 </div>
 
-<!-- Reset Round Modal -->
-<div class="modal-backdrop" id="resetModal" onclick="closeModal('resetModal')">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <h3 class="modal-title">重置本輪打勾紀錄？</h3>
-    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">清除「<strong id="resetTargetName"></strong>」所有天數打勾與本輪進度。</p>
-    <div class="modal-actions">
-      <button type="button" class="btn-cancel" onclick="closeModal('resetModal')">取消</button>
-      <button type="button" class="btn-danger-fill" onclick="confirmResetWeek()">確認重置</button>
-    </div>
-  </div>
-</div>
-
-<!-- Reset Cycles Confirm Modal -->
-<div class="modal-backdrop" id="resetCyclesModal" onclick="closeModal('resetCyclesModal')">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <h3 class="modal-title">重置累計完成輪數？</h3>
-    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">確定要將「<strong id="resetCyclesTargetName"></strong>」的 <strong id="resetCyclesCountText">0 輪</strong> 歸零嗎？</p>
-    <div class="modal-actions">
-      <button type="button" class="btn-cancel" onclick="closeModal('resetCyclesModal')">取消</button>
-      <button type="button" class="btn-danger-fill" onclick="confirmResetCycles()">確認重置輪數</button>
-    </div>
-  </div>
-</div>
-
 <!-- Import Modal -->
 <div class="modal-backdrop" id="importModal" onclick="closeModal('importModal')">
   <div class="modal-box" onclick="event.stopPropagation()">
@@ -675,9 +630,8 @@
 (function() {
   'use strict';
 
-  var STORAGE_KEY = 'jiansen_workout_ab_v8';
-  var WEBHOOK_KEY = 'jiansen_webhook_url_v1';
-  var LEGACY_KEYS = ['jiansen_workout_ab_v7', 'jiansen_workout_ab_v6', 'jiansen_workout_ab_v5', 'jiansen_workout_ab_v4', 'jiansen_workout_ab_v3'];
+  var STORAGE_KEY = 'jiansen_workout_ab_v10';
+  var LEGACY_KEYS = ['jiansen_workout_ab_v9', 'jiansen_workout_ab_v8', 'jiansen_workout_ab_v7', 'jiansen_workout_ab_v6', 'jiansen_workout_ab_v5', 'jiansen_workout_ab_v4', 'jiansen_workout_ab_v3'];
   var MAX_HISTORY = 5;
   var CARDIO_TYPES = ['坡度快走', '橢圓機', '登階機', '臥式健身車', '直立式健身車', '飛輪', '慢跑'];
 
@@ -690,7 +644,7 @@
       var mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
       var mLink = document.createElement('link'); mLink.rel = 'manifest'; mLink.href = URL.createObjectURL(mBlob); document.head.appendChild(mLink);
       if ('serviceWorker' in navigator && location.protocol === 'https:') {
-        var swCode = "const C='jiansen-v8';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./'])).then(()=>self.skipWaiting()))});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});";
+        var swCode = "const C='jiansen-v10';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./'])).then(()=>self.skipWaiting()))});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});";
         var swBlob = new Blob([swCode], { type: 'application/javascript' });
         navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function() {});
       }
@@ -703,7 +657,7 @@
     return arr;
   }
   function makeBackupObj(machine, part, target, sets, rest, cue, seatPinSetting, name, rir, setRirs) {
-    return { name: name || '', machine: machine || '', part: part || '自訂', seatPinSetting: seatPinSetting || '', cue: cue || '', target: target || '3組 × 10-12下', rir: rir || 'RIR 1~2', setRirs: Array.isArray(setRirs) ? setRirs.slice(0) : buildSetRirs(sets || 3, 'RIR 2', rir || 'RIR 1~2'), sets: sets || 3, rest: rest || 90 };
+    return { name: name || '', machine: machine || '', part: part || '自訂', cue: cue || '', target: target || '3組 × 10-12下', rir: rir || 'RIR 1~2', setRirs: Array.isArray(setRirs) ? setRirs.slice(0) : buildSetRirs(sets || 3, 'RIR 2', rir || 'RIR 1~2'), sets: sets || 3, rest: rest || 90 };
   }
 
   var DEFAULT_PROFILES = [
@@ -809,11 +763,12 @@
             if (Array.isArray(pr.days)) { for (var d = 0; d < pr.days.length; d++) { var exs = pr.days[d].exercises || []; for (var e = 0; e < exs.length; e++) migrateExerciseBackups(exs[e], pr); } }
           }
           if (typeof s.manageOpen !== 'boolean') s.manageOpen = false;
+          if (typeof s.autoAlert !== 'boolean') s.autoAlert = true;
           return s;
         }
       }
     } catch (e) {}
-    return { activeProfileId: 'ab_cycle', activeDayId: 'd1', hideDone: false, manageOpen: false, profiles: cloneDefault() };
+    return { activeProfileId: 'ab_cycle', activeDayId: 'd1', hideDone: false, manageOpen: false, autoAlert: true, profiles: cloneDefault() };
   }
 
   var state = loadState();
@@ -840,7 +795,12 @@
     var rir = isBackup ? (bc.rir || ex.rir || 'RIR 1~2') : (ex.rir || 'RIR 1~2');
     var setRirs = isBackup ? (bc.setRirs || ex.setRirs) : ex.setRirs;
     if (!Array.isArray(setRirs) || setRirs.length !== sets) setRirs = buildSetRirs(sets, 'RIR 2', rir);
-    return { slot: slot, isBackup: !!isBackup, backupIndex: isBackup ? (slot - 1) : -1, backupTotal: backups.length, name: isBackup ? (bc.name || ex.name) : ex.name, machine: isBackup ? (bc.machine || '') : (ex.mainMachine || ex.machine || ''), part: isBackup ? (bc.part || ex.part) : ex.part, seatPinSetting: isBackup ? (bc.seatPinSetting || '') : (ex.seatPinSetting || ''), cue: isBackup ? (bc.cue || '') : (ex.cue || ''), target: isBackup ? (bc.target || ex.target) : ex.target, rir: rir, setRirs: setRirs, sets: sets, rest: isBackup ? (bc.rest || ex.rest) : ex.rest };
+    return { slot: slot, isBackup: !!isBackup, backupIndex: isBackup ? (slot - 1) : -1, backupTotal: backups.length, name: isBackup ? (bc.name || ex.name) : ex.name, machine: isBackup ? (bc.machine || '') : (ex.mainMachine || ex.machine || ''), part: isBackup ? (bc.part || ex.part) : ex.part, cue: isBackup ? (bc.cue || '') : (ex.cue || ''), target: isBackup ? (bc.target || ex.target) : ex.target, rir: rir, setRirs: setRirs, sets: sets, rest: isBackup ? (bc.rest || ex.rest) : ex.rest };
+  }
+  function getMachineLatest(hist, machineName) {
+    if (!hist || !hist.length) return null;
+    for (var i = 0; i < hist.length; i++) if (hist[i].machine && hist[i].machine === machineName) return hist[i];
+    return hist[0];
   }
   function isExerciseHandled(prof, exId) { return !!(prof.done && prof.done[exId]) || !!(prof.skipped && prof.skipped[exId]); }
   function getDayCounts(prof, dayObj) { var exs = dayObj.exercises || [], done = 0; for (var i = 0; i < exs.length; i++) if (isExerciseHandled(prof, exs[i].id)) done++; return { done: done, total: exs.length }; }
@@ -900,16 +860,6 @@
   function formatDateShort() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); }
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-  window.openWebhookModal = function() { document.getElementById('webhookUrlInput').value = localStorage.getItem(WEBHOOK_KEY) || ''; document.getElementById('webhookModal').classList.add('open'); };
-  window.saveWebhookUrl = function() { var u = document.getElementById('webhookUrlInput').value.trim(); if (u) localStorage.setItem(WEBHOOK_KEY, u); else localStorage.removeItem(WEBHOOK_KEY); closeModal('webhookModal'); showToast('已儲存 Webhook 設定'); };
-  window.uploadTodayWebhook = function() {
-    var url = localStorage.getItem(WEBHOOK_KEY); if (!url) { openWebhookModal(); return showToast('請先填入 Apps Script Webhook URL'); }
-    var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day);
-    var startTs = prof.sessionStart && prof.sessionStart[day.id];
-    var payload = { date: new Date().toISOString().slice(0, 10), profile: prof.name, day: day.short, volumeKg: calcDayVolume(prof, list), durationMin: startTs ? Math.round((Date.now() - startTs) / 60000) : 0, cycles: prof.cycles || 0, totalDaysDone: prof.totalDaysDone || 0, cardio: (prof.cardio && prof.cardio[day.id]) || null };
-    fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(function() { showToast('已送出今日訓練紀錄'); }).catch(function() { showToast('上傳失敗，請檢查網址'); });
-  };
-
   window.copyTrainingReport = function() {
     var prof = getActiveProfile(), day = getActiveDay(prof), list = getOrderedExercises(prof, day);
     var vol = calcDayVolume(prof, list), startTs = prof.sessionStart && prof.sessionStart[day.id];
@@ -920,8 +870,7 @@
       lines.push(mark + ' ' + v.name + (hist.length ? (' ' + hist[0].w + 'kg' + (hist[0].reps ? ('×' + hist[0].reps) : '')) : ''));
     }
     var c = prof.cardio && prof.cardio[day.id]; if (c && c.min) lines.push('🔥 有氧：' + c.type + ' ' + c.min + '分' + (c.cal ? (' / ' + c.cal + 'kcal') : ''));
-    var text = lines.join('\n');
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function() { showToast('已複製訓練日報'); });
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lines.join('\n')).then(function() { showToast('已複製訓練日報'); });
   };
 
   window.syncDefaultsKeepHistory = function() {
@@ -932,15 +881,15 @@
     saveState(); render(); showToast('已同步最新預設課表');
   };
 
-  window.promoteBackupToMain = function(exId) { var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return; var ex = found.ex, view = getEffectiveView(prof, ex); if (!view.isBackup || view.backupIndex < 0) return; var chosen = ex.backups[view.backupIndex]; pushUndo(); var oldMain = makeBackupObj(ex.mainMachine || ex.machine || '', ex.part || '自訂', ex.target || '3組 × 10-12下', ex.sets || 3, ex.rest || 90, ex.cue || '', ex.seatPinSetting || '', ex.name || '', ex.rir || 'RIR 1~2', ex.setRirs); ex.backups.splice(view.backupIndex, 1); if (oldMain.machine) ex.backups.unshift(oldMain); ex.mainMachine = chosen.machine || ''; if (chosen.name) ex.name = chosen.name; ex.part = chosen.part || ex.part; ex.cue = chosen.cue || ''; ex.target = chosen.target || ex.target; ex.rir = chosen.rir || ex.rir || 'RIR 1~2'; ex.setRirs = Array.isArray(chosen.setRirs) ? chosen.setRirs.slice(0) : buildSetRirs(chosen.sets || ex.sets || 3, 'RIR 2', ex.rir); ex.sets = chosen.sets || ex.sets; ex.rest = chosen.rest || ex.rest; if (!prof.activeMachineIdx) prof.activeMachineIdx = {}; delete prof.activeMachineIdx[exId]; saveState(); render(); showToast('已設為主器材'); };
+  window.promoteBackupToMain = function(exId) { var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return; var ex = found.ex, view = getEffectiveView(prof, ex); if (!view.isBackup || view.backupIndex < 0) return; var chosen = ex.backups[view.backupIndex]; pushUndo(); var oldMain = makeBackupObj(ex.mainMachine || ex.machine || '', ex.part || '自訂', ex.target || '3組 × 10-12下', ex.sets || 3, ex.rest || 90, ex.cue || '', '', ex.name || '', ex.rir || 'RIR 1~2', ex.setRirs); ex.backups.splice(view.backupIndex, 1); if (oldMain.machine) ex.backups.unshift(oldMain); ex.mainMachine = chosen.machine || ''; if (chosen.name) ex.name = chosen.name; ex.part = chosen.part || ex.part; ex.cue = chosen.cue || ''; ex.target = chosen.target || ex.target; ex.rir = chosen.rir || ex.rir || 'RIR 1~2'; ex.setRirs = Array.isArray(chosen.setRirs) ? chosen.setRirs.slice(0) : buildSetRirs(chosen.sets || ex.sets || 3, 'RIR 2', ex.rir); ex.sets = chosen.sets || ex.sets; ex.rest = chosen.rest || ex.rest; if (!prof.activeMachineIdx) prof.activeMachineIdx = {}; delete prof.activeMachineIdx[exId]; saveState(); render(); showToast('已設為主器材'); };
   window.copySingleExercise = function(exId) { var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return; var ex = found.ex, view = getEffectiveView(prof, ex); copiedExerciseCache = { type: 'jiansen_single_ex_v1', exercise: { name: view.name || ex.name, mainMachine: view.machine || ex.mainMachine || '', backups: JSON.parse(JSON.stringify(ex.backups || [])), part: view.part, cue: view.cue, target: view.target, rir: view.rir, setRirs: view.setRirs.slice(0), sets: view.sets, rest: view.rest } }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(JSON.stringify(copiedExerciseCache, null, 2)).then(function() { showToast('已複製「' + copiedExerciseCache.exercise.name + '」'); }); };
   window.copyFromEditModal = function() { if (editingExId) window.copySingleExercise(editingExId); };
   window.openPasteExerciseModal = function() { var prof = getActiveProfile(), day = getActiveDay(prof); document.getElementById('pasteExHint').textContent = '目標：' + prof.name + '｜' + day.short; document.getElementById('pasteExInput').value = copiedExerciseCache ? JSON.stringify(copiedExerciseCache, null, 2) : ''; document.getElementById('pasteExModal').classList.add('open'); };
   window.applyPasteExercise = function() { var raw = document.getElementById('pasteExInput').value.trim(), exObj = null; if (raw) { try { var parsed = JSON.parse(raw); exObj = parsed.exercise || parsed; } catch (e) { return showToast('JSON 格式錯誤'); } } else if (copiedExerciseCache) exObj = copiedExerciseCache.exercise; if (!exObj || !exObj.name) return showToast('沒有可貼上的動作'); pushUndo(); var prof = getActiveProfile(), day = getActiveDay(prof), sets = exObj.sets || 3, rir = exObj.rir || 'RIR 1~2'; day.exercises.push({ id: 'ex_' + Date.now(), name: exObj.name, mainMachine: exObj.mainMachine || '', backups: exObj.backups || [], part: exObj.part || '自訂', cue: exObj.cue || '', target: exObj.target || '3組 × 10-12下', rir: rir, setRirs: Array.isArray(exObj.setRirs) ? exObj.setRirs.slice(0) : buildSetRirs(sets, 'RIR 2', rir), sets: sets, rest: exObj.rest || 90 }); syncDaysAndCycles(prof, false); saveState(); closeModal('pasteExModal'); render(); showToast('已貼上「' + exObj.name + '」'); };
   window.selectMachineSlot = function(exId, slotIdx) { var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return; pushUndo(); if (!prof.activeMachineIdx) prof.activeMachineIdx = {}; if (slotIdx === 0) delete prof.activeMachineIdx[exId]; else prof.activeMachineIdx[exId] = slotIdx; saveState(); render(); };
-  window.openAddBackupModal = function(exId) { var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return; addBackupExId = exId; document.getElementById('backupMachineTitle').textContent = found.ex.name + '｜新增備用器材'; document.getElementById('backupNameInput').value = found.ex.name || ''; document.getElementById('backupMachineInput').value = ''; document.getElementById('backupPartInput').value = found.ex.part || ''; document.getElementById('backupTargetInput').value = found.ex.target || '3組 × 10-12下'; document.getElementById('backupRirInput').value = found.ex.rir || 'RIR 1~2'; document.getElementById('backupSetsInput').value = found.ex.sets || 3; document.getElementById('backupRestInput').value = found.ex.rest || 90; document.getElementById('backupSeatInput').value = ''; document.getElementById('backupCueInput').value = ''; document.getElementById('backupMachineModal').classList.add('open'); };
+  window.openAddBackupModal = function(exId) { var prof = getActiveProfile(), found = findExercise(prof, exId); if (!found) return; addBackupExId = exId; document.getElementById('backupMachineTitle').textContent = found.ex.name + '｜新增備用器材'; document.getElementById('backupNameInput').value = found.ex.name || ''; document.getElementById('backupMachineInput').value = ''; document.getElementById('backupPartInput').value = found.ex.part || ''; document.getElementById('backupTargetInput').value = found.ex.target || '3組 × 10-12下'; document.getElementById('backupRirInput').value = found.ex.rir || 'RIR 1~2'; document.getElementById('backupSetsInput').value = found.ex.sets || 3; document.getElementById('backupRestInput').value = found.ex.rest || 90; document.getElementById('backupCueInput').value = ''; document.getElementById('backupMachineModal').classList.add('open'); };
   window.pasteCopiedIntoBackupModal = function() { if (!copiedExerciseCache || !copiedExerciseCache.exercise) return showToast('目前沒有可貼上的動作'); var exObj = copiedExerciseCache.exercise; document.getElementById('backupNameInput').value = exObj.name || ''; document.getElementById('backupMachineInput').value = exObj.mainMachine || ''; document.getElementById('backupPartInput').value = exObj.part || ''; document.getElementById('backupTargetInput').value = exObj.target || '3組 × 10-12下'; document.getElementById('backupRirInput').value = exObj.rir || 'RIR 1~2'; document.getElementById('backupSetsInput').value = exObj.sets || 3; document.getElementById('backupRestInput').value = exObj.rest || 90; document.getElementById('backupCueInput').value = exObj.cue || ''; showToast('已貼上動作名稱與 RIR'); };
-  window.saveBackupMachineModal = function() { if (!addBackupExId) return; var prof = getActiveProfile(), found = findExercise(prof, addBackupExId); if (!found) return; var val = document.getElementById('backupMachineInput').value.trim(); if (!val) return showToast('請輸入備用器材名稱'); var setsVal = Math.min(8, Math.max(1, parseInt(document.getElementById('backupSetsInput').value, 10) || 3)), rirVal = document.getElementById('backupRirInput').value.trim() || found.ex.rir || 'RIR 1~2'; pushUndo(); if (!Array.isArray(found.ex.backups)) found.ex.backups = []; found.ex.backups.push(makeBackupObj(val, document.getElementById('backupPartInput').value.trim() || found.ex.part, document.getElementById('backupTargetInput').value.trim() || found.ex.target, setsVal, parseInt(document.getElementById('backupRestInput').value, 10) || 90, document.getElementById('backupCueInput').value.trim(), document.getElementById('backupSeatInput').value.trim(), document.getElementById('backupNameInput').value.trim() || found.ex.name, rirVal, buildSetRirs(setsVal, 'RIR 2', rirVal))); if (!prof.activeMachineIdx) prof.activeMachineIdx = {}; prof.activeMachineIdx[addBackupExId] = found.ex.backups.length; addBackupExId = null; saveState(); closeModal('backupMachineModal'); render(); };
+  window.saveBackupMachineModal = function() { if (!addBackupExId) return; var prof = getActiveProfile(), found = findExercise(prof, addBackupExId); if (!found) return; var val = document.getElementById('backupMachineInput').value.trim(); if (!val) return showToast('請輸入備用器材名稱'); var setsVal = Math.min(8, Math.max(1, parseInt(document.getElementById('backupSetsInput').value, 10) || 3)), rirVal = document.getElementById('backupRirInput').value.trim() || found.ex.rir || 'RIR 1~2'; pushUndo(); if (!Array.isArray(found.ex.backups)) found.ex.backups = []; found.ex.backups.push(makeBackupObj(val, document.getElementById('backupPartInput').value.trim() || found.ex.part, document.getElementById('backupTargetInput').value.trim() || found.ex.target, setsVal, parseInt(document.getElementById('backupRestInput').value, 10) || 90, document.getElementById('backupCueInput').value.trim(), '', document.getElementById('backupNameInput').value.trim() || found.ex.name, rirVal, buildSetRirs(setsVal, 'RIR 2', rirVal))); if (!prof.activeMachineIdx) prof.activeMachineIdx = {}; prof.activeMachineIdx[addBackupExId] = found.ex.backups.length; addBackupExId = null; saveState(); closeModal('backupMachineModal'); render(); };
 
   var swipeStartX = 0, swipeStartY = 0, swipeExId = null;
   window.onExTouchStart = function(e, exId) { if (!e.touches || !e.touches.length) return; swipeStartX = e.touches[0].clientX; swipeStartY = e.touches[0].clientY; swipeExId = exId; };
@@ -951,10 +900,12 @@
 
   function ensureNotificationPermission() { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(function() {}); }
   function playTimerAlert() { try { if (navigator.vibrate) navigator.vibrate([220, 110, 220, 110, 340]); } catch (e) {} }
-  function notifyTimerDone(detail) { playTimerAlert(); if (!('Notification' in window) || Notification.permission !== 'granted') return; try { new Notification('休息時間到', { body: (detail || '組間休息計時器') + '｜準備下一組' }); } catch (e) {} }
+  function notifyTimerDone(detail) { if (!state.autoAlert) return; playTimerAlert(); if (!('Notification' in window) || Notification.permission !== 'granted') return; try { new Notification('休息時間到', { body: (detail || '組間休息計時器') + '｜準備下一組' }); } catch (e) {} }
+  window.toggleAutoAlert = function() { state.autoAlert = !state.autoAlert; saveState(); updateAutoAlertBtn(); showToast(state.autoAlert ? '已開啟休息提醒' : '已靜音休息提醒'); };
+  function updateAutoAlertBtn() { var b = document.getElementById('autoAlertBtn'); if (!b) return; b.classList.toggle('active', !!state.autoAlert); b.textContent = state.autoAlert ? '提醒開' : '提醒關'; }
   window.setTimerPreset = function(sec) { timerDuration = timerRemaining = sec; timerLabelText = '組間休息 ' + sec + 's'; updateTimerUI(); };
   function formatTime(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
-  function updateTimerUI() { document.getElementById('timerLabel').textContent = timerLabelText; document.getElementById('timerDisplay').textContent = formatTime(timerRemaining); document.getElementById('timerStartBtn').textContent = timerRunning ? '暫停' : '開始'; }
+  function updateTimerUI() { document.getElementById('timerLabel').textContent = timerLabelText; document.getElementById('timerDisplay').textContent = formatTime(timerRemaining); document.getElementById('timerStartBtn').textContent = timerRunning ? '暫停' : '開始'; updateAutoAlertBtn(); }
   function tickTimer() { if (!timerRunning) return; var left = (timerEndTime - Date.now()) / 1000; if (left <= 0) { timerRemaining = 0; timerRunning = false; clearInterval(timerInterval); updateTimerUI(); notifyTimerDone(timerLabelText); document.getElementById('timerDoneDetail').textContent = timerLabelText; document.getElementById('timerDoneModal').classList.add('open'); } else { timerRemaining = left; updateTimerUI(); } }
   window.startRestWith = function(sec, exId, suffix) { ensureNotificationPermission(); var ps = getActiveProfile(), found = findExercise(ps, exId); timerDuration = timerRemaining = sec; timerLabelText = (found ? found.ex.name : '休息') + (suffix ? '・' + suffix : '') + ' ' + sec + 's'; timerEndTime = Date.now() + sec * 1000; timerRunning = true; clearInterval(timerInterval); timerInterval = setInterval(tickTimer, 250); updateTimerUI(); };
   window.restartLastTimer = function() { closeModal('timerDoneModal'); startRestWith(timerDuration, '', '再休一次'); };
@@ -995,7 +946,8 @@
   window.nudgeSetReps = function(delta) { var inp = document.getElementById('setRepsInput'); var cur = parseInt(inp.value, 10); inp.value = isNaN(cur) ? 10 : Math.max(1, cur + delta); };
   window.toggleSet = function(id, idx, total) {
     var ps = getActiveProfile(), found = findExercise(ps, id), isChecked = !!(ps.sets[id] && ps.sets[id][idx]);
-    var hist = ps.history[id] || [], latest = hist.length ? hist[0] : null, view = found ? getEffectiveView(ps, found.ex) : null;
+    var hist = ps.history[id] || [], view = found ? getEffectiveView(ps, found.ex) : null;
+    var latest = getMachineLatest(hist, view ? view.machine : '');
     var curW = (ps.setWeights[id] && ps.setWeights[id][idx] !== undefined && ps.setWeights[id][idx] !== '') ? ps.setWeights[id][idx] : ((ps.setWeights[id] && ps.setWeights[id][idx - 1]) || (latest ? latest.w : ''));
     var curR = (ps.setReps[id] && ps.setReps[id][idx] !== undefined && ps.setReps[id][idx] !== '') ? ps.setReps[id][idx] : ((ps.setReps[id] && ps.setReps[id][idx - 1]) || (latest && latest.reps ? latest.reps : ''));
     pendingSetCtx = { id: id, idx: idx, total: total, name: found ? found.ex.name : '動作' };
@@ -1008,9 +960,7 @@
     renderRirChips();
     document.getElementById('setWeightModal').classList.add('open');
   };
-  window.uncheckCurrentSetFromModal = function() {
-    if (!pendingSetCtx) return; var ctx = pendingSetCtx; pushUndo(); var ps = getActiveProfile(); if (Array.isArray(ps.sets[ctx.id])) ps.sets[ctx.id][ctx.idx] = false; ps.done[ctx.id] = false; pendingSetCtx = null; syncDaysAndCycles(ps, false); saveState(); closeModal('setWeightModal'); render(); showToast('已取消組' + (ctx.idx + 1));
-  };
+  window.uncheckCurrentSetFromModal = function() { if (!pendingSetCtx) return; var ctx = pendingSetCtx; pushUndo(); var ps = getActiveProfile(); if (Array.isArray(ps.sets[ctx.id])) ps.sets[ctx.id][ctx.idx] = false; ps.done[ctx.id] = false; pendingSetCtx = null; syncDaysAndCycles(ps, false); saveState(); closeModal('setWeightModal'); render(); showToast('已取消組' + (ctx.idx + 1)); };
   window.setQuickRir = function(rir) { pendingSetRir = (pendingSetRir === rir) ? '' : rir; renderRirChips(); };
   window.confirmSetWeight = function() {
     if (!pendingSetCtx) return; var ctx = pendingSetCtx, wRaw = document.getElementById('setWeightInput').value.trim(); if (wRaw === '' || isNaN(Number(wRaw))) return showToast('請輸入有效重量');
@@ -1034,11 +984,7 @@
   window.deletePOEntry = function(id, idx) { pushUndo(); var ps = getActiveProfile(); ps.history[id].splice(idx, 1); saveState(); render(); };
   window.saveCardio = function(field, val) { var ps = getActiveProfile(), k = state.activeDayId; if (!ps.cardio[k]) ps.cardio[k] = { type: '坡度快走', min: '', incline: '', cal: '' }; ps.cardio[k][field] = val; saveState(); };
 
-  window.openResetModal = function() { document.getElementById('resetTargetName').textContent = getActiveProfile().name; document.getElementById('resetModal').classList.add('open'); };
   window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
-  window.confirmResetWeek = function() { pushUndo(); var ps = getActiveProfile(); ps.done = {}; ps.skipped = {}; ps.sets = {}; ps.setWeights = {}; ps.setReps = {}; ps.setRirs = {}; ps.warmupDone = {}; ps.sessionStart = {}; ps.sessionLogged = {}; ps.completedDays = {}; saveState(); closeModal('resetModal'); render(); showToast('已重置本輪打勾'); };
-  window.openResetCyclesModal = function() { var ps = getActiveProfile(); document.getElementById('resetCyclesTargetName').textContent = ps.name; document.getElementById('resetCyclesCountText').textContent = (ps.cycles || 0) + ' 輪'; document.getElementById('resetCyclesModal').classList.add('open'); };
-  window.confirmResetCycles = function() { pushUndo(); var ps = getActiveProfile(); ps.cycles = 0; saveState(); closeModal('resetCyclesModal'); render(); showToast('已重置輪數'); };
   window.openExportJSON = function() { var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'jiansen_backup.json'; a.click(); URL.revokeObjectURL(url); };
   window.triggerImportJSON = function() { var i = document.getElementById('jsonFileInput'); i.value = ''; i.click(); };
   window.handleImportFile = function(ev) { var f = ev.target.files && ev.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function(e) { try { var data = JSON.parse(e.target.result); if (!data || !Array.isArray(data.profiles)) return showToast('JSON 格式不符'); pendingImportData = data; document.getElementById('importSummary').innerHTML = '檔案：<strong>' + esc(f.name) + '</strong>'; document.getElementById('importModal').classList.add('open'); } catch (err) { showToast('無法解析 JSON'); } }; r.readAsText(f); };
@@ -1069,7 +1015,7 @@
     for (var k = 0; k < list.length; k++) {
       var ex = list[k], num = k + 1, isDone = !!(prof.done && prof.done[ex.id]), isSkipped = !!(prof.skipped && prof.skipped[ex.id]), isHandled = isDone || isSkipped;
       var view = getEffectiveView(prof, ex), backups = Array.isArray(ex.backups) ? ex.backups : [];
-      var hist = prof.history[ex.id] || [], latestItem = hist.length ? hist[0] : null;
+      var hist = prof.history[ex.id] || [], latestItem = getMachineLatest(hist, view.machine);
       var maxPr = 0; for (var hi = 0; hi < hist.length; hi++) if (Number(hist[hi].w) > maxPr) maxPr = Number(hist[hi].w);
       var showProgressTip = shouldSuggestProgress(prof, ex, view);
 

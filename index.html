@@ -68,8 +68,9 @@
   .dur-pill {
     font-size: 0.72rem; font-weight: 800; color: var(--warn);
     background: var(--warn-bg); padding: 4px 9px; border-radius: 999px;
-    border: 1px solid rgba(251, 191, 36, 0.32); font-variant-numeric: tabular-nums;
+    border: 1px solid rgba(251, 191, 36, 0.36); font-variant-numeric: tabular-nums;
   }
+  .dur-pill:hover { border-color: var(--warn); }
   .vol-pill {
     font-size: 0.72rem; font-weight: 800; color: var(--accent);
     background: rgba(56, 189, 248, 0.12); padding: 4px 9px; border-radius: 999px;
@@ -361,7 +362,7 @@
   <div class="header-row">
     <div class="brand">健森房<span>課表</span></div>
     <div class="header-pills">
-      <div class="dur-pill" id="sessionDurPill">時長 00:00</div>
+      <button type="button" class="dur-pill" id="sessionDurPill" onclick="openResetDurationModal()" title="點擊歸零訓練時長">時長 00:00</button>
       <div class="vol-pill" id="volumePill">容量 0 kg</div>
       <div class="progress-pill" id="progressPill">0 / 0</div>
     </div>
@@ -443,6 +444,18 @@
       <button type="button" class="t-btn" onclick="adjustTimer(15)">+15s</button>
       <button type="button" class="t-btn primary" id="timerStartBtn" onclick="toggleTimerStart()">開始</button>
       <button type="button" class="t-btn" onclick="resetTimer()">歸零</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Session Duration Modal -->
+<div class="modal-backdrop" id="resetDurModal" onclick="closeModal('resetDurModal')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3 class="modal-title">歸零本次訓練時長？</h3>
+    <p style="font-size:0.86rem; color:#cbd5e1; margin:0;">確定要將「<strong id="resetDurDayLabel"></strong>」目前的訓練時長歸零嗎？（可按「撤銷上一動」復原）</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="closeModal('resetDurModal')">取消</button>
+      <button type="button" class="btn-danger-fill" onclick="confirmResetDuration()">確認歸零</button>
     </div>
   </div>
 </div>
@@ -1036,14 +1049,28 @@
     el.textContent = '時長 ' + formatDuration((Date.now() - startTs) / 1000);
   }
 
+  window.openResetDurationModal = function() {
+    var prof = getActiveProfile(), day = getActiveDay(prof);
+    document.getElementById('resetDurDayLabel').textContent = prof.name + '｜' + day.short;
+    document.getElementById('resetDurModal').classList.add('open');
+  };
+  window.confirmResetDuration = function() {
+    pushUndo();
+    var prof = getActiveProfile(), day = getActiveDay(prof);
+    if (!prof.sessionStart) prof.sessionStart = {};
+    delete prof.sessionStart[day.id];
+    saveState();
+    closeModal('resetDurModal');
+    updateSessionDurationUI();
+    showToast('已歸零本次訓練時長');
+  };
+
   function requestWakeLock() {
     if (!('wakeLock' in navigator) || !navigator.wakeLock.request) return Promise.resolve(false);
     return navigator.wakeLock.request('screen').then(function(sentinel) {
-      wakeLockSentinel = sentinel;
-      wakeLockWanted = true;
+      wakeLockSentinel = sentinel; wakeLockWanted = true;
       sentinel.addEventListener('release', function() { wakeLockSentinel = null; updateWakeLockBtn(); });
-      updateWakeLockBtn();
-      return true;
+      updateWakeLockBtn(); return true;
     }).catch(function() { return false; });
   }
   function releaseWakeLock() {
@@ -1052,11 +1079,9 @@
     updateWakeLockBtn();
   }
   function updateWakeLockBtn() {
-    var btn = document.getElementById('wakeLockBtn');
-    if (!btn) return;
+    var btn = document.getElementById('wakeLockBtn'); if (!btn) return;
     var active = !!wakeLockSentinel;
-    btn.classList.toggle('wake-on', active);
-    btn.textContent = active ? '常亮中 ✓' : '螢幕常亮';
+    btn.classList.toggle('wake-on', active); btn.textContent = active ? '常亮中 ✓' : '螢幕常亮';
   }
   window.toggleWakeLock = function() {
     if (wakeLockSentinel) { releaseWakeLock(); showToast('已解除螢幕常亮'); return; }
@@ -1416,3 +1441,4 @@
 </script>
 </body>
 </html>
+

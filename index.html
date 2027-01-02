@@ -717,8 +717,8 @@
 (function() {
   'use strict';
 
-  var STORAGE_KEY = 'jiansen_workout_ab_v6';
-  var LEGACY_KEYS = ['jiansen_workout_ab_v5', 'jiansen_workout_ab_v4', 'jiansen_workout_ab_v3'];
+  var STORAGE_KEY = 'jiansen_workout_ab_v7';
+  var LEGACY_KEYS = ['jiansen_workout_ab_v6', 'jiansen_workout_ab_v5', 'jiansen_workout_ab_v4', 'jiansen_workout_ab_v3'];
   var MAX_HISTORY = 5;
   var CARDIO_TYPES = ['坡度快走', '橢圓機', '登階機', '臥式健身車', '直立式健身車', '飛輪', '慢跑'];
 
@@ -739,6 +739,89 @@
   }
 
   var DEFAULT_PROFILES = [
+    {
+      id: 'ab_cycle',
+      name: '四日課表 (A/B)',
+      days: [
+        { id: 'd1', short: 'D1 Upper A', title: 'D1｜Upper A（偏大重量、水平推拉為主）', exercises: [
+          { id: 'ab1_1', name: '胸推機', mainMachine: 'Precor Converging Chest Press', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
+            makeBackupObj('啞鈴｜平板臥推', '水平推（胸整體）', '3組 × 8-10下', 3, 120, '活動度最佳、修左右不對稱', '', '胸推機', 'RIR 1~2', ['RIR 2', 'RIR 2', 'RIR 1~2']),
+            makeBackupObj('槓鈴｜平板臥推', '水平推（胸整體）', '3組 × 8-10下', 3, 120, '適合推進最大肌力', '', '胸推機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
+          ], target: '3組 × 8-10下', sets: 3, rest: 120, part: '水平推', cue: '主攻整體胸肌厚度與最大肌力' },
+          { id: 'ab1_2', name: '划船機', mainMachine: 'Panatta Low Row', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
+            makeBackupObj('啞鈴｜單手划船', '水平拉', '3組 × 10-12下/側', 3, 90, '單手支撐降低下背壓力', '', '划船機', 'RIR 1~2', ['RIR 2', 'RIR 2', 'RIR 1~2']),
+            makeBackupObj('槓鈴｜俯身划船', '水平拉', '3組 × 8-10下', 3, 90, '強化中背厚度', '', '划船機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2']),
+            makeBackupObj('壺鈴｜單手划船', '水平拉', '3組 × 10-12下/側', 3, 75, '強化握力與核心抗旋轉', '', '划船機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
+          ], target: '3組 × 8-10下', sets: 3, rest: 90, part: '水平拉', cue: '胸靠設計降低下背代償' },
+          { id: 'ab1_3', name: '輔助下拉', mainMachine: 'Precor Diverging Lat Pulldown', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [], target: '3組 × 10-12下', sets: 3, rest: 90, part: '垂直拉', cue: '輔助刺激背闊肌' },
+          { id: 'ab1_4', name: '肩推機', mainMachine: 'Precor Converging Shoulder Press', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
+            makeBackupObj('啞鈴｜坐姿推肩', '肩推', '3組 × 8-10下', 3, 90, '肩關節軌跡較自然', '', '肩推機', 'RIR 1~2', ['RIR 2', 'RIR 2', 'RIR 1~2']),
+            makeBackupObj('壺鈴｜單手推肩', '肩推／核心', '3組 × 10下/側', 3, 75, '兼練肩穩定與核心', '', '肩推機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
+          ], target: '3組 × 8-10下', sets: 3, rest: 90, part: '肩推', cue: '穿插拉背動作後再推' },
+          { id: 'ab1_5', name: '蝴蝶機', mainMachine: 'Hoist ROC-IT Pec Fly', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [
+            makeBackupObj('啞鈴｜平板胸飛鳥', '胸肌孤立', '3組 × 12-15下', 3, 60, '大臂微彎控制離心', '', '蝴蝶機', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1'])
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '胸肌孤立', cue: '補強內胸收縮' },
+          { id: 'ab1_6', name: '二頭彎舉', mainMachine: 'Precor Biceps Curl', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [
+            makeBackupObj('啞鈴｜二頭彎舉', '手臂', '3組 × 10-12下', 3, 60, '可做錘式或旋外變化', '', '二頭彎舉', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1']),
+            makeBackupObj('槓鈴｜EZ 槓彎舉', '手臂', '3組 × 10-12下', 3, 60, '手腕壓力較低', '', '二頭彎舉', 'RIR 1~2', ['RIR 2', 'RIR 2', 'RIR 1~2'])
+          ], target: '3組 × 10-12下', sets: 3, rest: 60, part: '手臂', cue: '補 1 個二頭孤立動作' }
+        ]},
+        { id: 'd2', short: 'D2 Lower A', title: 'D2｜Lower A（膝主導為主、股四頭優先）', exercises: [
+          { id: 'ab2_1', name: '深蹲機', mainMachine: 'Freemotion Squat', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
+            makeBackupObj('槓鈴｜背槓／前槓深蹲', '深蹲類主動作', '3組 × 8-10下', 3, 120, '全身張力高，注意核心收緊', '', '深蹲機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2']),
+            makeBackupObj('壺鈴｜高腳杯深蹲', '深蹲類主動作', '3組 × 12-15下', 3, 90, '重心偏前，較好控姿勢', '', '深蹲機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2']),
+            makeBackupObj('啞鈴｜保加利亞分腿蹲', '深蹲類主動作', '3組 × 10下/側', 3, 90, '修正左右腿差異', '', '深蹲機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
+          ], target: '3組 × 8-10下', sets: 3, rest: 120, part: '深蹲類主動作', cue: '膝主導主動作' },
+          { id: 'ab2_2', name: '腿屈伸', mainMachine: 'Precor Leg Extension', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [], target: '3組 × 10-12下', sets: 3, rest: 75, part: '股四頭孤立', cue: '強化大腿前側線條' },
+          { id: 'ab2_3', name: '腿後勾', mainMachine: 'Freemotion Seated Leg Curl', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [], target: '3組 × 10-12下', sets: 3, rest: 75, part: '腿後孤立補強', cue: '坐姿預拉伸腿後側' },
+          { id: 'ab2_4', name: '站姿提踵', mainMachine: 'PANATTA Standing Calf', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [
+            makeBackupObj('啞鈴｜站姿提踵', '小腿', '3組 × 15下', 3, 60, '手扶固定物控制離心', '', '站姿提踵', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1'])
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '小腿', cue: '底部與頂峰各停 1 秒' },
+          { id: 'ab2_5', name: '捲腹機', mainMachine: 'Precor Abdominal Crunch', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
+            makeBackupObj('壺鈴｜農夫走路', '核心／握力', '3組 × 40秒', 3, 60, '核心繃緊直行', '', '捲腹機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', cue: '負重捲腹對腹直肌刺激最直接' }
+        ]},
+        { id: 'd3', short: 'D3 Upper B', title: 'D3｜Upper B（偏中重量、上斜與垂直推拉為主）', exercises: [
+          { id: 'ab3_1', name: '史密斯上斜胸推', mainMachine: 'Freemotion Smith Machine', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
+            makeBackupObj('啞鈴｜上斜臥推', '上斜推', '3組 × 10-12下', 3, 90, '約 30° 上斜，角度自由', '', '史密斯上斜胸推', 'RIR 1~2', ['RIR 2', 'RIR 2', 'RIR 1~2']),
+            makeBackupObj('槓鈴｜上斜臥推', '上斜推', '3組 × 8-10下', 3, 120, '適合穩定推進上胸重量', '', '史密斯上斜胸推', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
+          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '上斜推', cue: '補強上胸鎖骨部' },
+          { id: 'ab3_2', name: '高位下拉', mainMachine: 'Panatta 槓片式高位下拉機', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [], target: '3組 × 10-12下', sets: 3, rest: 90, part: '垂直拉', cue: '主攻背闊肌外側' },
+          { id: 'ab3_3', name: '划船機', mainMachine: 'Panatta Super Rowing', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
+            makeBackupObj('啞鈴｜單手划船', '輔助水平拉', '3組 × 10-12下/側', 3, 75, '單邊支撐降低疲勞', '', '划船機', 'RIR 1~2', ['RIR 2', 'RIR 2', 'RIR 1~2']),
+            makeBackupObj('壺鈴｜單手划船', '輔助水平拉', '3組 × 10-12下/側', 3, 75, '兼練握力與抗旋轉', '', '划船機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
+          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '輔助水平拉', cue: '輔助維持背肌中下束厚度' },
+          { id: 'ab3_4', name: '側平舉', mainMachine: 'Precor Lateral Raise', rir: 'RIR 0~1', setRirs: ['RIR 1~2', 'RIR 1', 'RIR 0~1'], backups: [
+            makeBackupObj('啞鈴｜側平舉', '肩中束孤立', '3組 × 12-15下', 3, 60, '手肘帶動，不借力甩動', '', '側平舉', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1'])
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩中束孤立', cue: '修飾肩膀寬度' },
+          { id: 'ab3_5', name: '反向飛鳥', mainMachine: 'Freemotion Pec Fly / Rear Delt', rir: 'RIR 0~1', setRirs: ['RIR 1~2', 'RIR 1', 'RIR 0~1'], backups: [
+            makeBackupObj('啞鈴｜俯身反向飛鳥', '肩後束孤立', '3組 × 12-15下', 3, 60, '慢放控制後三角張力', '', '反向飛鳥', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1'])
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩後束孤立', cue: '強化後三角' },
+          { id: 'ab3_6', name: '三頭伸展', mainMachine: 'Freemotion Triceps Extension', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [
+            makeBackupObj('啞鈴｜過頭三頭伸展', '手臂', '3組 × 10-12下', 3, 60, '拉長三頭長頭', '', '三頭伸展', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1'])
+          ], target: '3組 × 10-12下', sets: 3, rest: 60, part: '手臂', cue: '補 1 個三頭孤立動作' }
+        ]},
+        { id: 'd4', short: 'D4 Lower B', title: 'D4｜Lower B（髖主導為主、臀腿後側優先）', exercises: [
+          { id: 'ab4_1', name: '羅馬椅／RDL', mainMachine: 'Precor Roman Chair', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
+            makeBackupObj('槓鈴｜羅馬尼亞硬舉 (RDL)', '髖主導主動作', '3組 × 8-10下', 3, 120, '脊椎中立、髖部後推', '', '羅馬椅／RDL', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2']),
+            makeBackupObj('壺鈴｜盪壺 (Swing)', '髖主導爆發', '3組 × 15下', 3, 60, '靠髖部發力甩動', '', '羅馬椅／RDL', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2']),
+            makeBackupObj('啞鈴｜羅馬尼亞硬舉 (RDL)', '髖主導主動作', '3組 × 10-12下', 3, 90, '控制離心保護下背', '', '羅馬椅／RDL', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
+          ], target: '3組 × 8-10下', sets: 3, rest: 120, part: '髖主導主動作', cue: '專注臀大肌與腿後側拉扯感' },
+          { id: 'ab4_2', name: '腿推機', mainMachine: 'Freemotion Leg Press', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
+            makeBackupObj('啞鈴｜保加利亞分腿蹲', '腿推輔助', '3組 × 10下/側', 3, 90, '重心偏臀腿後側', '', '腿推機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
+          ], target: '3組 × 8-10下', sets: 3, rest: 120, part: '腿推輔助', cue: '腳位放高帶到臀腿後側' },
+          { id: 'ab4_3', name: '髖外展／內收', mainMachine: 'Freemotion Hip Abduction / Adduction', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [], target: '3組 × 12-15下', sets: 3, rest: 60, part: '臀部／腿後補強', cue: '強化臀中肌穩定' },
+          { id: 'ab4_4', name: '站姿提踵', mainMachine: 'PANATTA Standing Calf', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [
+            makeBackupObj('啞鈴｜站姿提踵', '小腿', '3組 × 15下', 3, 60, '手扶固定物穩定節奏', '', '站姿提踵', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1'])
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '小腿', cue: '站姿或單腳變化' },
+          { id: 'ab4_5', name: '背部伸展', mainMachine: 'Precor Back Extension', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
+            makeBackupObj('壺鈴｜農夫走路', '核心／握力', '3組 × 40秒', 3, 60, '核心繃緊直行', '', '背部伸展', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
+          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', cue: '與 D2 捲腹互補' }
+        ]}
+      ],
+      done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionStart: {}, sessionLogged: {}, history: {}, cardio: {}, order: {},
+      completedDays: {}, totalDaysDone: 0, cycles: 0
+    },
     {
       id: 'wife_ab',
       name: '老婆課表',
@@ -826,89 +909,6 @@
       ],
       done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionStart: {}, sessionLogged: {}, history: {}, cardio: {}, order: {},
       completedDays: {}, totalDaysDone: 0, cycles: 0
-    },
-    {
-      id: 'ab_cycle',
-      name: '四日課表 (A/B)',
-      days: [
-        { id: 'd1', short: 'D1 Upper A', title: 'D1｜Upper A（偏大重量、水平推拉為主）', exercises: [
-          { id: 'ab1_1', name: '胸推機', mainMachine: 'Precor Converging Chest Press', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
-            makeBackupObj('啞鈴｜平板臥推', '水平推（胸整體）', '3組 × 8-10下', 3, 120, '活動度最佳、修左右不對稱', '', '胸推機', 'RIR 1~2', ['RIR 2', 'RIR 2', 'RIR 1~2']),
-            makeBackupObj('槓鈴｜平板臥推', '水平推（胸整體）', '3組 × 8-10下', 3, 120, '適合推進最大肌力', '', '胸推機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
-          ], target: '3組 × 8-10下', sets: 3, rest: 120, part: '水平推', cue: '主攻整體胸肌厚度與最大肌力' },
-          { id: 'ab1_2', name: '划船機', mainMachine: 'Panatta Low Row', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
-            makeBackupObj('啞鈴｜單手划船', '水平拉', '3組 × 10-12下/側', 3, 90, '單手支撐降低下背壓力', '', '划船機', 'RIR 1~2', ['RIR 2', 'RIR 2', 'RIR 1~2']),
-            makeBackupObj('槓鈴｜俯身划船', '水平拉', '3組 × 8-10下', 3, 90, '強化中背厚度', '', '划船機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2']),
-            makeBackupObj('壺鈴｜單手划船', '水平拉', '3組 × 10-12下/側', 3, 75, '強化握力與核心抗旋轉', '', '划船機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
-          ], target: '3組 × 8-10下', sets: 3, rest: 90, part: '水平拉', cue: '胸靠設計降低下背代償' },
-          { id: 'ab1_3', name: '輔助下拉', mainMachine: 'Precor Diverging Lat Pulldown', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [], target: '3組 × 10-12下', sets: 3, rest: 90, part: '垂直拉', cue: '輔助刺激背闊肌' },
-          { id: 'ab1_4', name: '肩推機', mainMachine: 'Precor Converging Shoulder Press', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
-            makeBackupObj('啞鈴｜坐姿推肩', '肩推', '3組 × 8-10下', 3, 90, '肩關節軌跡較自然', '', '肩推機', 'RIR 1~2', ['RIR 2', 'RIR 2', 'RIR 1~2']),
-            makeBackupObj('壺鈴｜單手推肩', '肩推／核心', '3組 × 10下/側', 3, 75, '兼練肩穩定與核心', '', '肩推機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
-          ], target: '3組 × 8-10下', sets: 3, rest: 90, part: '肩推', cue: '穿插拉背動作後再推' },
-          { id: 'ab1_5', name: '蝴蝶機', mainMachine: 'Hoist ROC-IT Pec Fly', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [
-            makeBackupObj('啞鈴｜平板胸飛鳥', '胸肌孤立', '3組 × 12-15下', 3, 60, '大臂微彎控制離心', '', '蝴蝶機', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1'])
-          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '胸肌孤立', cue: '補強內胸收縮' },
-          { id: 'ab1_6', name: '二頭彎舉', mainMachine: 'Precor Biceps Curl', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [
-            makeBackupObj('啞鈴｜二頭彎舉', '手臂', '3組 × 10-12下', 3, 60, '可做錘式或旋外變化', '', '二頭彎舉', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1']),
-            makeBackupObj('槓鈴｜EZ 槓彎舉', '手臂', '3組 × 10-12下', 3, 60, '手腕壓力較低', '', '二頭彎舉', 'RIR 1~2', ['RIR 2', 'RIR 2', 'RIR 1~2'])
-          ], target: '3組 × 10-12下', sets: 3, rest: 60, part: '手臂', cue: '補 1 個二頭孤立動作' }
-        ]},
-        { id: 'd2', short: 'D2 Lower A', title: 'D2｜Lower A（膝主導為主、股四頭優先）', exercises: [
-          { id: 'ab2_1', name: '深蹲機', mainMachine: 'Freemotion Squat', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
-            makeBackupObj('槓鈴｜背槓／前槓深蹲', '深蹲類主動作', '3組 × 8-10下', 3, 120, '全身張力高，注意核心收緊', '', '深蹲機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2']),
-            makeBackupObj('壺鈴｜高腳杯深蹲', '深蹲類主動作', '3組 × 12-15下', 3, 90, '重心偏前，較好控姿勢', '', '深蹲機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2']),
-            makeBackupObj('啞鈴｜保加利亞分腿蹲', '深蹲類主動作', '3組 × 10下/側', 3, 90, '修正左右腿差異', '', '深蹲機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
-          ], target: '3組 × 8-10下', sets: 3, rest: 120, part: '深蹲類主動作', cue: '膝主導主動作' },
-          { id: 'ab2_2', name: '腿屈伸', mainMachine: 'Precor Leg Extension', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [], target: '3組 × 10-12下', sets: 3, rest: 75, part: '股四頭孤立', cue: '強化大腿前側線條' },
-          { id: 'ab2_3', name: '腿後勾', mainMachine: 'Freemotion Seated Leg Curl', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [], target: '3組 × 10-12下', sets: 3, rest: 75, part: '腿後孤立補強', cue: '坐姿預拉伸腿後側' },
-          { id: 'ab2_4', name: '站姿提踵', mainMachine: 'PANATTA Standing Calf', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [
-            makeBackupObj('啞鈴｜站姿提踵', '小腿', '3組 × 15下', 3, 60, '手扶固定物控制離心', '', '站姿提踵', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1'])
-          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '小腿', cue: '底部與頂峰各停 1 秒' },
-          { id: 'ab2_5', name: '捲腹機', mainMachine: 'Precor Abdominal Crunch', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
-            makeBackupObj('壺鈴｜農夫走路', '核心／握力', '3組 × 40秒', 3, 60, '核心繃緊直行', '', '捲腹機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
-          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', cue: '負重捲腹對腹直肌刺激最直接' }
-        ]},
-        { id: 'd3', short: 'D3 Upper B', title: 'D3｜Upper B（偏中重量、上斜與垂直推拉為主）', exercises: [
-          { id: 'ab3_1', name: '史密斯上斜胸推', mainMachine: 'Freemotion Smith Machine', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
-            makeBackupObj('啞鈴｜上斜臥推', '上斜推', '3組 × 10-12下', 3, 90, '約 30° 上斜，角度自由', '', '史密斯上斜胸推', 'RIR 1~2', ['RIR 2', 'RIR 2', 'RIR 1~2']),
-            makeBackupObj('槓鈴｜上斜臥推', '上斜推', '3組 × 8-10下', 3, 120, '適合穩定推進上胸重量', '', '史密斯上斜胸推', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
-          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '上斜推', cue: '補強上胸鎖骨部' },
-          { id: 'ab3_2', name: '高位下拉', mainMachine: 'Panatta 槓片式高位下拉機', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [], target: '3組 × 10-12下', sets: 3, rest: 90, part: '垂直拉', cue: '主攻背闊肌外側' },
-          { id: 'ab3_3', name: '划船機', mainMachine: 'Panatta Super Rowing', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
-            makeBackupObj('啞鈴｜單手划船', '輔助水平拉', '3組 × 10-12下/側', 3, 75, '單邊支撐降低疲勞', '', '划船機', 'RIR 1~2', ['RIR 2', 'RIR 2', 'RIR 1~2']),
-            makeBackupObj('壺鈴｜單手划船', '輔助水平拉', '3組 × 10-12下/側', 3, 75, '兼練握力與抗旋轉', '', '划船機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
-          ], target: '3組 × 10-12下', sets: 3, rest: 90, part: '輔助水平拉', cue: '輔助維持背肌中下束厚度' },
-          { id: 'ab3_4', name: '側平舉', mainMachine: 'Precor Lateral Raise', rir: 'RIR 0~1', setRirs: ['RIR 1~2', 'RIR 1', 'RIR 0~1'], backups: [
-            makeBackupObj('啞鈴｜側平舉', '肩中束孤立', '3組 × 12-15下', 3, 60, '手肘帶動，不借力甩動', '', '側平舉', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1'])
-          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩中束孤立', cue: '修飾肩膀寬度' },
-          { id: 'ab3_5', name: '反向飛鳥', mainMachine: 'Freemotion Pec Fly / Rear Delt', rir: 'RIR 0~1', setRirs: ['RIR 1~2', 'RIR 1', 'RIR 0~1'], backups: [
-            makeBackupObj('啞鈴｜俯身反向飛鳥', '肩後束孤立', '3組 × 12-15下', 3, 60, '慢放控制後三角張力', '', '反向飛鳥', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1'])
-          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '肩後束孤立', cue: '強化後三角' },
-          { id: 'ab3_6', name: '三頭伸展', mainMachine: 'Freemotion Triceps Extension', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [
-            makeBackupObj('啞鈴｜過頭三頭伸展', '手臂', '3組 × 10-12下', 3, 60, '拉長三頭長頭', '', '三頭伸展', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1'])
-          ], target: '3組 × 10-12下', sets: 3, rest: 60, part: '手臂', cue: '補 1 個三頭孤立動作' }
-        ]},
-        { id: 'd4', short: 'D4 Lower B', title: 'D4｜Lower B（髖主導為主、臀腿後側優先）', exercises: [
-          { id: 'ab4_1', name: '羅馬椅／RDL', mainMachine: 'Precor Roman Chair', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
-            makeBackupObj('槓鈴｜羅馬尼亞硬舉 (RDL)', '髖主導主動作', '3組 × 8-10下', 3, 120, '脊椎中立、髖部後推', '', '羅馬椅／RDL', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2']),
-            makeBackupObj('壺鈴｜盪壺 (Swing)', '髖主導爆發', '3組 × 15下', 3, 60, '靠髖部發力甩動', '', '羅馬椅／RDL', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2']),
-            makeBackupObj('啞鈴｜羅馬尼亞硬舉 (RDL)', '髖主導主動作', '3組 × 10-12下', 3, 90, '控制離心保護下背', '', '羅馬椅／RDL', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
-          ], target: '3組 × 8-10下', sets: 3, rest: 120, part: '髖主導主動作', cue: '專注臀大肌與腿後側拉扯感' },
-          { id: 'ab4_2', name: '腿推機', mainMachine: 'Freemotion Leg Press', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
-            makeBackupObj('啞鈴｜保加利亞分腿蹲', '腿推輔助', '3組 × 10下/側', 3, 90, '重心偏臀腿後側', '', '腿推機', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
-          ], target: '3組 × 8-10下', sets: 3, rest: 120, part: '腿推輔助', cue: '腳位放高帶到臀腿後側' },
-          { id: 'ab4_3', name: '髖外展／內收', mainMachine: 'Freemotion Hip Abduction / Adduction', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [], target: '3組 × 12-15下', sets: 3, rest: 60, part: '臀部／腿後補強', cue: '強化臀中肌穩定' },
-          { id: 'ab4_4', name: '站姿提踵', mainMachine: 'PANATTA Standing Calf', rir: 'RIR 1', setRirs: ['RIR 2', 'RIR 1~2', 'RIR 1'], backups: [
-            makeBackupObj('啞鈴｜站姿提踵', '小腿', '3組 × 15下', 3, 60, '手扶固定物穩定節奏', '', '站姿提踵', 'RIR 1', ['RIR 2', 'RIR 1~2', 'RIR 1'])
-          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '小腿', cue: '站姿或單腳變化' },
-          { id: 'ab4_5', name: '背部伸展', mainMachine: 'Precor Back Extension', rir: 'RIR 1~2', setRirs: ['RIR 2', 'RIR 2', 'RIR 1~2'], backups: [
-            makeBackupObj('壺鈴｜農夫走路', '核心／握力', '3組 × 40秒', 3, 60, '核心繃緊直行', '', '背部伸展', 'RIR 2', ['RIR 2', 'RIR 2', 'RIR 2'])
-          ], target: '3組 × 12-15下', sets: 3, rest: 60, part: '核心', cue: '與 D2 捲腹互補' }
-        ]}
-      ],
-      done: {}, skipped: {}, activeMachineIdx: {}, sets: {}, setWeights: {}, setReps: {}, setRirs: {}, sessionStart: {}, sessionLogged: {}, history: {}, cardio: {}, order: {},
-      completedDays: {}, totalDaysDone: 0, cycles: 0
     }
   ];
 
@@ -968,7 +968,7 @@
         }
       }
     } catch (e) {}
-    return { activeProfileId: 'wife_ab', activeDayId: 'd1', hideDone: false, manageOpen: false, profiles: cloneDefault() };
+    return { activeProfileId: 'ab_cycle', activeDayId: 'd1', hideDone: false, manageOpen: false, profiles: cloneDefault() };
   }
 
   var state = loadState();
@@ -1115,7 +1115,7 @@
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
   window.syncDefaultsKeepHistory = function() {
-    if (!confirm('將套用最新預設課表（含備用器材與 RIR），但保留重量歷史、總訓練天數與輪數。確定嗎？')) return;
+    if (!confirm('將套用最新預設課表（含順序、備用器材與 RIR），但保留重量歷史、總訓練天數與輪數。確定嗎？')) return;
     pushUndo();
     var fresh = cloneDefault();
     for (var i = 0; i < fresh.length; i++) {
@@ -1441,4 +1441,3 @@
 </script>
 </body>
 </html>
-
